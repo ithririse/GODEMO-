@@ -9,142 +9,158 @@
   body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-weight: 700; color: #0F172A; }
   h1, h2, h3, p { margin: 0; font-weight: 700; }
   .accent { color: #1D4ED8; }
+  .field { flex-shrink: 0; }
   .slide { display: none; }
   .slide.active { display: block; }
-  .photo-drop { cursor: pointer; }
-  .photo-drop.has-photo svg { display: none; }
-  .photo-drop.has-photo .photo { display: block !important; }
-  /* Shown only while a file is dragged over the zone. */
   .photo-drop.drag-over { outline: 8px solid #1D4ED8; outline-offset: -8px; }
+
+  /* ---- Edit mode only (press E). Nothing below shows while presenting. ---- */
+  .edit-only, .edit-hint, #toolbar { display: none; }
+  body.editing #toolbar { display: flex; }
+  body.editing .edit-only { display: block; }
+  body.editing .edit-hint { display: flex; }
+  body.editing .field { outline: 3px dashed transparent; outline-offset: 6px; cursor: text; }
+  body.editing .field:hover { outline-color: #1D4ED8; }
+  body.editing .field:focus { outline: 3px solid #1D4ED8; }
+  body.editing .field:empty::before { content: attr(data-placeholder); color: #1D4ED8; }
+  body.editing span.field { display: inline-block; min-width: 240px; }
+  body.editing .photo-drop { cursor: pointer; }
+  body.editing .photo-drop:not(.has-photo) { outline: 4px dashed #1D4ED8; outline-offset: -4px; }
+
+  #toolbar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 14px; background: #0B0F19; color: #F8FAFC; font: 600 17px "Segoe UI", Arial, sans-serif; }
+  #toolbar button, #toolbar select { font: inherit; padding: 6px 12px; border: 0; border-radius: 6px; background: #F8FAFC; color: #0F172A; cursor: pointer; }
+  #toolbar button.primary { background: #1D4ED8; color: #F8FAFC; }
+  #toolbar .group { display: flex; gap: 6px; align-items: center; padding-right: 10px; }
+  #toolbar .push { margin-left: auto; }
+  #tb-status.warn { color: #F8FAFC; background: #B91C1C; padding: 4px 10px; border-radius: 6px; }
+  .photo-remove { position: absolute; top: 16px; right: 16px; z-index: 2; font: 700 22px Arial, sans-serif; padding: 8px 16px; border: 0; border-radius: 8px; background: #0B0F19; color: #F8FAFC; cursor: pointer; }
 </style>
 </head>
 <body>
 
-<!-- Fit-to-screen wrapper: scale is 1 on a native 1920x1080 projector. -->
-<div id="stage" style="position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: 0 0;">
+<!-- Slide data. Edited through the in-page editor (press E) and re-embedded by "Save file". -->
+<script id="deck-data" type="application/json">
+{
+  "id": "simple-past-a2",
+  "savedAt": 0,
+  "slides": [
+    { "type": "title", "headline": "Tell Yesterday's Story With Simple Past Verbs", "subtext": "Level: <span class=\"accent\">A2</span>" },
+    { "type": "hook", "photo": null, "drawing": "home", "legacy": "slide2" },
+    { "type": "matrix", "headline": "Two Ways to Form the Past",
+      "left": { "title": "Regular: <span class=\"accent\">-ed</span>", "content": "play → play<span class=\"accent\">ed</span>" },
+      "right": { "title": "Irregular: <span class=\"accent\">Root Change</span>", "content": "go → <span class=\"accent\">went</span>" } },
+    { "type": "split", "photo": null, "drawing": "pizza", "legacy": "slide4", "headline": "What Did She Do?",
+      "target": "She <span class=\"accent\">ate</span> pizza.", "rule": "eat → <span class=\"accent\">ate</span>" },
+    { "type": "matrix", "headline": "Negative: Use <span class=\"accent\">Didn't</span> + Base Verb",
+      "left": { "title": "Affirmative", "content": "I <span class=\"accent\">went</span> home." },
+      "right": { "title": "Negative", "content": "I <span class=\"accent\">didn't go</span> home." } },
+    { "type": "notes", "unit": "Past Events", "lesson": "Simple Past: Regular vs. Irregular Verbs", "mode": "table", "summary": "",
+      "table": [
+        ["Verb type", "Rule", "Example"],
+        ["Regular", "add <span class=\"accent\">-ed</span>", "play → play<span class=\"accent\">ed</span>"],
+        ["Irregular", "root changes", "go → <span class=\"accent\">went</span>, eat → <span class=\"accent\">ate</span>"],
+        ["Negative", "<span class=\"accent\">didn't</span> + base verb", "I <span class=\"accent\">didn't go</span> home."]
+      ] }
+  ]
+}
+</script>
 
-  <!-- SLIDE 1 · TITLE · 9 words -->
-  <section class="slide" data-words="9" style="width: 1920px; height: 1080px; position: absolute; top: 0; left: 0; overflow: hidden; background: #FFFFFF;">
-    <div class="safe" style="position: absolute; top: 108px; left: 192px; width: 1536px; height: 672px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 48px; text-align: center;">
-      <h1 style="font-size: 48pt; line-height: 1.15; color: #0F172A;">Tell Yesterday's Story With Simple Past Verbs</h1>
-      <p style="font-size: 36pt; line-height: 1.2; color: #0F172A;">Level: <span class="accent">A2</span></p>
-    </div>
-  </section>
+<!-- Built-in drawings, used until a photo is dropped on the slide. -->
+<template id="drawing-home"><svg role="img" aria-label="A tired teenager comes home at night holding a muddy football. The clock shows nine o'clock." width="100%" height="100%" viewBox="0 0 1536 672" style="display: block;">
+  <!-- Clock at 9:00 -->
+  <circle cx="300" cy="190" r="100" fill="#FFFFFF" stroke="#0F172A" stroke-width="12"/>
+  <rect x="294" y="100" width="12" height="96" rx="6" fill="#0F172A"/>
+  <rect x="224" y="184" width="82" height="14" rx="7" fill="#1D4ED8"/>
+  <circle cx="300" cy="190" r="12" fill="#0F172A"/>
+  <!-- Open door to the night -->
+  <rect x="1040" y="40" width="340" height="632" fill="#0B0F19"/>
+  <circle cx="1270" cy="160" r="46" fill="#F8FAFC"/>
+  <circle cx="1250" cy="148" r="46" fill="#0B0F19"/>
+  <circle cx="1120" cy="120" r="6" fill="#F8FAFC"/>
+  <circle cx="1180" cy="250" r="5" fill="#F8FAFC"/>
+  <circle cx="1320" cy="300" r="6" fill="#F8FAFC"/>
+  <polygon points="1380,40 1480,90 1480,672 1380,672" fill="#1D4ED8"/>
+  <!-- Dropped backpack -->
+  <rect x="430" y="520" width="150" height="152" rx="36" fill="#1D4ED8"/>
+  <rect x="465" y="560" width="80" height="50" rx="14" fill="#0F172A"/>
+  <!-- Tired teenager, head down -->
+  <circle cx="760" cy="215" r="54" fill="#0F172A"/>
+  <rect x="690" y="280" width="140" height="230" rx="44" fill="#0F172A"/>
+  <rect x="702" y="500" width="50" height="172" rx="20" fill="#0F172A"/>
+  <rect x="768" y="500" width="50" height="172" rx="20" fill="#0F172A"/>
+  <rect x="652" y="300" width="38" height="200" rx="19" fill="#0F172A"/>
+  <rect x="810" y="300" width="38" height="170" rx="19" fill="#0F172A" transform="rotate(-28 829 300)"/>
+  <!-- Muddy football -->
+  <ellipse cx="920" cy="450" rx="84" ry="52" fill="#1D4ED8" transform="rotate(-20 920 450)"/>
+  <circle cx="880" cy="440" r="16" fill="#0F172A"/>
+  <circle cx="945" cy="470" r="12" fill="#0F172A"/>
+  <circle cx="960" cy="425" r="9" fill="#0F172A"/>
+  <circle cx="905" cy="485" r="10" fill="#0F172A"/>
+</svg></template>
+<template id="drawing-pizza"><svg role="img" aria-label="A teenager at a birthday party eats the last slice of pizza from an empty plate." width="100%" height="100%" viewBox="0 0 960 600" style="display: block;">
+  <!-- Party balloons -->
+  <ellipse cx="130" cy="110" rx="56" ry="70" fill="#1D4ED8"/>
+  <rect x="128" y="178" width="4" height="150" fill="#0F172A"/>
+  <ellipse cx="830" cy="100" rx="56" ry="70" fill="#0F172A"/>
+  <rect x="828" y="168" width="4" height="150" fill="#0F172A"/>
+  <!-- Teenager -->
+  <circle cx="480" cy="170" r="64" fill="#0F172A"/>
+  <rect x="390" y="248" width="180" height="200" rx="56" fill="#0F172A"/>
+  <rect x="540" y="200" width="40" height="120" rx="20" fill="#0F172A" transform="rotate(20 560 320)"/>
+  <!-- Pizza slice at mouth, bite taken -->
+  <polygon points="530,175 640,120 635,215" fill="#1D4ED8"/>
+  <circle cx="600" cy="160" r="9" fill="#F8FAFC"/>
+  <circle cx="615" cy="190" r="8" fill="#F8FAFC"/>
+  <circle cx="532" cy="175" r="20" fill="#FFFFFF"/>
+  <!-- Table -->
+  <rect x="60" y="440" width="840" height="36" rx="8" fill="#0F172A"/>
+  <rect x="110" y="476" width="30" height="124" fill="#0F172A"/>
+  <rect x="820" y="476" width="30" height="124" fill="#0F172A"/>
+  <!-- Empty plate with crumbs -->
+  <ellipse cx="250" cy="425" rx="120" ry="20" fill="#FFFFFF" stroke="#0F172A" stroke-width="8"/>
+  <circle cx="220" cy="422" r="5" fill="#1D4ED8"/>
+  <circle cx="262" cy="426" r="4" fill="#1D4ED8"/>
+  <circle cx="290" cy="420" r="5" fill="#1D4ED8"/>
+</svg></template>
 
-  <!-- SLIDE 2 · SCHEMA A HOOK · 0 words -->
-  <section class="slide" data-words="0" style="width: 1920px; height: 1080px; position: absolute; top: 0; left: 0; overflow: hidden; background: #FFFFFF;">
-    <div class="safe" style="position: absolute; top: 108px; left: 192px; width: 1536px; height: 672px;">
-      <div class="photo-drop" data-photo-key="slide2" style="position: absolute; top: 0; left: 0; width: 1536px; height: 672px; overflow: hidden;">
-      <img class="photo" alt="" style="display: none; position: absolute; top: 0; left: 0; width: 1536px; height: 672px; object-fit: cover;">
-      <svg role="img" aria-label="A tired teenager comes home at night holding a muddy football. The clock shows nine o'clock." width="1536" height="672" viewBox="0 0 1536 672" style="display: block;">
-        <!-- Clock at 9:00 -->
-        <circle cx="300" cy="190" r="100" fill="#FFFFFF" stroke="#0F172A" stroke-width="12"/>
-        <rect x="294" y="100" width="12" height="96" rx="6" fill="#0F172A"/>
-        <rect x="224" y="184" width="82" height="14" rx="7" fill="#1D4ED8"/>
-        <circle cx="300" cy="190" r="12" fill="#0F172A"/>
-        <!-- Open door to the night -->
-        <rect x="1040" y="40" width="340" height="632" fill="#0B0F19"/>
-        <circle cx="1270" cy="160" r="46" fill="#F8FAFC"/>
-        <circle cx="1250" cy="148" r="46" fill="#0B0F19"/>
-        <circle cx="1120" cy="120" r="6" fill="#F8FAFC"/>
-        <circle cx="1180" cy="250" r="5" fill="#F8FAFC"/>
-        <circle cx="1320" cy="300" r="6" fill="#F8FAFC"/>
-        <polygon points="1380,40 1480,90 1480,672 1380,672" fill="#1D4ED8"/>
-        <!-- Dropped backpack -->
-        <rect x="430" y="520" width="150" height="152" rx="36" fill="#1D4ED8"/>
-        <rect x="465" y="560" width="80" height="50" rx="14" fill="#0F172A"/>
-        <!-- Tired teenager, head down -->
-        <circle cx="760" cy="215" r="54" fill="#0F172A"/>
-        <rect x="690" y="280" width="140" height="230" rx="44" fill="#0F172A"/>
-        <rect x="702" y="500" width="50" height="172" rx="20" fill="#0F172A"/>
-        <rect x="768" y="500" width="50" height="172" rx="20" fill="#0F172A"/>
-        <rect x="652" y="300" width="38" height="200" rx="19" fill="#0F172A"/>
-        <rect x="810" y="300" width="38" height="170" rx="19" fill="#0F172A" transform="rotate(-28 829 300)"/>
-        <!-- Muddy football -->
-        <ellipse cx="920" cy="450" rx="84" ry="52" fill="#1D4ED8" transform="rotate(-20 920 450)"/>
-        <circle cx="880" cy="440" r="16" fill="#0F172A"/>
-        <circle cx="945" cy="470" r="12" fill="#0F172A"/>
-        <circle cx="960" cy="425" r="9" fill="#0F172A"/>
-        <circle cx="905" cy="485" r="10" fill="#0F172A"/>
-      </svg>
-      </div>
-    </div>
-  </section>
-
-  <!-- SLIDE 3 · SCHEMA C MATRIX · 15 words -->
-  <section class="slide" data-words="15" style="width: 1920px; height: 1080px; position: absolute; top: 0; left: 0; overflow: hidden; background: #FFFFFF;">
-    <div class="safe" style="position: absolute; top: 108px; left: 192px; width: 1536px; height: 672px;">
-      <h2 style="position: absolute; top: 0; left: 0; width: 1536px; height: 132px; display: flex; align-items: center; justify-content: center; font-size: 48pt; line-height: 1.1; color: #0F172A;">Two Ways to Form the Past</h2>
-      <div style="position: absolute; top: 132px; left: 40px; width: 1456px; height: 540px; display: flex; gap: 64px;">
-        <div style="width: 696px; height: 540px; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 56px; text-align: center;">
-          <h3 style="font-size: 44pt; line-height: 1.15; color: #0F172A;">Regular: <span class="accent">-ed</span></h3>
-          <p style="font-size: 36pt; line-height: 1.2; color: #0F172A;">play → play<span class="accent">ed</span></p>
-        </div>
-        <div style="width: 696px; height: 540px; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 56px; text-align: center;">
-          <h3 style="font-size: 44pt; line-height: 1.15; color: #0F172A;">Irregular: <span class="accent">Root Change</span></h3>
-          <p style="font-size: 36pt; line-height: 1.2; color: #0F172A;">go → <span class="accent">went</span></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SLIDE 4 · SCHEMA B SPLIT · 9 words -->
-  <section class="slide" data-words="9" style="width: 1920px; height: 1080px; position: absolute; top: 0; left: 0; overflow: hidden; background: #FFFFFF;">
-    <div class="safe" style="position: absolute; top: 108px; left: 192px; width: 1536px; height: 672px;">
-      <div class="photo-drop" data-photo-key="slide4" style="position: absolute; top: 36px; left: 0; width: 960px; height: 600px; overflow: hidden;">
-        <img class="photo" alt="" style="display: none; position: absolute; top: 0; left: 0; width: 960px; height: 600px; object-fit: cover;">
-        <svg role="img" aria-label="A teenager at a birthday party eats the last slice of pizza from an empty plate." width="960" height="600" viewBox="0 0 960 600" style="display: block;">
-          <!-- Party balloons -->
-          <ellipse cx="130" cy="110" rx="56" ry="70" fill="#1D4ED8"/>
-          <rect x="128" y="178" width="4" height="150" fill="#0F172A"/>
-          <ellipse cx="830" cy="100" rx="56" ry="70" fill="#0F172A"/>
-          <rect x="828" y="168" width="4" height="150" fill="#0F172A"/>
-          <!-- Teenager -->
-          <circle cx="480" cy="170" r="64" fill="#0F172A"/>
-          <rect x="390" y="248" width="180" height="200" rx="56" fill="#0F172A"/>
-          <rect x="540" y="200" width="40" height="120" rx="20" fill="#0F172A" transform="rotate(20 560 320)"/>
-          <!-- Pizza slice at mouth, bite taken -->
-          <polygon points="530,175 640,120 635,215" fill="#1D4ED8"/>
-          <circle cx="600" cy="160" r="9" fill="#F8FAFC"/>
-          <circle cx="615" cy="190" r="8" fill="#F8FAFC"/>
-          <circle cx="532" cy="175" r="20" fill="#FFFFFF"/>
-          <!-- Table -->
-          <rect x="60" y="440" width="840" height="36" rx="8" fill="#0F172A"/>
-          <rect x="110" y="476" width="30" height="124" fill="#0F172A"/>
-          <rect x="820" y="476" width="30" height="124" fill="#0F172A"/>
-          <!-- Empty plate with crumbs -->
-          <ellipse cx="250" cy="425" rx="120" ry="20" fill="#FFFFFF" stroke="#0F172A" stroke-width="8"/>
-          <circle cx="220" cy="422" r="5" fill="#1D4ED8"/>
-          <circle cx="262" cy="426" r="4" fill="#1D4ED8"/>
-          <circle cx="290" cy="420" r="5" fill="#1D4ED8"/>
-        </svg>
-      </div>
-      <div style="position: absolute; top: 36px; left: 1024px; width: 512px; height: 600px; display: flex; flex-direction: column; justify-content: center; gap: 56px;">
-        <h2 style="font-size: 48pt; line-height: 1.1; color: #0F172A;">What Did She Do?</h2>
-        <p style="font-size: 36pt; line-height: 1.2; color: #0F172A;">She <span class="accent">ate</span> pizza.</p>
-        <p style="font-size: 36pt; line-height: 1.2; color: #0F172A;">eat → <span class="accent">ate</span></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- SLIDE 5 · SCHEMA C MATRIX · 14 words -->
-  <section class="slide" data-words="14" style="width: 1920px; height: 1080px; position: absolute; top: 0; left: 0; overflow: hidden; background: #FFFFFF;">
-    <div class="safe" style="position: absolute; top: 108px; left: 192px; width: 1536px; height: 672px;">
-      <h2 style="position: absolute; top: 0; left: 0; width: 1536px; height: 132px; display: flex; align-items: center; justify-content: center; font-size: 48pt; line-height: 1.1; color: #0F172A;"><span>Negative: Use <span class="accent">Didn't</span> + Base Verb</span></h2>
-      <div style="position: absolute; top: 132px; left: 40px; width: 1456px; height: 540px; display: flex; gap: 64px;">
-        <div style="width: 696px; height: 540px; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 56px; text-align: center;">
-          <h3 style="font-size: 44pt; line-height: 1.15; color: #0F172A;">Affirmative</h3>
-          <p style="font-size: 36pt; line-height: 1.2; color: #0F172A;">I <span class="accent">went</span> home.</p>
-        </div>
-        <div style="width: 696px; height: 540px; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 56px; text-align: center;">
-          <h3 style="font-size: 44pt; line-height: 1.15; color: #0F172A;">Negative</h3>
-          <p style="font-size: 36pt; line-height: 1.2; color: #0F172A;">I <span class="accent">didn't go</span> home.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
+<!-- Editor toolbar: only visible in edit mode (E). -->
+<div id="toolbar">
+  <div class="group"><span id="tb-pos"></span></div>
+  <div class="group">
+    <select id="tb-add" title="Add a slide after this one">
+      <option value="">+ Add slide…</option>
+      <option value="title">Title</option>
+      <option value="photo">Full picture + text</option>
+      <option value="hook">Full picture only</option>
+      <option value="split">Picture + text (60/40)</option>
+      <option value="matrix">Two cards</option>
+      <option value="match">Matching: numbered text + pictures A–E</option>
+      <option value="notes">Notes to copy (date, unit, lesson)</option>
+    </select>
+    <button data-act="left" title="Move slide earlier">◀ Move</button>
+    <button data-act="right" title="Move slide later">Move ▶</button>
+    <button data-act="delete">Delete slide</button>
+  </div>
+  <div class="group"><button data-act="accent" title="Select words, then click to make them blue (or back)">Blue text</button></div>
+  <div class="group" data-for="match">
+    <button data-act="pic+">+ Picture</button><button data-act="pic-">− Picture</button>
+    <button data-act="item+">+ Item</button><button data-act="item-">− Item</button>
+  </div>
+  <div class="group" data-for="notes">
+    <button data-act="mode">Text ⇄ Table</button>
+    <span data-for-mode="table"><button data-act="row+">+ Row</button> <button data-act="row-">− Row</button> <button data-act="col+">+ Col</button> <button data-act="col-">− Col</button></span>
+  </div>
+  <div class="group"><span id="tb-status"></span></div>
+  <div class="group push">
+    <button data-act="save" title="Download a copy with all slides and photos inside">Save file</button>
+    <button data-act="reset" title="Throw away edits made in this browser">Reset</button>
+    <button data-act="done" class="primary">Done (E)</button>
+  </div>
 </div>
+
+<!-- Fit-to-screen wrapper: scale is 1 on a native 1920x1080 projector. Slides are built from #deck-data. -->
+<div id="stage" style="position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: 0 0;"></div>
 
 <!-- W key: blank white screen. Hidden unless toggled. -->
 <div id="whiteout" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #FFFFFF; z-index: 10;"></div>
@@ -152,122 +168,578 @@
 
 <script>
 (function () {
-  var slides = document.querySelectorAll('.slide');
+  // Captured before anything is rendered, so "Save file" can rebuild this file with new data.
+  var SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  var EMBEDDED = JSON.parse(document.getElementById('deck-data').textContent);
+  var STORE_KEY = EMBEDDED.id + '|' + location.pathname;
+
   var stage = document.getElementById('stage');
+  var toolbar = document.getElementById('toolbar');
+  var whiteout = document.getElementById('whiteout');
+  var picker = document.getElementById('photo-picker');
+
+  var deck = clone(EMBEDDED);
   var current = 0;
+  var editing = false;
+  var pickerField = null;
+
+  var LETTERS = 'ABCDE';
+  var MAX_PICTURES = 5, MAX_ITEMS = 5, MAX_ROWS = 8, MAX_COLS = 4;
+  var WORD_CEILING = 15;
+
+  var TEMPLATES = {
+    title:  { type: 'title', headline: 'New Title', subtext: 'Level: A2' },
+    photo:  { type: 'photo', photo: null, caption: 'What Happened Here?' },
+    hook:   { type: 'hook', photo: null },
+    split:  { type: 'split', photo: null, headline: 'What Did They Do?', target: 'Target sentence.', rule: 'verb → form' },
+    matrix: { type: 'matrix', headline: 'Headline', left: { title: 'Left', content: 'Example' }, right: { title: 'Right', content: 'Example' } },
+    match:  { type: 'match', headline: 'Match the Pictures', pictures: [null, null, null], items: ['First item', 'Second item', 'Third item'] },
+    notes:  { type: 'notes', unit: '', lesson: '', mode: 'text', summary: '', table: [['Heading', 'Heading'], ['', '']] }
+  };
+
+  // ---------- helpers ----------
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function getPath(obj, path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj); }
+  function setPath(obj, path, val) {
+    var keys = path.split('.'), last = keys.pop();
+    keys.reduce(function (o, k) { return o[k]; }, obj)[last] = val;
+  }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function todayString() {
+    return new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  }
+
+  // Keeps only text, <br> and blue-highlight spans; everything else is flattened to text.
+  function serialize(node, single) {
+    var out = '';
+    node.childNodes.forEach(function (c) {
+      if (c.nodeType === 3) { out += esc(c.textContent); return; }
+      if (c.nodeType !== 1) return;
+      if (c.tagName === 'BR') { out += single ? ' ' : '<br>'; }
+      else if (c.classList.contains('accent')) { out += '<span class="accent">' + serialize(c, single) + '</span>'; }
+      else if (c.tagName === 'DIV' || c.tagName === 'P') {
+        if (out && !single && !/<br>$/.test(out)) out += '<br>';
+        out += serialize(c, single);
+      }
+      else { out += serialize(c, single); }
+    });
+    return out.replace(/(<br>)+$/, '');
+  }
+  function cleanHTML(html, single) {
+    var t = document.createElement('template');
+    t.innerHTML = html || '';
+    return serialize(t.content, single);
+  }
+  function plain(html) {
+    var t = document.createElement('template');
+    t.innerHTML = html || '';
+    return t.content.textContent.trim();
+  }
+
+  function el(tag, style, props) {
+    var e = document.createElement(tag);
+    if (style) e.style.cssText = style;
+    if (props) Object.keys(props).forEach(function (k) {
+      if (k === 'className' || k === 'textContent') e[k] = props[k];
+      else e.setAttribute(k, props[k]);
+    });
+    return e;
+  }
+
+  // An editable text element bound to a field of the slide data.
+  function field(tag, s, path, style, placeholder, multi) {
+    var e = el(tag, style, { className: 'field', 'data-field': path, 'data-placeholder': placeholder || 'Type here' });
+    if (!multi) e.setAttribute('data-single', '');
+    e.innerHTML = cleanHTML(getPath(s, path), !multi);
+    if (editing) e.contentEditable = 'true';
+    return e;
+  }
+
+  // A picture frame: photo if one was added, else a built-in drawing, else empty (hint shows in edit mode).
+  function photoZone(s, path, w, h, style, drawing) {
+    var z = el('div', 'position: absolute; width: ' + w + 'px; height: ' + h + 'px; overflow: hidden; ' + (style || ''),
+               { className: 'photo-drop', 'data-field': path });
+    var src = getPath(s, path);
+    if (src) {
+      z.classList.add('has-photo');
+      z.appendChild(el('img', 'display: block; width: ' + w + 'px; height: ' + h + 'px; object-fit: cover;', { src: src, alt: '', className: 'photo' }));
+      var rm = el('button', '', { className: 'edit-only photo-remove', 'data-act': 'remove-photo', title: 'Remove this picture' });
+      rm.textContent = '✕ Remove';
+      z.appendChild(rm);
+    } else if (drawing && document.getElementById('drawing-' + drawing)) {
+      z.appendChild(document.getElementById('drawing-' + drawing).content.cloneNode(true));
+    } else {
+      var hint = el('div', 'position: absolute; inset: 0; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 24pt; color: #1D4ED8;',
+                    { className: 'edit-hint' });
+      hint.textContent = 'Drop a picture or click';
+      z.appendChild(hint);
+    }
+    return z;
+  }
+
+  function card(s, side) {
+    var c = el('div', 'width: 696px; height: 540px; padding: 40px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 56px; text-align: center;', { className: 'fit' });
+    c.appendChild(field('h3', s, side + '.title', 'font-size: 44pt; line-height: 1.15;', 'Card title'));
+    c.appendChild(field('p', s, side + '.content', 'font-size: 36pt; line-height: 1.2;', 'Example'));
+    return c;
+  }
+
+  function headlineBand(s, path, height, size) {
+    var band = el('div', 'position: absolute; top: 0; left: 0; width: 1536px; height: ' + height + 'px; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden;', { className: 'fit' });
+    band.appendChild(field('h2', s, path, 'font-size: ' + size + '; line-height: 1.1;', 'Headline'));
+    return band;
+  }
+
+  // ---------- slide layouts (all inside the 1536 x 672 safe zone) ----------
+  var RENDER = {
+    title: function (s, safe) {
+      safe.style.cssText += 'display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 48px; text-align: center;';
+      safe.appendChild(field('h1', s, 'headline', 'font-size: 48pt; line-height: 1.15;', 'Title'));
+      safe.appendChild(field('p', s, 'subtext', 'font-size: 36pt; line-height: 1.2;', 'Level'));
+    },
+
+    hook: function (s, safe) {
+      safe.appendChild(photoZone(s, 'photo', 1536, 672, 'top: 0; left: 0;', s.drawing));
+    },
+
+    photo: function (s, safe) {
+      var hasCaption = editing || plain(s.caption);
+      safe.appendChild(photoZone(s, 'photo', 1536, hasCaption ? 552 : 672, 'top: 0; left: 0;', s.drawing));
+      if (hasCaption) {
+        var cap = el('div', 'position: absolute; top: 576px; left: 0; width: 1536px; height: 96px; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden;', { className: 'fit' });
+        cap.appendChild(field('h2', s, 'caption', 'font-size: 44pt; line-height: 1.1;', 'Caption (leave empty for picture only)'));
+        safe.appendChild(cap);
+      }
+    },
+
+    matrix: function (s, safe) {
+      safe.appendChild(headlineBand(s, 'headline', 132, '48pt'));
+      var row = el('div', 'position: absolute; top: 132px; left: 40px; width: 1456px; height: 540px; display: flex; gap: 64px;');
+      row.appendChild(card(s, 'left'));
+      row.appendChild(card(s, 'right'));
+      safe.appendChild(row);
+    },
+
+    split: function (s, safe) {
+      safe.appendChild(photoZone(s, 'photo', 960, 600, 'top: 36px; left: 0;', s.drawing));
+      var text = el('div', 'position: absolute; top: 36px; left: 1024px; width: 512px; height: 600px; display: flex; flex-direction: column; justify-content: center; gap: 56px; overflow: hidden;', { className: 'fit' });
+      text.appendChild(field('h2', s, 'headline', 'font-size: 48pt; line-height: 1.1;', 'Question'));
+      text.appendChild(field('p', s, 'target', 'font-size: 36pt; line-height: 1.2;', 'Target sentence'));
+      text.appendChild(field('p', s, 'rule', 'font-size: 36pt; line-height: 1.2;', 'verb → form'));
+      safe.appendChild(text);
+    },
+
+    match: function (s, safe) {
+      var top = 0;
+      if (editing || plain(s.headline)) { safe.appendChild(headlineBand(s, 'headline', 80, '44pt')); top = 96; }
+
+      var n = s.pictures.length, gap = 32, ph = 220;
+      var w = Math.min(420, Math.floor((1536 - (n - 1) * gap) / n));
+      var rowW = n * w + (n - 1) * gap;
+      var row = el('div', 'position: absolute; top: ' + top + 'px; left: ' + Math.floor((1536 - rowW) / 2) + 'px; width: ' + rowW + 'px; height: ' + (ph + 56) + 'px; display: flex; gap: ' + gap + 'px;');
+      s.pictures.forEach(function (_, k) {
+        var col = el('div', 'position: relative; width: ' + w + 'px; height: ' + (ph + 56) + 'px;');
+        col.appendChild(photoZone(s, 'pictures.' + k, w, ph, 'top: 0; left: 0;'));
+        var letter = el('div', 'position: absolute; top: ' + ph + 'px; left: 0; width: ' + w + 'px; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 44pt; line-height: 1; color: #1D4ED8;', { 'data-nocount': '' });
+        letter.textContent = LETTERS[k];
+        col.appendChild(letter);
+        row.appendChild(col);
+      });
+      safe.appendChild(row);
+
+      if (s.items.length) {
+        var itemsTop = top + ph + 56 + 24;
+        var twoCols = s.items.length > 3;
+        var list = el('div', 'position: absolute; top: ' + itemsTop + 'px; left: 0; width: 1536px; height: ' + (672 - itemsTop) + 'px; overflow: hidden; display: grid; grid-auto-flow: column; ' +
+                      'grid-template-columns: ' + (twoCols ? '1fr 1fr' : '1fr') + '; grid-template-rows: repeat(' + (twoCols ? 3 : s.items.length) + ', auto); column-gap: 64px; row-gap: 8px; align-content: start;',
+                      { className: 'fit' });
+        s.items.forEach(function (_, k) {
+          var item = el('div', 'display: flex; gap: 20px; align-items: baseline; font-size: 32pt; line-height: 1.25;');
+          var num = el('span', 'color: #1D4ED8;', { 'data-nocount': '' });
+          num.textContent = (k + 1) + '.';
+          item.appendChild(num);
+          item.appendChild(field('span', s, 'items.' + k, '', 'Item text'));
+          list.appendChild(item);
+        });
+        safe.appendChild(list);
+      }
+    },
+
+    notes: function (s, safe) {
+      safe.style.cssText += 'display: flex; flex-direction: column; gap: 16px;';
+      var date = el('p', 'font-size: 44pt; line-height: 1.2; color: #1D4ED8;', { className: 'notes-date' });
+      date.textContent = todayString();
+      safe.appendChild(date);
+
+      [['unit', 'Unit: ', 'Unit name'], ['lesson', 'Lesson: ', 'Lesson name']].forEach(function (f) {
+        var p = el('p', 'font-size: 32pt; line-height: 1.3;');
+        p.appendChild(document.createTextNode(f[1]));
+        p.appendChild(field('span', s, f[0], '', f[2]));
+        safe.appendChild(p);
+      });
+
+      var body = el('div', 'flex: 1; min-height: 0; overflow: hidden; padding-top: 8px;', { className: 'fit' });
+      if (s.mode === 'table') {
+        var table = el('table', 'width: 100%; border-collapse: collapse; font-size: 32pt; line-height: 1.25;');
+        s.table.forEach(function (r, ri) {
+          var tr = el('tr');
+          r.forEach(function (_, ci) {
+            var td = field('td', s, 'table.' + ri + '.' + ci,
+              'border: 3px solid #0F172A; padding: 8px 16px; vertical-align: top;' + (ri === 0 ? ' color: #1D4ED8;' : ''), ri === 0 ? 'Heading' : '…');
+            tr.appendChild(td);
+          });
+          table.appendChild(tr);
+        });
+        body.appendChild(table);
+      } else {
+        body.appendChild(field('div', s, 'summary', 'font-size: 32pt; line-height: 1.3;', 'Lesson summary (Enter for a new line)', true));
+      }
+      safe.appendChild(body);
+    }
+  };
+
+  function renderSlide(s, i) {
+    var sec = el('section', 'width: 1920px; height: 1080px; position: absolute; top: 0; left: 0; overflow: hidden; background: #FFFFFF;',
+                 { className: 'slide', 'data-type': s.type, 'data-index': i });
+    // Notes are meant to be copied, so the 15-word ceiling does not apply to them.
+    if (s.type === 'notes') sec.setAttribute('data-exempt', 'words');
+    var safe = el('div', 'position: absolute; top: 108px; left: 192px; width: 1536px; height: 672px; overflow: hidden;', { className: 'safe fit' });
+    sec.appendChild(safe);
+    (RENDER[s.type] || RENDER.title)(s, safe);
+    return sec;
+  }
+
+  function renderAll() {
+    stage.innerHTML = '';
+    deck.slides.forEach(function (s, i) { stage.appendChild(renderSlide(s, i)); });
+    show(current);
+  }
 
   function show(i) {
+    var slides = stage.children;
     current = Math.max(0, Math.min(slides.length - 1, i));
-    for (var n = 0; n < slides.length; n++) {
-      slides[n].classList.toggle('active', n === current);
-    }
+    for (var n = 0; n < slides.length; n++) slides[n].classList.toggle('active', n === current);
     history.replaceState(null, '', '#' + (current + 1));
+    updateToolbar();
   }
 
   function fit() {
-    var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    var top = editing ? toolbar.offsetHeight : 0;
+    var h = window.innerHeight - top;
+    var scale = Math.min(window.innerWidth / 1920, h / 1080);
     var x = (window.innerWidth - 1920 * scale) / 2;
-    var y = (window.innerHeight - 1080 * scale) / 2;
+    var y = top + (h - 1080 * scale) / 2;
     stage.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
   }
 
-  // ---- White screen (W) ----
-  var whiteout = document.getElementById('whiteout');
-  function whiteOn() { return whiteout.style.display === 'block'; }
-  function setWhite(on) { whiteout.style.display = on ? 'block' : 'none'; }
+  // ---------- saving (this browser) ----------
+  function db() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open('datashow-decks', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('decks'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function dbDo(mode, fn) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var q = fn(d.transaction('decks', mode).objectStore('decks'));
+        q.onsuccess = function () { res(q.result); };
+        q.onerror = function () { rej(q.error); };
+      });
+    });
+  }
+  var saveTimer = null;
+  function saveSoon() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      deck.savedAt = Date.now();
+      dbDo('readwrite', function (st) { return st.put(deck, STORE_KEY); }).catch(function () {});
+    }, 400);
+  }
 
+  // Photos added by the previous version of this file were kept in localStorage.
+  function migrateLegacyPhotos() {
+    var moved = false;
+    deck.slides.forEach(function (s) {
+      if (!s.legacy || s.photo) return;
+      try {
+        var p = localStorage.getItem('deck-photo-' + s.legacy);
+        if (p) { s.photo = p; moved = true; }
+      } catch (err) {}
+    });
+    if (moved) { renderAll(); saveSoon(); }
+  }
+
+  // ---------- "Save file": download this page with the current slides and photos inside ----------
+  function saveFile() {
+    deck.savedAt = Date.now();
+    dbDo('readwrite', function (st) { return st.put(deck, STORE_KEY); }).catch(function () {});
+    var open = '<script id="deck-data" type="application/json">';
+    var a = SOURCE.indexOf(open) + open.length;
+    var b = SOURCE.indexOf('</' + 'script>', a);
+    var json = '\n' + JSON.stringify(deck, null, 1).replace(/</g, '\\u003c') + '\n';
+    var html = SOURCE.slice(0, a) + json + SOURCE.slice(b);
+    var url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    var link = el('a', '', { href: url, download: (location.pathname.split('/').pop() || 'lesson-deck.html') });
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  // ---------- editor ----------
+  function setEditing(on) {
+    editing = on;
+    document.body.classList.toggle('editing', on);
+    if (!on && document.activeElement) document.activeElement.blur();
+    renderAll();
+    fit();
+  }
+
+  function currentSlide() { return deck.slides[current]; }
+  function currentSection() { return stage.children[current]; }
+
+  function countWords(sec) {
+    var n = 0;
+    sec.querySelectorAll('.field').forEach(function (f) {
+      (f.innerText.match(/\S+/g) || []).forEach(function (t) { if (/[\p{L}\p{N}]/u.test(t)) n++; });
+    });
+    return n;
+  }
+
+  // True if any text spills outside its box (checked by position, since centred text overflows both ways).
+  function overflowing(sec) {
+    var bad = false;
+    sec.querySelectorAll('.fit').forEach(function (f) {
+      var box = f.getBoundingClientRect();
+      if (f.scrollHeight > f.clientHeight + 1 || f.scrollWidth > f.clientWidth + 1) bad = true;
+      f.querySelectorAll('.field').forEach(function (t) {
+        var r = t.getBoundingClientRect();
+        if (r.top < box.top - 1 || r.bottom > box.bottom + 1 || r.left < box.left - 1 || r.right > box.right + 1) bad = true;
+      });
+    });
+    return bad;
+  }
+
+  function updateToolbar() {
+    if (!editing) return;
+    var s = currentSlide(), sec = currentSection();
+    if (!s || !sec) return;
+    document.getElementById('tb-pos').textContent = 'Slide ' + (current + 1) + ' / ' + deck.slides.length;
+    toolbar.querySelectorAll('[data-for]').forEach(function (g) { g.style.display = g.dataset.for === s.type ? 'flex' : 'none'; });
+    toolbar.querySelectorAll('[data-for-mode]').forEach(function (g) { g.style.display = s.mode === g.dataset.forMode ? 'inline' : 'none'; });
+
+    var msgs = [], warn = false;
+    if (s.type === 'notes') msgs.push('Notes: word limit off');
+    else {
+      var w = countWords(sec);
+      msgs.push(w + ' / ' + WORD_CEILING + ' words');
+      if (w > WORD_CEILING) warn = true;
+    }
+    if (overflowing(sec)) { msgs.push('Text does not fit — shorten it'); warn = true; }
+    var st = document.getElementById('tb-status');
+    st.textContent = msgs.join(' · ');
+    st.className = warn ? 'warn' : '';
+  }
+
+  function toggleAccent() {
+    var sel = window.getSelection();
+    if (!sel.rangeCount) return;
+    var r = sel.getRangeAt(0);
+    var node = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentNode;
+    var f = node.closest('.field');
+    if (!f) return;
+    var existing = node.closest('.accent');
+    if (existing && f.contains(existing)) {
+      existing.replaceWith.apply(existing, Array.prototype.slice.call(existing.childNodes));
+    } else {
+      if (r.collapsed) return;
+      var span = document.createElement('span');
+      span.className = 'accent';
+      span.appendChild(r.extractContents());
+      r.insertNode(span);
+    }
+    f.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function structural(fn) {
+    fn(currentSlide());
+    renderAll();
+    saveSoon();
+  }
+
+  var ACTIONS = {
+    left: function () {
+      if (current === 0) return;
+      var s = deck.slides.splice(current, 1)[0];
+      deck.slides.splice(current - 1, 0, s);
+      current--; renderAll(); saveSoon();
+    },
+    right: function () {
+      if (current >= deck.slides.length - 1) return;
+      var s = deck.slides.splice(current, 1)[0];
+      deck.slides.splice(current + 1, 0, s);
+      current++; renderAll(); saveSoon();
+    },
+    'delete': function () {
+      if (deck.slides.length === 1 || !confirm('Delete slide ' + (current + 1) + '?')) return;
+      deck.slides.splice(current, 1);
+      renderAll(); saveSoon();
+    },
+    accent: toggleAccent,
+    'pic+': function () { structural(function (s) { if (s.pictures.length < MAX_PICTURES) s.pictures.push(null); }); },
+    'pic-': function () { structural(function (s) { if (s.pictures.length > 1) s.pictures.pop(); }); },
+    'item+': function () { structural(function (s) { if (s.items.length < MAX_ITEMS) s.items.push(''); }); },
+    'item-': function () { structural(function (s) { if (s.items.length) s.items.pop(); }); },
+    mode: function () { structural(function (s) { s.mode = s.mode === 'table' ? 'text' : 'table'; }); },
+    'row+': function () { structural(function (s) { if (s.table.length < MAX_ROWS) s.table.push(s.table[0].map(function () { return ''; })); }); },
+    'row-': function () { structural(function (s) { if (s.table.length > 1) s.table.pop(); }); },
+    'col+': function () { structural(function (s) { if (s.table[0].length < MAX_COLS) s.table.forEach(function (r) { r.push(''); }); }); },
+    'col-': function () { structural(function (s) { if (s.table[0].length > 1) s.table.forEach(function (r) { r.pop(); }); }); },
+    save: saveFile,
+    reset: function () {
+      if (!confirm('Throw away all edits and photos saved in this browser for this file?')) return;
+      dbDo('readwrite', function (st) { return st['delete'](STORE_KEY); }).catch(function () {});
+      deck = clone(EMBEDDED);
+      current = 0; renderAll();
+    },
+    done: function () { setEditing(false); }
+  };
+
+  toolbar.addEventListener('mousedown', function (e) {
+    // Keep the text selection alive when clicking "Blue text".
+    if (e.target.closest('[data-act="accent"]')) e.preventDefault();
+  });
+  toolbar.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (b && ACTIONS[b.dataset.act]) ACTIONS[b.dataset.act]();
+  });
+  document.getElementById('tb-add').addEventListener('change', function (e) {
+    var type = e.target.value;
+    e.target.value = '';
+    if (!TEMPLATES[type]) return;
+    deck.slides.splice(current + 1, 0, clone(TEMPLATES[type]));
+    current++; renderAll(); saveSoon();
+  });
+
+  // Typing into a field updates the slide data.
+  stage.addEventListener('input', function (e) {
+    var f = e.target.closest('.field');
+    if (!f) return;
+    setPath(currentSlide(), f.dataset.field, serialize(f, f.hasAttribute('data-single')));
+    saveSoon();
+    updateToolbar();
+  });
+  stage.addEventListener('paste', function (e) {
+    var f = e.target.closest('.field');
+    if (!f) return;
+    e.preventDefault();
+    var text = (e.clipboardData || window.clipboardData).getData('text');
+    if (f.hasAttribute('data-single')) text = text.replace(/\s*\n\s*/g, ' ');
+    document.execCommand('insertText', false, text);
+  });
+  stage.addEventListener('focusout', function (e) {
+    // Refresh the word count and fit warning after leaving a field.
+    if (e.target.closest && e.target.closest('.field')) updateToolbar();
+  });
+
+  // ---------- keyboard ----------
   document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    var typing = t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName);
+    if (typing) {
+      if (e.key === 'Escape') t.blur();
+      else if (e.key === 'Enter' && t.hasAttribute && t.hasAttribute('data-single')) e.preventDefault();
+      return;
+    }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'w' || e.key === 'W') { setWhite(!whiteOn()); e.preventDefault(); return; }
+    if (e.key === 'w' || e.key === 'W') { whiteout.style.display = whiteout.style.display === 'block' ? 'none' : 'block'; e.preventDefault(); return; }
     // While the screen is white, any other key only brings the slide back.
-    if (whiteOn()) { setWhite(false); e.preventDefault(); return; }
+    if (whiteout.style.display === 'block') { whiteout.style.display = 'none'; e.preventDefault(); return; }
+    if (e.key === 'e' || e.key === 'E') { setEditing(!editing); e.preventDefault(); return; }
+    if (e.key === 'Escape' && editing) { setEditing(false); return; }
     // PageUp/PageDown included for handheld presentation clickers.
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { show(current + 1); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(current - 1); e.preventDefault(); }
-    else if (e.key === 'Delete' || e.key === 'Backspace') {
-      var zone = slides[current].querySelector('.photo-drop');
-      if (zone) { clearPhoto(zone); e.preventDefault(); }
-    }
   });
-  whiteout.addEventListener('click', function () { setWhite(false); });
+  whiteout.addEventListener('click', function () { whiteout.style.display = 'none'; });
 
-  // ---- Photo drop zones ----
-  // A dropped (or clicked-to-choose) image replaces the drawing in that zone.
-  // It is resized and saved in this browser so it is still there next time.
-  var picker = document.getElementById('photo-picker');
-  var pickerTarget = null;
-
-  function storageKey(zone) { return 'deck-photo-' + zone.dataset.photoKey; }
-
-  function setPhoto(zone, dataUrl) {
-    zone.querySelector('.photo').src = dataUrl;
-    zone.classList.add('has-photo');
-  }
-
-  function clearPhoto(zone) {
-    zone.querySelector('.photo').removeAttribute('src');
-    zone.classList.remove('has-photo');
-    try { localStorage.removeItem(storageKey(zone)); } catch (err) {}
-  }
-
-  function loadFile(zone, file) {
+  // ---------- pictures ----------
+  function loadFile(path, file) {
     if (!file || !/^image\//.test(file.type)) return;
+    var slideIndex = current;
     var reader = new FileReader();
     reader.onload = function () {
       var img = new Image();
       img.onload = function () {
-        // Downscale to at most 2x the zone size so saved photos stay small.
-        var maxW = zone.offsetWidth * 2, maxH = zone.offsetHeight * 2;
-        var k = Math.min(1, maxW / img.width, maxH / img.height);
+        // Downscale so saved decks stay small; 1600 px wide is sharp on a 1920 projector.
+        var k = Math.min(1, 1600 / img.width, 1200 / img.height);
         var canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * k);
         canvas.height = Math.round(img.height * k);
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        var dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-        setPhoto(zone, dataUrl);
-        try { localStorage.setItem(storageKey(zone), dataUrl); } catch (err) {}
+        setPath(deck.slides[slideIndex], path, canvas.toDataURL('image/jpeg', 0.88));
+        renderAll();
+        saveSoon();
       };
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
   }
 
-  // Stop the browser from opening a file dropped outside a zone.
+  // Stop the browser from opening a file dropped outside a picture frame.
   ['dragover', 'drop'].forEach(function (type) {
     document.addEventListener(type, function (e) { e.preventDefault(); });
   });
-
-  document.querySelectorAll('.photo-drop').forEach(function (zone) {
-    zone.addEventListener('dragover', function (e) {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'copy';
-      zone.classList.add('drag-over');
-    });
-    zone.addEventListener('dragleave', function () { zone.classList.remove('drag-over'); });
-    zone.addEventListener('drop', function (e) {
-      e.preventDefault();
-      zone.classList.remove('drag-over');
-      loadFile(zone, e.dataTransfer.files[0]);
-    });
-    zone.addEventListener('click', function () {
-      pickerTarget = zone;
-      picker.value = '';
-      picker.click();
-    });
-    try {
-      var saved = localStorage.getItem(storageKey(zone));
-      if (saved) setPhoto(zone, saved);
-    } catch (err) {}
+  stage.addEventListener('dragover', function (e) {
+    var z = e.target.closest('.photo-drop');
+    if (!z) return;
+    e.dataTransfer.dropEffect = 'copy';
+    z.classList.add('drag-over');
   });
-
+  stage.addEventListener('dragleave', function (e) {
+    var z = e.target.closest('.photo-drop');
+    if (z && !z.contains(e.relatedTarget)) z.classList.remove('drag-over');
+  });
+  stage.addEventListener('drop', function (e) {
+    var z = e.target.closest('.photo-drop');
+    if (!z) return;
+    z.classList.remove('drag-over');
+    loadFile(z.dataset.field, e.dataTransfer.files[0]);
+  });
+  stage.addEventListener('click', function (e) {
+    if (!editing) return;
+    var rm = e.target.closest('[data-act="remove-photo"]');
+    var z = e.target.closest('.photo-drop');
+    if (!z) return;
+    if (rm) { setPath(currentSlide(), z.dataset.field, null); renderAll(); saveSoon(); return; }
+    pickerField = z.dataset.field;
+    picker.value = '';
+    picker.click();
+  });
   picker.addEventListener('change', function () {
-    if (pickerTarget) loadFile(pickerTarget, picker.files[0]);
+    if (pickerField) loadFile(pickerField, picker.files[0]);
   });
+
+  // Keep the notes date correct if the file stays open past midnight.
+  setInterval(function () {
+    var d = todayString();
+    document.querySelectorAll('.notes-date').forEach(function (n) { if (n.textContent !== d) n.textContent = d; });
+  }, 60000);
 
   window.addEventListener('resize', fit);
 
+  current = (parseInt(location.hash.slice(1), 10) || 1) - 1;
+  renderAll();
   fit();
-  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+
+  // Use edits saved in this browser if they are at least as new as the data inside the file.
+  dbDo('readonly', function (st) { return st.get(STORE_KEY); }).then(function (stored) {
+    if (stored && stored.savedAt >= (EMBEDDED.savedAt || 0)) { deck = stored; renderAll(); }
+    else if (!stored) migrateLegacyPhotos();
+  }).catch(migrateLegacyPhotos).then(function () { document.body.setAttribute('data-ready', ''); });
 })();
 </script>
 </body>

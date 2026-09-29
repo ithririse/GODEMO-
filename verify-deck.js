@@ -1,5 +1,6 @@
 // Audits simple-past-deck.html against the Datashow projection constraints.
 // Usage: node verify-deck.js   (requires Playwright + Chromium)
+// Can also be required: audit(page) checks every slide currently in an open deck page.
 const path = require('path');
 const { chromium } = require('playwright');
 
@@ -9,11 +10,8 @@ const BG_COLORS = ['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'];      // transparen
 const SVG_FILLS = ['#0F172A', '#1D4ED8', '#FFFFFF', '#F8FAFC', '#0B0F19', 'none'];
 const PT = 4 / 3;                                                   // px per pt at 96 dpi
 
-(async () => {
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-  await page.goto('file://' + path.resolve(__dirname, 'simple-past-deck.html'));
-
+async function audit(page, shotDir) {
+  while (await page.$$eval('.slide', s => s.findIndex(x => x.classList.contains('active'))) > 0) await page.keyboard.press('ArrowLeft');
   const count = await page.$$eval('.slide', s => s.length);
   let failures = 0;
 
@@ -41,8 +39,10 @@ const PT = 4 / 3;                                                   // px per pt
           continue;
         }
         const cs = getComputedStyle(el);
+        // Table cell rules on the notes slide are structure, not decoration.
+        const cellRule = el.tagName === 'TD' && cs.borderTopColor === 'rgb(15, 23, 42)';
         for (const side of ['Top', 'Right', 'Bottom', 'Left'])
-          if (parseFloat(cs['border' + side + 'Width']) > 0) errs.push(`border on <${el.tagName.toLowerCase()}>`);
+          if (parseFloat(cs['border' + side + 'Width']) > 0 && !cellRule) errs.push(`border on <${el.tagName.toLowerCase()}>`);
         if (cs.boxShadow !== 'none') errs.push('box-shadow found');
         if (cs.outlineStyle !== 'none') errs.push('outline found');
         if (!cs.textDecorationLine.includes('none')) errs.push('text-decoration found');
@@ -59,9 +59,22 @@ const PT = 4 / 3;                                                   // px per pt
         }
       }
 
+      // Picture letters (A–E) and item numbers are index markers, not words.
+      const markers = [...slide.querySelectorAll('[data-nocount]')];
+      markers.forEach(m => { m.style.visibility = 'hidden'; m.dataset.d = m.style.display; m.style.display = 'none'; });
       const words = slide.innerText.split(/\s+/).filter(t => /[\p{L}\p{N}]/u.test(t));
-      if (words.length > 15) errs.push(`${words.length} words (> 15)`);
-      if (words.length !== Number(slide.dataset.words)) errs.push(`word count ${words.length} ≠ declared ${slide.dataset.words}`);
+      markers.forEach(m => { m.style.display = m.dataset.d; m.style.visibility = ''; delete m.dataset.d; });
+      const exempt = slide.dataset.exempt === 'words';
+      if (words.length > 15 && !exempt) errs.push(`${words.length} words (> 15)`);
+
+      for (const f of slide.querySelectorAll('.fit')) {
+        const box = f.getBoundingClientRect();
+        const spill = [...f.querySelectorAll('.field')].some(t => {
+          const r = t.getBoundingClientRect();
+          return r.top < box.top - 1 || r.bottom > box.bottom + 1 || r.left < box.left - 1 || r.right > box.right + 1;
+        });
+        if (spill || f.scrollHeight > f.clientHeight + 1 || f.scrollWidth > f.clientWidth + 1) errs.push('text overflows its box');
+      }
 
       // Schema geometry
       const boxes = sel => [...slide.querySelectorAll(sel)].map(e => e.getBoundingClientRect());
@@ -77,13 +90,13 @@ const PT = 4 / 3;                                                   // px per pt
         if (!text || Math.round(text.left - img.right) !== 64) errs.push('image→text gap ≠ 64');
       }
 
-      return { words: words.length, sizes: [...sizes].sort((a, b) => b - a), errs, schema: cards.length === 2 ? 'C' : img ? 'B' : '-' };
+      return { type: slide.dataset.type, exempt, words: words.length, sizes: [...sizes].sort((a, b) => b - a), errs, schema: cards.length === 2 ? 'C' : img ? 'B' : '-' };
     }, { i, SAFE, TEXT_COLORS, BG_COLORS, SVG_FILLS, PT });
 
     failures += r.errs.length;
-    console.log(`Slide ${i + 1}: ${r.errs.length ? 'FAIL' : 'PASS'} | words ${r.words} | sizes ${r.sizes.join('/') || '—'}pt | geometry check ${r.schema}`);
+    console.log(`Slide ${i + 1} (${r.type}): ${r.errs.length ? 'FAIL' : 'PASS'} | words ${r.words}${r.exempt ? ' (notes, exempt)' : ''} | sizes ${r.sizes.join('/') || '—'}pt | geometry check ${r.schema}`);
     r.errs.forEach(e => console.log('   - ' + e));
-    await page.screenshot({ path: path.join(process.env.SHOT_DIR || __dirname, `slide-${i + 1}.png`) });
+    if (shotDir) await page.screenshot({ path: path.join(shotDir, `slide-${i + 1}.png`) });
     await page.keyboard.press('ArrowRight');
   }
 
@@ -95,8 +108,19 @@ const PT = 4 / 3;                                                   // px per pt
   const navOk = atEnd === count - 1 && back === count - 2;
   if (!navOk) failures++;
   console.log(`Keyboard nav: ${navOk ? 'PASS' : 'FAIL'} (clamped at ${atEnd + 1}, ArrowLeft → ${back + 1})`);
+  return failures;
+}
 
+async function main() {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  await page.goto('file://' + path.resolve(__dirname, 'simple-past-deck.html'));
+  await page.waitForSelector('body[data-ready]');
+  const failures = await audit(page, process.env.SHOT_DIR);
   await browser.close();
   console.log(failures ? `\n${failures} violation(s)` : '\nAll constraints verified.');
   process.exit(failures ? 1 : 0);
-})();
+}
+
+module.exports = { audit };
+if (require.main === module) main();
