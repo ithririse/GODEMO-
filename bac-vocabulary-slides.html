@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bac Vocabulary Slides</title>
+<style>
+  :root{
+    --bg:#0f1420;
+    --panel:#1a2133;
+    --ink:#ffffff;
+    --soft:#c7cfe0;
+    --line:#33405c;
+    --accent:#ffb347;       /* heritage: amber */
+    --accent-ink:#1b1200;
+    --sound:#ff6b6b;
+  }
+  body[data-deck="education"]{ --accent:#6ec1ff; --accent-ink:#00121f; }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; margin:0; }
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI','Helvetica Neue',Arial,system-ui,sans-serif;
+    overflow:hidden; user-select:none; -webkit-tap-highlight-color:transparent;
+  }
+  button{ font-family:inherit; cursor:pointer; }
+  [hidden]{ display:none !important; }
+
+  /* ---------- menu ---------- */
+  #menu{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:5vh; padding:4vh 5vw;
+  }
+  #menu h1{ margin:0; font-size:clamp(36px,6vw,84px); font-weight:800; text-align:center; }
+  .cards{ display:flex; gap:3vw; width:100%; max-width:1300px; }
+  .card{
+    flex:1; background:var(--panel); border:3px solid var(--line); color:var(--ink);
+    border-radius:28px; padding:4vh 2.5vw; text-align:left;
+    display:flex; flex-direction:column; gap:1.5vh;
+  }
+  .card:hover,.card:focus-visible{ border-color:var(--c); outline:none; transform:translateY(-4px); }
+  .card small{ font-size:clamp(16px,1.8vw,26px); font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--c); }
+  .card b{ font-size:clamp(28px,4vw,60px); line-height:1.1; }
+  .card.first{ border-color:var(--c); }
+  @media (max-width:700px){ .cards{ flex-direction:column; } }
+
+  /* ---------- deck ---------- */
+  #deck{ position:absolute; inset:0; display:none; flex-direction:column; }
+  #deck.on{ display:flex; }
+  #bar{ height:8px; background:var(--panel); flex:none; }
+  #fill{ height:100%; width:0; background:var(--accent); transition:width .3s; }
+  #stage{ flex:1; position:relative; min-height:0; cursor:pointer; }
+
+  .slide{
+    position:absolute; inset:0; display:none; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; padding:2vh 4vw;
+  }
+  .slide.active{ display:flex; }
+
+  /* intro / closing */
+  .badge{
+    font-size:clamp(20px,2.4vw,38px); font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--accent-ink); background:var(--accent); padding:.3em .9em; border-radius:999px;
+  }
+  .title{ font-size:clamp(48px,9vw,140px); font-weight:800; line-height:1.05; margin:3vh 0; max-width:92vw; }
+  .hint{ font-size:clamp(20px,2.4vw,36px); color:var(--soft); }
+  .list{
+    display:grid; grid-template-columns:1fr 1fr; gap:1.2vh 4vw;
+    font-size:clamp(20px,2.6vw,40px); margin-top:3vh; text-align:left;
+  }
+  .list span{ color:var(--accent); font-weight:700; }
+  .list em{ font-style:normal; color:var(--ink); }
+  .actions{ display:flex; gap:2vw; margin-top:4vh; }
+  .btn{
+    font-size:clamp(20px,2.4vw,36px); font-weight:700; padding:.5em 1.4em; border-radius:999px;
+    border:3px solid var(--line); background:var(--panel); color:var(--ink);
+  }
+  .btn.pri{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+
+  /* word slide */
+  .hw{
+    /* --n = number of letters; shrink long words so they always fit the screen */
+    font-size:min(16vw, 30vh, calc(90vw / (var(--n) * .68)));
+    font-weight:800; line-height:1; letter-spacing:.01em;
+    display:flex; align-items:flex-end; justify-content:center; white-space:nowrap;
+  }
+  .syl{ position:relative; display:inline-block; transition:color .5s, transform .5s; }
+  .dot{ display:inline-block; width:0; height:.1em; margin-bottom:.32em; border-radius:50%; background:var(--soft); transition:width .5s, margin .5s, opacity .5s; opacity:0; }
+  .on-stress .dot{ width:.1em; margin:0 .12em .32em; opacity:.7; }
+  .on-stress .syl.st{ color:var(--accent); transform:scale(1.08); transform-origin:bottom center; }
+  .syl.st::before{
+    content:''; position:absolute; left:50%; top:-.16em; width:.14em; height:.14em; margin-left:-.07em;
+    border-radius:50%; background:var(--accent); opacity:0; transition:opacity .5s;
+  }
+  .on-stress .syl.st::before{ opacity:1; }
+
+  .mid{
+    display:grid; place-items:center; width:100%; height:32vh; margin-top:3vh;
+  }
+  .mid > *{ grid-area:1/1; transition:opacity .5s, transform .5s; }
+
+  .sound{
+    min-width:min(30vh,44vw); height:min(28vh,40vw); padding:0 .5em; border-radius:999px;
+    border:.5vw solid var(--sound); color:var(--sound);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Noto Sans','Segoe UI Symbol','Lucida Sans Unicode','DejaVu Sans',sans-serif;
+    font-size:min(15vh,22vw); font-weight:700;
+    opacity:0; transform:scale(.6);
+  }
+  .on-sound .sound{ opacity:1; transform:scale(1); }
+
+  .sent{ opacity:0; transform:translateY(18px); max-width:94vw; }
+  .on-sentence .sent{ opacity:1; transform:none; }
+  .colloc{
+    display:inline-block; font-size:clamp(30px,5vw,80px); font-weight:800;
+    color:var(--accent-ink); background:var(--accent); padding:.1em .6em; border-radius:.5em;
+    margin-bottom:.5em;
+  }
+  .sent p{ margin:0; font-size:clamp(28px,4.4vw,70px); line-height:1.25; font-weight:600; }
+  .sent b{ color:var(--accent); font-weight:800; border-bottom:.08em solid var(--accent); }
+
+  .say{
+    position:absolute; top:2vh; right:2vw; width:clamp(48px,5vw,80px); height:clamp(48px,5vw,80px);
+    border-radius:50%; border:3px solid var(--line); background:var(--panel); color:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .say svg{ width:55%; height:55%; }
+  .say.playing{ background:var(--accent); color:var(--accent-ink); }
+
+  /* nav */
+  #nav{ flex:none; display:flex; align-items:center; justify-content:space-between; padding:1.5vh 2vw 2vh; gap:2vw; }
+  #nav .btn{ padding:.4em 1.2em; font-size:clamp(18px,2vw,30px); }
+  #nav .btn:disabled{ opacity:.3; cursor:default; }
+  #count{ font-size:clamp(18px,2vw,30px); color:var(--soft); font-variant-numeric:tabular-nums; font-weight:700; }
+  #tools{ display:flex; gap:1vw; }
+  .ico{ min-width:2.4em; padding:.4em .7em !important; }
+
+  @media (prefers-reduced-motion:reduce){ *{ transition-duration:.001ms !important; } }
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <h1>Bac English Vocabulary</h1>
+  <div class="cards" id="cards"></div>
+</div>
+
+<div id="deck">
+  <div id="bar"><div id="fill"></div></div>
+  <div id="stage"></div>
+  <div id="nav">
+    <button class="btn" id="back">Menu</button>
+    <div id="tools">
+      <button class="btn" id="prev" aria-label="Previous">&larr;</button>
+      <span id="count"></span>
+      <button class="btn pri" id="next" aria-label="Next">&rarr;</button>
+      <button class="btn ico" id="fs" aria-label="Full screen">&#x26F6;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* word: headword · syll: syllables · st: stressed syllable index
+     snd: the hard sound (IPA) · colloc: collocation · ex: sentence (collocation in <b>) */
+  const HERITAGE = [
+    { word:'culture',    syll:['cul','ture'],            st:0, snd:'tʃ',  colloc:'culture shock',           ex:'Travelling abroad can cause <b>culture shock</b>.' },
+    { word:'museum',     syll:['mu','se','um'],          st:1, snd:'z',   colloc:'visit a museum',          ex:'We <b>visit a museum</b> every spring.' },
+    { word:'tradition',  syll:['tra','di','tion'],       st:1, snd:'ʃ',   colloc:'a long tradition',        ex:'Mint tea is <b>a long tradition</b> here.' },
+    { word:'festival',   syll:['fes','ti','val'],        st:0, snd:'v',   colloc:'host a festival',         ex:'Fez will <b>host a festival</b> in June.' },
+    { word:'custom',     syll:['cus','tom'],             st:0, snd:'ʌ',   colloc:'follow a custom',         ex:'We <b>follow a custom</b>: shoes off at the door.' },
+    { word:'generation', syll:['gen','er','a','tion'],   st:2, snd:'dʒ',  colloc:'the younger generation',  ex:'<b>The younger generation</b> keeps old stories alive.' },
+    { word:'ancient',    syll:['an','cient'],            st:0, snd:'eɪ',  colloc:'an ancient civilization', ex:'Volubilis reveals <b>an ancient civilization</b>.' },
+    { word:'monument',   syll:['mon','u','ment'],        st:0, snd:'ɒ',   colloc:'a historic monument',     ex:'The Hassan Tower is <b>a historic monument</b>.' },
+    { word:'preserve',   syll:['pre','serve'],           st:1, snd:'ɜː',  colloc:'preserve traditions',     ex:'We must <b>preserve traditions</b>.' },
+    { word:'identity',   syll:['i','den','ti','ty'],     st:1, snd:'aɪ',  colloc:'cultural identity',       ex:'Language shapes our <b>cultural identity</b>.' },
+    { word:'diversity',  syll:['di','ver','si','ty'],    st:1, snd:'ɜː',  colloc:'cultural diversity',      ex:'Morocco celebrates <b>cultural diversity</b>.' },
+    { word:'heritage',   syll:['her','i','tage'],        st:0, snd:'dʒ',  colloc:'cultural heritage',       ex:'We must protect our <b>cultural heritage</b>.' }
+  ];
+
+  const EDUCATION = [
+    { word:'skill',         syll:['skill'],                      st:0, snd:'ɪ',   colloc:'practical skills',        ex:'Teamwork builds <b>practical skills</b>.' },
+    { word:'education',     syll:['ed','u','ca','tion'],         st:2, snd:'dʒ',  colloc:'higher education',        ex:'She dreams of <b>higher education</b>.' },
+    { word:'knowledge',     syll:['knowl','edge'],               st:0, snd:'ɒ',   colloc:'acquire knowledge',       ex:'Books help us <b>acquire knowledge</b>.' },
+    { word:'training',      syll:['train','ing'],                st:0, snd:'eɪ',  colloc:'vocational training',     ex:'He chose <b>vocational training</b>.' },
+    { word:'degree',        syll:['de','gree'],                  st:1, snd:'iː',  colloc:'earn a degree',           ex:'She will <b>earn a degree</b> in June.' },
+    { word:'qualification', syll:['qual','i','fi','ca','tion'],  st:3, snd:'kw',  colloc:'a formal qualification',  ex:'Jobs often need <b>a formal qualification</b>.' },
+    { word:'achievement',   syll:['a','chieve','ment'],          st:1, snd:'tʃ',  colloc:'academic achievement',    ex:'Her <b>academic achievement</b> is outstanding.' },
+    { word:'graduate',      syll:['grad','u','ate'],             st:0, snd:'dʒ',  colloc:'graduate from university',ex:'He will <b>graduate from university</b> soon.' },
+    { word:'academic',      syll:['ac','a','dem','ic'],          st:2, snd:'æ',   colloc:'the academic year',       ex:'<b>The academic year</b> starts in September.' },
+    { word:'curriculum',    syll:['cur','ric','u','lum'],        st:1, snd:'ɪ',   colloc:'the school curriculum',   ex:'Coding joined <b>the school curriculum</b>.' },
+    { word:'scholarship',   syll:['schol','ar','ship'],          st:0, snd:'ʃ',   colloc:'win a scholarship',       ex:'Sara hopes to <b>win a scholarship</b>.' },
+    { word:'literacy',      syll:['lit','er','a','cy'],          st:0, snd:'ɪ',   colloc:'improve literacy',        ex:'Reading clubs <b>improve literacy</b>.' }
+  ];
+
+  // Cultural heritage first.
+  const DECKS = [
+    { id:'heritage',  grade:'1st Bac', name:'Cultural Heritage', words:HERITAGE,  color:'#ffb347' },
+    { id:'education', grade:'2nd Bac', name:'Education',         words:EDUCATION, color:'#6ec1ff' }
+  ];
+
+  const LAST_STEP = 3;   // 0 word · 1 stress · 2 hard sound · 3 sentence (sound disappears)
+
+  const $ = id => document.getElementById(id);
+  const menu = $('menu'), deckEl = $('deck'), stage = $('stage');
+  const state = { deck:null, slides:[], i:0, step:0 };
+
+  /* ---------- menu ---------- */
+  $('cards').innerHTML = DECKS.map((d,k)=>`
+    <button class="card ${k===0?'first':''}" data-id="${d.id}" style="--c:${d.color}">
+      <small>${d.grade}</small><b>${d.name}</b>
+    </button>`).join('');
+  $('cards').addEventListener('click', e=>{
+    const c = e.target.closest('.card'); if(c) openDeck(c.dataset.id);
+  });
+
+  /* ---------- slides ---------- */
+  function slideHtml(s){
+    if(s.type==='intro') return `
+      <div class="badge">${state.deck.grade}</div>
+      <div class="title">${state.deck.name}</div>
+      <div class="hint">Click or press &rarr; to start</div>`;
+    if(s.type==='word'){
+      const w = s.w;
+      const syl = w.syll.map((t,k)=>
+        `<span class="syl ${k===w.st?'st':''}">${t}</span>` + (k<w.syll.length-1?'<span class="dot"></span>':'')
+      ).join('');
+      return `
+        <button class="say" data-say="${w.word}" aria-label="Say ${w.word}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 5V4L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.3 6a9 9 0 0 1 0 12"/></svg>
+        </button>
+        <div class="hw" style="--n:${w.word.length}">${syl}</div>
+        <div class="mid">
+          <div class="sound">/${w.snd}/</div>
+          <div class="sent"><div class="colloc">${w.colloc}</div><p>${w.ex}</p></div>
+        </div>`;
+    }
+    return `
+      <div class="badge">Done</div>
+      <div class="title">Well done!</div>
+      <div class="list">${state.deck.words.map(w=>`<div><span>${w.word}</span> <em>${w.colloc}</em></div>`).join('')}</div>
+      <div class="actions">
+        <button class="btn" data-act="restart">Restart</button>
+        <button class="btn pri" data-act="menu">Menu</button>
+      </div>`;
+  }
+
+  function openDeck(id){
+    const d = DECKS.find(x=>x.id===id);
+    state.deck = d;
+    state.slides = [{type:'intro'}, ...d.words.map(w=>({type:'word', w})), {type:'end'}];
+    document.body.dataset.deck = d.id;
+    stage.innerHTML = state.slides.map(s=>`<section class="slide">${slideHtml(s)}</section>`).join('');
+    menu.hidden = true; deckEl.classList.add('on');
+    state.i = 0; state.step = 0; render();
+  }
+  function closeDeck(){
+    deckEl.classList.remove('on'); menu.hidden = false; state.deck = null;
+    if(window.speechSynthesis) speechSynthesis.cancel();
+  }
+
+  function render(){
+    const nodes = stage.children, s = state.slides[state.i];
+    Array.from(nodes).forEach((n,k)=>{
+      const on = k===state.i;
+      n.classList.toggle('active', on);
+      n.classList.toggle('on-stress',   on && state.step>=1);
+      n.classList.toggle('on-sound',    on && state.step===2);
+      n.classList.toggle('on-sentence', on && state.step>=3);
+    });
+    $('fill').style.width = (state.i/(state.slides.length-1))*100 + '%';
+    $('count').textContent = s.type==='word' ? state.i + ' / ' + state.deck.words.length : '';
+    $('prev').disabled = state.i===0 && state.step===0;
+    $('next').disabled = state.i===state.slides.length-1;
+  }
+
+  function next(){
+    const s = state.slides[state.i];
+    if(s.type==='word' && state.step<LAST_STEP){
+      state.step++;
+      if(state.step===1) speak(s.w.word);   // say the word as the stress appears
+    } else if(state.i<state.slides.length-1){
+      state.i++; state.step = 0;
+    }
+    render();
+  }
+  function prev(){
+    if(state.slides[state.i].type==='word' && state.step>0){ state.step--; }
+    else if(state.i>0){
+      state.i--;
+      state.step = state.slides[state.i].type==='word' ? LAST_STEP : 0;
+    }
+    render();
+  }
+
+  /* ---------- audio ---------- */
+  function speak(text, btn){
+    try{
+      if(!window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-GB'; u.rate = .85;
+      if(btn){
+        btn.classList.add('playing');
+        u.onend = u.onerror = ()=>btn.classList.remove('playing');
+      }
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------- events ---------- */
+  stage.addEventListener('click', e=>{
+    const say = e.target.closest('[data-say]');
+    if(say){ speak(say.dataset.say, say); return; }
+    const act = e.target.closest('[data-act]');
+    if(act){ act.dataset.act==='menu' ? closeDeck() : (state.i=0, state.step=0, render()); return; }
+    next();
+  });
+  $('next').onclick = next;
+  $('prev').onclick = prev;
+  $('back').onclick = closeDeck;
+  $('fs').onclick = ()=>{
+    try{
+      if(document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }catch(e){}
+  };
+  document.addEventListener('keydown', e=>{
+    if(!state.deck) return;
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'||e.key==='PageDown'){ e.preventDefault(); next(); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prev(); }
+    else if(e.key==='Escape') closeDeck();
+    else if(e.key==='f'||e.key==='F') $('fs').click();
+    else if(e.key==='s'||e.key==='S'){ const s = state.slides[state.i]; if(s.type==='word') speak(s.w.word); }
+  });
+})();
+</script>
+</body>
+</html>
