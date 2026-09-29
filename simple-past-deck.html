@@ -13,6 +13,10 @@
   .slide { display: none; }
   .slide.active { display: block; }
   .photo-drop.drag-over { outline: 8px solid #1D4ED8; outline-offset: -8px; }
+  /* Live fields (typed during class, never saved): no outline while presenting. */
+  .field.live:focus { outline: none; }
+  /* Dialogue slides hide the blue target phrases until R is pressed (always shown while editing). */
+  body:not(.editing) .slide[data-type="dialogue"]:not(.revealed) .accent { color: inherit; }
 
   /* ---- Edit mode only (press E). Nothing below shows while presenting. ---- */
   .edit-only, .edit-hint, #toolbar { display: none; }
@@ -42,27 +46,84 @@
 <!-- Slide data. Edited through the in-page editor (press E) and re-embedded by "Save file". -->
 <script id="deck-data" type="application/json">
 {
-  "id": "simple-past-a2",
-  "savedAt": 0,
-  "slides": [
-    { "type": "title", "headline": "Tell Yesterday's Story With Simple Past Verbs", "subtext": "Level: <span class=\"accent\">A2</span>" },
-    { "type": "hook", "photo": null, "drawing": "home", "legacy": "slide2" },
-    { "type": "matrix", "headline": "Two Ways to Form the Past",
-      "left": { "title": "Regular: <span class=\"accent\">-ed</span>", "content": "play → play<span class=\"accent\">ed</span>" },
-      "right": { "title": "Irregular: <span class=\"accent\">Root Change</span>", "content": "go → <span class=\"accent\">went</span>" } },
-    { "type": "split", "photo": null, "drawing": "pizza", "legacy": "slide4", "headline": "What Did She Do?",
-      "target": "She <span class=\"accent\">ate</span> pizza.", "rule": "eat → <span class=\"accent\">ate</span>" },
-    { "type": "matrix", "headline": "Negative: Use <span class=\"accent\">Didn't</span> + Base Verb",
-      "left": { "title": "Affirmative", "content": "I <span class=\"accent\">went</span> home." },
-      "right": { "title": "Negative", "content": "I <span class=\"accent\">didn't go</span> home." } },
-    { "type": "notes", "unit": "Past Events", "lesson": "Simple Past: Regular vs. Irregular Verbs", "mode": "table", "summary": "",
-      "table": [
-        ["Verb type", "Rule", "Example"],
-        ["Regular", "add <span class=\"accent\">-ed</span>", "play → play<span class=\"accent\">ed</span>"],
-        ["Irregular", "root changes", "go → <span class=\"accent\">went</span>, eat → <span class=\"accent\">ate</span>"],
-        ["Negative", "<span class=\"accent\">didn't</span> + base verb", "I <span class=\"accent\">didn't go</span> home."]
-      ] }
-  ]
+ "id": "simple-past-a2",
+ "savedAt": 0,
+ "slides": [
+  {
+   "type": "title",
+   "headline": "Tell Yesterday's Story With Simple Past Verbs",
+   "subtext": "Level: \u003cspan class=\"accent\">A2\u003c/span>"
+  },
+  {
+   "type": "hook",
+   "photo": null,
+   "drawing": "home",
+   "legacy": "slide2"
+  },
+  {
+   "type": "matrix",
+   "headline": "Two Ways to Form the Past",
+   "left": {
+    "title": "Regular: \u003cspan class=\"accent\">-ed\u003c/span>",
+    "content": "play → play\u003cspan class=\"accent\">ed\u003c/span>"
+   },
+   "right": {
+    "title": "Irregular: \u003cspan class=\"accent\">Root Change\u003c/span>",
+    "content": "go → \u003cspan class=\"accent\">went\u003c/span>"
+   }
+  },
+  {
+   "type": "split",
+   "photo": null,
+   "drawing": "pizza",
+   "legacy": "slide4",
+   "headline": "What Did She Do?",
+   "target": "She \u003cspan class=\"accent\">ate\u003c/span> pizza.",
+   "rule": "eat → \u003cspan class=\"accent\">ate\u003c/span>"
+  },
+  {
+   "type": "matrix",
+   "headline": "Negative: Use \u003cspan class=\"accent\">Didn't\u003c/span> + Base Verb",
+   "left": {
+    "title": "Affirmative",
+    "content": "I \u003cspan class=\"accent\">went\u003c/span> home."
+   },
+   "right": {
+    "title": "Negative",
+    "content": "I \u003cspan class=\"accent\">didn't go\u003c/span> home."
+   }
+  },
+  {
+   "type": "notes",
+   "unit": "Past Events",
+   "lesson": "Simple Past: Regular vs. Irregular Verbs",
+   "summary": "",
+   "table": [
+    [
+     "Verb type",
+     "Rule",
+     "Example"
+    ],
+    [
+     "Regular",
+     "add \u003cspan class=\"accent\">-ed\u003c/span>",
+     "play → play\u003cspan class=\"accent\">ed\u003c/span>"
+    ],
+    [
+     "Irregular",
+     "root changes",
+     "go → \u003cspan class=\"accent\">went\u003c/span>, eat → \u003cspan class=\"accent\">ate\u003c/span>"
+    ],
+    [
+     "Negative",
+     "\u003cspan class=\"accent\">didn't\u003c/span> + base verb",
+     "I \u003cspan class=\"accent\">didn't go\u003c/span> home."
+    ]
+   ],
+   "showTable": true,
+   "footer": ""
+  }
+ ]
 }
 </script>
 
@@ -136,6 +197,10 @@
       <option value="split">Picture + text (60/40)</option>
       <option value="matrix">Two cards</option>
       <option value="match">Matching: numbered text + pictures A–E</option>
+      <option value="dialogue">Dialogue (phrases revealed with R)</option>
+      <option value="board">Two columns filled in live + questions</option>
+      <option value="list">Numbered list</option>
+      <option value="copy">Text to copy (homework, instructions)</option>
       <option value="notes">Notes to copy (date, unit, lesson)</option>
     </select>
     <button data-act="left" title="Move slide earlier">◀ Move</button>
@@ -143,12 +208,12 @@
     <button data-act="delete">Delete slide</button>
   </div>
   <div class="group"><button data-act="accent" title="Select words, then click to make them blue (or back)">Blue text</button></div>
-  <div class="group" data-for="match">
-    <button data-act="pic+">+ Picture</button><button data-act="pic-">− Picture</button>
-    <button data-act="item+">+ Item</button><button data-act="item-">− Item</button>
-  </div>
+  <div class="group" data-for="match"><button data-act="pic+">+ Picture</button><button data-act="pic-">− Picture</button></div>
+  <div class="group" data-for="match list"><button data-act="item+">+ Item</button><button data-act="item-">− Item</button></div>
+  <div class="group" data-for="dialogue"><button data-act="line+">+ Line</button><button data-act="line-">− Line</button></div>
+  <div class="group" data-for="board"><button data-act="q+">+ Question</button><button data-act="q-">− Question</button><button data-act="clear-live" title="Empty the live columns">Clear columns</button></div>
   <div class="group" data-for="notes">
-    <button data-act="mode">Text ⇄ Table</button>
+    <button data-act="mode">Table on/off</button>
     <span data-for-mode="table"><button data-act="row+">+ Row</button> <button data-act="row-">− Row</button> <button data-act="col+">+ Col</button> <button data-act="col-">− Col</button></span>
   </div>
   <div class="group"><span id="tb-status"></span></div>
@@ -184,8 +249,16 @@
   var pickerField = null;
 
   var LETTERS = 'ABCDE';
-  var MAX_PICTURES = 5, MAX_ITEMS = 5, MAX_ROWS = 8, MAX_COLS = 4;
+  var MAX_PICTURES = 5, MAX_ROWS = 8, MAX_COLS = 4, MAX_LINES = 10, MAX_QUESTIONS = 3;
+  var MAX_ITEMS = { match: 5, list: 6 };
   var WORD_CEILING = 15;
+  // Reading texts and copy slides carry more text by design; the word ceiling does not apply to them.
+  var WORD_EXEMPT = { notes: 1, dialogue: 1, copy: 1 };
+
+  // Text typed live during class (board slides). Kept in memory only, so each class starts blank.
+  var LIVE = new WeakMap();
+  // Dialogue slides whose target phrases have been revealed with R.
+  var REVEALED = new WeakSet();
 
   var TEMPLATES = {
     title:  { type: 'title', headline: 'New Title', subtext: 'Level: A2' },
@@ -194,8 +267,15 @@
     split:  { type: 'split', photo: null, headline: 'What Did They Do?', target: 'Target sentence.', rule: 'verb → form' },
     matrix: { type: 'matrix', headline: 'Headline', left: { title: 'Left', content: 'Example' }, right: { title: 'Right', content: 'Example' } },
     match:  { type: 'match', headline: 'Match the Pictures', pictures: [null, null, null], items: ['First item', 'Second item', 'Third item'] },
-    notes:  { type: 'notes', unit: '', lesson: '', mode: 'text', summary: '', table: [['Heading', 'Heading'], ['', '']] }
+    dialogue: { type: 'dialogue', instruction: 'Read. Underline the key phrases.', lines: [{ speaker: 'A', text: '' }, { speaker: 'B', text: '' }] },
+    board:  { type: 'board', left: { title: 'Column 1' }, right: { title: 'Column 2' }, questions: [''] },
+    list:   { type: 'list', headline: 'Pick One', items: ['First', 'Second', 'Third'] },
+    copy:   { type: 'copy', headline: 'Homework', body: '' },
+    notes:  { type: 'notes', unit: '', lesson: '', summary: '', showTable: false, table: [['Heading', 'Heading'], ['', '']], footer: '' }
   };
+
+  // Older saved notes slides used mode: 'table' | 'text'.
+  function hasTable(s) { return s.showTable !== undefined ? s.showTable : s.mode === 'table'; }
 
   // ---------- helpers ----------
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -255,6 +335,18 @@
     return e;
   }
 
+  // A field the teacher types into while presenting. Never saved.
+  function liveField(tag, s, key, style) {
+    var e = el(tag, style, { className: 'field live', 'data-live': key, 'data-placeholder': 'Typed live in class' });
+    var store = LIVE.get(s) || {};
+    e.innerHTML = cleanHTML(store[key], false);
+    e.contentEditable = 'true';
+    e.spellcheck = false;
+    return e;
+  }
+
+  function isEmpty(s, path) { return !plain(getPath(s, path)); }
+
   // A picture frame: photo if one was added, else a built-in drawing, else empty (hint shows in edit mode).
   function photoZone(s, path, w, h, style, drawing) {
     var z = el('div', 'position: absolute; width: ' + w + 'px; height: ' + h + 'px; overflow: hidden; ' + (style || ''),
@@ -280,7 +372,8 @@
   function card(s, side) {
     var c = el('div', 'width: 696px; height: 540px; padding: 40px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 56px; text-align: center;', { className: 'fit' });
     c.appendChild(field('h3', s, side + '.title', 'font-size: 44pt; line-height: 1.15;', 'Card title'));
-    c.appendChild(field('p', s, side + '.content', 'font-size: 36pt; line-height: 1.2;', 'Example'));
+    if (editing || !isEmpty(s, side + '.content'))
+      c.appendChild(field('p', s, side + '.content', 'font-size: 36pt; line-height: 1.2;', 'Example (optional)'));
     return c;
   }
 
@@ -371,29 +464,92 @@
       date.textContent = todayString();
       safe.appendChild(date);
 
-      [['unit', 'Unit: ', 'Unit name'], ['lesson', 'Lesson: ', 'Lesson name']].forEach(function (f) {
-        var p = el('p', 'font-size: 32pt; line-height: 1.3;');
-        p.appendChild(document.createTextNode(f[1]));
-        p.appendChild(field('span', s, f[0], '', f[2]));
-        safe.appendChild(p);
-      });
+      // Short unit + lesson share one line to leave room for the summary.
+      var oneLine = plain(s.unit).length + plain(s.lesson).length <= 44;
+      var p = el('p', 'font-size: 32pt; line-height: 1.3;');
+      p.appendChild(document.createTextNode('Unit: '));
+      p.appendChild(field('span', s, 'unit', '', 'Unit name'));
+      if (!oneLine) { safe.appendChild(p); p = el('p', 'font-size: 32pt; line-height: 1.3;'); }
+      p.appendChild(document.createTextNode(oneLine ? ' · Lesson: ' : 'Lesson: '));
+      p.appendChild(field('span', s, 'lesson', '', 'Lesson name'));
+      safe.appendChild(p);
 
-      var body = el('div', 'flex: 1; min-height: 0; overflow: hidden; padding-top: 8px;', { className: 'fit' });
-      if (s.mode === 'table') {
-        var table = el('table', 'width: 100%; border-collapse: collapse; font-size: 32pt; line-height: 1.25;');
+      var body = el('div', 'flex: 1; min-height: 0; overflow: hidden; padding-top: 8px; display: flex; flex-direction: column; gap: 16px;', { className: 'fit' });
+      var text = 'font-size: 32pt; line-height: 1.3;';
+      if (editing || !isEmpty(s, 'summary'))
+        body.appendChild(field('div', s, 'summary', text, 'Summary text (Enter for a new line)', true));
+      if (hasTable(s)) {
+        var table = el('table', 'width: 100%; border-collapse: collapse; font-size: 32pt; line-height: 1.25; flex-shrink: 0;');
         s.table.forEach(function (r, ri) {
           var tr = el('tr');
           r.forEach(function (_, ci) {
-            var td = field('td', s, 'table.' + ri + '.' + ci,
-              'border: 3px solid #0F172A; padding: 8px 16px; vertical-align: top;' + (ri === 0 ? ' color: #1D4ED8;' : ''), ri === 0 ? 'Heading' : '…');
-            tr.appendChild(td);
+            tr.appendChild(field('td', s, 'table.' + ri + '.' + ci,
+              'border: 3px solid #0F172A; padding: 8px 16px; vertical-align: top;' + (ri === 0 ? ' color: #1D4ED8;' : ''),
+              ri === 0 ? 'Heading' : '…', true));
           });
           table.appendChild(tr);
         });
         body.appendChild(table);
-      } else {
-        body.appendChild(field('div', s, 'summary', 'font-size: 32pt; line-height: 1.3;', 'Lesson summary (Enter for a new line)', true));
+        if (editing || !isEmpty(s, 'footer'))
+          body.appendChild(field('div', s, 'footer', text, 'Text under the table (optional)', true));
       }
+      safe.appendChild(body);
+    },
+
+    dialogue: function (s, safe) {
+      safe.style.cssText += 'display: flex; flex-direction: column; gap: 24px;';
+      safe.appendChild(field('h2', s, 'instruction', 'font-size: 44pt; line-height: 1.15;', 'Instruction'));
+      var grid = el('div', 'flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: auto 1fr; column-gap: 24px; row-gap: 10px; align-content: start; font-size: 32pt; line-height: 1.25;',
+                    { className: 'fit' });
+      s.lines.forEach(function (_, k) {
+        var who = el('div', 'white-space: nowrap;');
+        who.appendChild(field('span', s, 'lines.' + k + '.speaker', 'min-width: 60px;', 'Name'));
+        who.appendChild(document.createTextNode(':'));
+        grid.appendChild(who);
+        grid.appendChild(field('div', s, 'lines.' + k + '.text', '', 'What they say'));
+      });
+      safe.appendChild(grid);
+    },
+
+    board: function (s, safe) {
+      var cols = el('div', 'position: absolute; top: 0; left: 0; width: 1536px; height: 440px; display: flex; gap: 64px;');
+      ['left', 'right'].forEach(function (side) {
+        var c = el('div', 'width: 736px; height: 440px; display: flex; flex-direction: column; gap: 16px; overflow: hidden;', { className: 'fit' });
+        c.appendChild(field('h3', s, side + '.title', 'font-size: 44pt; line-height: 1.15; color: #1D4ED8;', 'Column title'));
+        c.appendChild(liveField('div', s, side, 'flex: 1; min-height: 0; font-size: 32pt; line-height: 1.3; cursor: text;'));
+        cols.appendChild(c);
+      });
+      safe.appendChild(cols);
+      var q = el('div', 'position: absolute; top: 464px; left: 0; width: 1536px; height: 208px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; overflow: hidden;', { className: 'fit' });
+      s.questions.forEach(function (_, k) {
+        if (editing || !isEmpty(s, 'questions.' + k))
+          q.appendChild(field('p', s, 'questions.' + k, 'font-size: 32pt; line-height: 1.25;', 'Question (optional)'));
+      });
+      safe.appendChild(q);
+    },
+
+    list: function (s, safe) {
+      var top = 0;
+      if (editing || !isEmpty(s, 'headline')) { safe.appendChild(headlineBand(s, 'headline', 132, '48pt')); top = 148; }
+      var box = el('div', 'position: absolute; top: ' + top + 'px; left: 0; width: 1536px; height: ' + (672 - top) + 'px; overflow: hidden; display: grid; grid-template-columns: auto; justify-content: center; align-content: center; row-gap: 28px;',
+                   { className: 'fit' });
+      s.items.forEach(function (_, k) {
+        var item = el('div', 'display: flex; gap: 24px; align-items: baseline; font-size: 36pt; line-height: 1.2;');
+        var num = el('span', 'color: #1D4ED8;', { 'data-nocount': '' });
+        num.textContent = (k + 1) + '.';
+        item.appendChild(num);
+        item.appendChild(field('span', s, 'items.' + k, '', 'Item'));
+        box.appendChild(item);
+      });
+      safe.appendChild(box);
+    },
+
+    copy: function (s, safe) {
+      safe.style.cssText += 'display: flex; flex-direction: column; gap: 32px;';
+      if (editing || !isEmpty(s, 'headline'))
+        safe.appendChild(field('h2', s, 'headline', 'font-size: 44pt; line-height: 1.15;', 'Headline (optional)'));
+      var body = el('div', 'flex: 1; min-height: 0; overflow: hidden;', { className: 'fit' });
+      body.appendChild(field('div', s, 'body', 'font-size: 32pt; line-height: 1.35;', 'Text to copy (Enter for a new line)', true));
       safe.appendChild(body);
     }
   };
@@ -401,8 +557,8 @@
   function renderSlide(s, i) {
     var sec = el('section', 'width: 1920px; height: 1080px; position: absolute; top: 0; left: 0; overflow: hidden; background: #FFFFFF;',
                  { className: 'slide', 'data-type': s.type, 'data-index': i });
-    // Notes are meant to be copied, so the 15-word ceiling does not apply to them.
-    if (s.type === 'notes') sec.setAttribute('data-exempt', 'words');
+    if (WORD_EXEMPT[s.type]) sec.setAttribute('data-exempt', 'words');
+    if (REVEALED.has(s)) sec.classList.add('revealed');
     var safe = el('div', 'position: absolute; top: 108px; left: 192px; width: 1536px; height: 672px; overflow: hidden;', { className: 'safe fit' });
     sec.appendChild(safe);
     (RENDER[s.type] || RENDER.title)(s, safe);
@@ -503,7 +659,7 @@
 
   function countWords(sec) {
     var n = 0;
-    sec.querySelectorAll('.field').forEach(function (f) {
+    sec.querySelectorAll('.field:not(.live)').forEach(function (f) {
       (f.innerText.match(/\S+/g) || []).forEach(function (t) { if (/[\p{L}\p{N}]/u.test(t)) n++; });
     });
     return n;
@@ -528,11 +684,11 @@
     var s = currentSlide(), sec = currentSection();
     if (!s || !sec) return;
     document.getElementById('tb-pos').textContent = 'Slide ' + (current + 1) + ' / ' + deck.slides.length;
-    toolbar.querySelectorAll('[data-for]').forEach(function (g) { g.style.display = g.dataset.for === s.type ? 'flex' : 'none'; });
-    toolbar.querySelectorAll('[data-for-mode]').forEach(function (g) { g.style.display = s.mode === g.dataset.forMode ? 'inline' : 'none'; });
+    toolbar.querySelectorAll('[data-for]').forEach(function (g) { g.style.display = g.dataset.for.split(' ').indexOf(s.type) >= 0 ? 'flex' : 'none'; });
+    toolbar.querySelectorAll('[data-for-mode]').forEach(function (g) { g.style.display = hasTable(s) ? 'inline' : 'none'; });
 
     var msgs = [], warn = false;
-    if (s.type === 'notes') msgs.push('Notes: word limit off');
+    if (WORD_EXEMPT[s.type]) msgs.push('Reading/copy slide: word limit off');
     else {
       var w = countWords(sec);
       msgs.push(w + ' / ' + WORD_CEILING + ' words');
@@ -591,9 +747,21 @@
     accent: toggleAccent,
     'pic+': function () { structural(function (s) { if (s.pictures.length < MAX_PICTURES) s.pictures.push(null); }); },
     'pic-': function () { structural(function (s) { if (s.pictures.length > 1) s.pictures.pop(); }); },
-    'item+': function () { structural(function (s) { if (s.items.length < MAX_ITEMS) s.items.push(''); }); },
-    'item-': function () { structural(function (s) { if (s.items.length) s.items.pop(); }); },
-    mode: function () { structural(function (s) { s.mode = s.mode === 'table' ? 'text' : 'table'; }); },
+    'item+': function () { structural(function (s) { if (s.items.length < MAX_ITEMS[s.type]) s.items.push(''); }); },
+    'item-': function () { structural(function (s) { if (s.items.length > (s.type === 'list' ? 1 : 0)) s.items.pop(); }); },
+    'line+': function () {
+      structural(function (s) {
+        if (s.lines.length >= MAX_LINES) return;
+        // Speakers alternate, so a new line goes to whoever spoke two lines ago.
+        var prev = s.lines[s.lines.length - 2] || s.lines[0];
+        s.lines.push({ speaker: prev ? prev.speaker : 'A', text: '' });
+      });
+    },
+    'line-': function () { structural(function (s) { if (s.lines.length > 1) s.lines.pop(); }); },
+    'q+': function () { structural(function (s) { if (s.questions.length < MAX_QUESTIONS) s.questions.push(''); }); },
+    'q-': function () { structural(function (s) { if (s.questions.length) s.questions.pop(); }); },
+    'clear-live': function () { LIVE['delete'](currentSlide()); renderAll(); },
+    mode: function () { structural(function (s) { s.showTable = !hasTable(s); delete s.mode; }); },
     'row+': function () { structural(function (s) { if (s.table.length < MAX_ROWS) s.table.push(s.table[0].map(function () { return ''; })); }); },
     'row-': function () { structural(function (s) { if (s.table.length > 1) s.table.pop(); }); },
     'col+': function () { structural(function (s) { if (s.table[0].length < MAX_COLS) s.table.forEach(function (r) { r.push(''); }); }); },
@@ -628,6 +796,12 @@
   stage.addEventListener('input', function (e) {
     var f = e.target.closest('.field');
     if (!f) return;
+    if (f.hasAttribute('data-live')) {
+      var store = LIVE.get(currentSlide()) || {};
+      store[f.dataset.live] = serialize(f, false);
+      LIVE.set(currentSlide(), store);
+      return;
+    }
     setPath(currentSlide(), f.dataset.field, serialize(f, f.hasAttribute('data-single')));
     saveSoon();
     updateToolbar();
@@ -659,6 +833,13 @@
     // While the screen is white, any other key only brings the slide back.
     if (whiteout.style.display === 'block') { whiteout.style.display = 'none'; e.preventDefault(); return; }
     if (e.key === 'e' || e.key === 'E') { setEditing(!editing); e.preventDefault(); return; }
+    if ((e.key === 'r' || e.key === 'R') && currentSlide().type === 'dialogue') {
+      var sl = currentSlide();
+      if (REVEALED.has(sl)) REVEALED['delete'](sl); else REVEALED.add(sl);
+      currentSection().classList.toggle('revealed', REVEALED.has(sl));
+      e.preventDefault();
+      return;
+    }
     if (e.key === 'Escape' && editing) { setEditing(false); return; }
     // PageUp/PageDown included for handheld presentation clickers.
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { show(current + 1); e.preventDefault(); }

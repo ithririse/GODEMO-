@@ -1,0 +1,82 @@
+{
+  "id": "simple-past-a2",
+  "savedAt": 0,
+  "slides": [
+    {
+      "type": "title",
+      "headline": "Tell Yesterday's Story With Simple Past Verbs",
+      "subtext": "Level: <span class=\"accent\">A2</span>"
+    },
+    {
+      "type": "hook",
+      "photo": null,
+      "drawing": "home",
+      "legacy": "slide2"
+    },
+    {
+      "type": "matrix",
+      "headline": "Two Ways to Form the Past",
+      "left": {
+        "title": "Regular: <span class=\"accent\">-ed</span>",
+        "content": "play → play<span class=\"accent\">ed</span>"
+      },
+      "right": {
+        "title": "Irregular: <span class=\"accent\">Root Change</span>",
+        "content": "go → <span class=\"accent\">went</span>"
+      }
+    },
+    {
+      "type": "split",
+      "photo": null,
+      "drawing": "pizza",
+      "legacy": "slide4",
+      "headline": "What Did She Do?",
+      "target": "She <span class=\"accent\">ate</span> pizza.",
+      "rule": "eat → <span class=\"accent\">ate</span>"
+    },
+    {
+      "type": "matrix",
+      "headline": "Negative: Use <span class=\"accent\">Didn't</span> + Base Verb",
+      "left": {
+        "title": "Affirmative",
+        "content": "I <span class=\"accent\">went</span> home."
+      },
+      "right": {
+        "title": "Negative",
+        "content": "I <span class=\"accent\">didn't go</span> home."
+      }
+    },
+    {
+      "type": "notes",
+      "unit": "Past Events",
+      "lesson": "Simple Past: Regular vs. Irregular Verbs",
+      "summary": "",
+      "table": [
+        [
+          "Verb type",
+          "Rule",
+          "Example"
+        ],
+        [
+          "Regular",
+          "add <span class=\"accent\">-ed</span>",
+          "play → play<span class=\"accent\">ed</span>"
+        ],
+        [
+          "Irregular",
+          "root changes",
+          "go → <span class=\"accent\">went</span>, eat → <span class=\"accent\">ate</span>"
+        ],
+        [
+          "Negative",
+          "<span class=\"accent\">didn't</span> + base verb",
+          "I <span class=\"accent\">didn't go</span> home."
+        ]
+      ],
+      "showTable": true,
+      "footer": ""
+    }
+  ],
+  "title": "Simple Past Verbs",
+  "file": "simple-past-deck.html"
+}

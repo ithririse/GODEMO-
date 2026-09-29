@@ -1,0 +1,25 @@
+<svg role="img" aria-label="A teenager at a birthday party eats the last slice of pizza from an empty plate." width="100%" height="100%" viewBox="0 0 960 600" style="display: block;">
+  <!-- Party balloons -->
+  <ellipse cx="130" cy="110" rx="56" ry="70" fill="#1D4ED8"/>
+  <rect x="128" y="178" width="4" height="150" fill="#0F172A"/>
+  <ellipse cx="830" cy="100" rx="56" ry="70" fill="#0F172A"/>
+  <rect x="828" y="168" width="4" height="150" fill="#0F172A"/>
+  <!-- Teenager -->
+  <circle cx="480" cy="170" r="64" fill="#0F172A"/>
+  <rect x="390" y="248" width="180" height="200" rx="56" fill="#0F172A"/>
+  <rect x="540" y="200" width="40" height="120" rx="20" fill="#0F172A" transform="rotate(20 560 320)"/>
+  <!-- Pizza slice at mouth, bite taken -->
+  <polygon points="530,175 640,120 635,215" fill="#1D4ED8"/>
+  <circle cx="600" cy="160" r="9" fill="#F8FAFC"/>
+  <circle cx="615" cy="190" r="8" fill="#F8FAFC"/>
+  <circle cx="532" cy="175" r="20" fill="#FFFFFF"/>
+  <!-- Table -->
+  <rect x="60" y="440" width="840" height="36" rx="8" fill="#0F172A"/>
+  <rect x="110" y="476" width="30" height="124" fill="#0F172A"/>
+  <rect x="820" y="476" width="30" height="124" fill="#0F172A"/>
+  <!-- Empty plate with crumbs -->
+  <ellipse cx="250" cy="425" rx="120" ry="20" fill="#FFFFFF" stroke="#0F172A" stroke-width="8"/>
+  <circle cx="220" cy="422" r="5" fill="#1D4ED8"/>
+  <circle cx="262" cy="426" r="4" fill="#1D4ED8"/>
+  <circle cx="290" cy="420" r="5" fill="#1D4ED8"/>
+</svg>

@@ -1,5 +1,5 @@
-// Audits simple-past-deck.html against the Datashow projection constraints.
-// Usage: node verify-deck.js   (requires Playwright + Chromium)
+// Audits a deck against the Datashow projection constraints.
+// Usage: node verify-deck.js [deck.html]   (default simple-past-deck.html; requires Playwright + Chromium)
 // Can also be required: audit(page) checks every slide currently in an open deck page.
 const path = require('path');
 const { chromium } = require('playwright');
@@ -94,7 +94,7 @@ async function audit(page, shotDir) {
     }, { i, SAFE, TEXT_COLORS, BG_COLORS, SVG_FILLS, PT });
 
     failures += r.errs.length;
-    console.log(`Slide ${i + 1} (${r.type}): ${r.errs.length ? 'FAIL' : 'PASS'} | words ${r.words}${r.exempt ? ' (notes, exempt)' : ''} | sizes ${r.sizes.join('/') || '—'}pt | geometry check ${r.schema}`);
+    console.log(`Slide ${i + 1} (${r.type}): ${r.errs.length ? 'FAIL' : 'PASS'} | words ${r.words}${r.exempt ? ' (reading/copy, exempt)' : ''} | sizes ${r.sizes.join('/') || '—'}pt | geometry check ${r.schema}`);
     r.errs.forEach(e => console.log('   - ' + e));
     if (shotDir) await page.screenshot({ path: path.join(shotDir, `slide-${i + 1}.png`) });
     await page.keyboard.press('ArrowRight');
@@ -114,7 +114,7 @@ async function audit(page, shotDir) {
 async function main() {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-  await page.goto('file://' + path.resolve(__dirname, 'simple-past-deck.html'));
+  await page.goto('file://' + path.resolve(__dirname, process.argv[2] || 'simple-past-deck.html'));
   await page.waitForSelector('body[data-ready]');
   const failures = await audit(page, process.env.SHOT_DIR);
   await browser.close();

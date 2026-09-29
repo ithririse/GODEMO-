@@ -1,0 +1,105 @@
+{
+  "title": "Expressing Opinion",
+  "file": "expressing-opinion-deck.html",
+  "id": "expressing-opinion-u1l3",
+  "savedAt": 0,
+  "slides": [
+    {
+      "type": "matrix",
+      "headline": "Phones should be allowed in class.",
+      "left": {
+        "title": "AGREE",
+        "content": ""
+      },
+      "right": {
+        "title": "DISAGREE",
+        "content": ""
+      }
+    },
+    {
+      "type": "dialogue",
+      "instruction": "Read. Underline the opinion phrases.",
+      "lines": [
+        {
+          "speaker": "Omar",
+          "text": "Some teachers want to ban phones. <span class=\"accent\">What do you think?</span>"
+        },
+        {
+          "speaker": "Yasmine",
+          "text": "<span class=\"accent\">In my opinion</span>, that's a bad idea."
+        },
+        {
+          "speaker": "Omar",
+          "text": "Why? <span class=\"accent\">I think</span> phones are a distraction."
+        },
+        {
+          "speaker": "Yasmine",
+          "text": "Maybe, but we use them to check new words."
+        },
+        {
+          "speaker": "Omar",
+          "text": "True, but <span class=\"accent\">as far as I'm concerned</span>, students prefer Instagram."
+        },
+        {
+          "speaker": "Yasmine",
+          "text": "<span class=\"accent\">I believe</span> teachers should teach us to use phones well."
+        },
+        {
+          "speaker": "Omar",
+          "text": "Good point. I hadn't thought of that."
+        }
+      ]
+    },
+    {
+      "type": "board",
+      "left": {
+        "title": "Asking"
+      },
+      "right": {
+        "title": "Giving"
+      },
+      "questions": [
+        "“I think”: fact or opinion?",
+        "“As far as I'm concerned”: casual or formal?"
+      ]
+    },
+    {
+      "type": "list",
+      "headline": "Expression + idea + <span class=\"accent\">because</span> + reason",
+      "items": [
+        "Phones in class?",
+        "Social media: harmful?",
+        "School starts later?",
+        "No homework?"
+      ]
+    },
+    {
+      "type": "title",
+      "headline": "Finished? Join Another Pair.",
+      "subtext": "Debate 2 vs. 2: defend your <span class=\"accent\">assigned</span> side!"
+    },
+    {
+      "type": "copy",
+      "headline": "Which expression did you use most today?",
+      "body": "<span class=\"accent\">Homework:</span> Write a dialogue: 2 people, opposite opinions, 6–8 lines. Use 3+ of today's expressions.<br><span class=\"accent\">Topics:</span> social media · sport vs. studying · video games · school uniforms · fast food · early school start"
+    },
+    {
+      "type": "notes",
+      "unit": "1",
+      "lesson": "3 – Expressing Opinion & Belief",
+      "summary": "<span class=\"accent\">opinion</span> /əˈpɪnjən/ (noun) = what you think or feel, not a fact",
+      "showTable": true,
+      "table": [
+        [
+          "Asking",
+          "Giving"
+        ],
+        [
+          "What do you think (about ___)?<br>Do you think ___?",
+          "I think (that) ___.<br>In my opinion, ___.<br>I don't think ___."
+        ]
+      ],
+      "footer": "<span class=\"accent\">Opinion + reason:</span> I think phones help <span class=\"accent\">because</span> we can check words."
+    }
+  ]
+}

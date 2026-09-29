@@ -1,0 +1,31 @@
+<svg role="img" aria-label="A tired teenager comes home at night holding a muddy football. The clock shows nine o'clock." width="100%" height="100%" viewBox="0 0 1536 672" style="display: block;">
+  <!-- Clock at 9:00 -->
+  <circle cx="300" cy="190" r="100" fill="#FFFFFF" stroke="#0F172A" stroke-width="12"/>
+  <rect x="294" y="100" width="12" height="96" rx="6" fill="#0F172A"/>
+  <rect x="224" y="184" width="82" height="14" rx="7" fill="#1D4ED8"/>
+  <circle cx="300" cy="190" r="12" fill="#0F172A"/>
+  <!-- Open door to the night -->
+  <rect x="1040" y="40" width="340" height="632" fill="#0B0F19"/>
+  <circle cx="1270" cy="160" r="46" fill="#F8FAFC"/>
+  <circle cx="1250" cy="148" r="46" fill="#0B0F19"/>
+  <circle cx="1120" cy="120" r="6" fill="#F8FAFC"/>
+  <circle cx="1180" cy="250" r="5" fill="#F8FAFC"/>
+  <circle cx="1320" cy="300" r="6" fill="#F8FAFC"/>
+  <polygon points="1380,40 1480,90 1480,672 1380,672" fill="#1D4ED8"/>
+  <!-- Dropped backpack -->
+  <rect x="430" y="520" width="150" height="152" rx="36" fill="#1D4ED8"/>
+  <rect x="465" y="560" width="80" height="50" rx="14" fill="#0F172A"/>
+  <!-- Tired teenager, head down -->
+  <circle cx="760" cy="215" r="54" fill="#0F172A"/>
+  <rect x="690" y="280" width="140" height="230" rx="44" fill="#0F172A"/>
+  <rect x="702" y="500" width="50" height="172" rx="20" fill="#0F172A"/>
+  <rect x="768" y="500" width="50" height="172" rx="20" fill="#0F172A"/>
+  <rect x="652" y="300" width="38" height="200" rx="19" fill="#0F172A"/>
+  <rect x="810" y="300" width="38" height="170" rx="19" fill="#0F172A" transform="rotate(-28 829 300)"/>
+  <!-- Muddy football -->
+  <ellipse cx="920" cy="450" rx="84" ry="52" fill="#1D4ED8" transform="rotate(-20 920 450)"/>
+  <circle cx="880" cy="440" r="16" fill="#0F172A"/>
+  <circle cx="945" cy="470" r="12" fill="#0F172A"/>
+  <circle cx="960" cy="425" r="9" fill="#0F172A"/>
+  <circle cx="905" cy="485" r="10" fill="#0F172A"/>
+</svg>
