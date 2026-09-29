@@ -88,7 +88,14 @@
   .syl{ position:relative; display:inline-block; transition:color .5s, transform .5s; }
   .dot{ display:inline-block; width:0; height:.1em; margin-bottom:.32em; border-radius:50%; background:var(--soft); transition:width .5s, margin .5s, opacity .5s; opacity:0; }
   .on-stress .dot{ width:.1em; margin:0 .12em .32em; opacity:.7; }
-  .on-stress .syl.st{ color:var(--accent); transform:scale(1.08); transform-origin:bottom center; }
+  .on-stress .syl.st{ color:var(--accent); transform:scale(1.12); transform-origin:bottom center; animation:stress-pop .9s cubic-bezier(.3,1.6,.5,1) both; }
+  .on-stress .syl:not(.st){ opacity:.78; transform:scale(.94); transform-origin:bottom center; }
+  @keyframes stress-pop{
+    0%{ transform:scale(1) translateY(0); }
+    35%{ transform:scale(1.3) translateY(-.12em); }
+    65%{ transform:scale(1.06) translateY(.02em); }
+    100%{ transform:scale(1.12) translateY(0); }
+  }
   .syl.st::before{
     content:''; position:absolute; left:50%; top:-.16em; width:.14em; height:.14em; margin-left:-.07em;
     border-radius:50%; background:var(--accent); opacity:0; transition:opacity .5s;
@@ -202,7 +209,9 @@
     { id:'education', grade:'2nd Bac', name:'Education',         words:EDUCATION, color:'#6ec1ff' }
   ];
 
-  const LAST_STEP = 3;   // 0 word · 1 stress · 2 hard sound · 3 sentence (sound disappears)
+  const LAST_STEP = 3;   // 0 word · 1 stress (auto, after 0.5 s) · 2 hard sound · 3 sentence (sound disappears)
+  const AUTO_STRESS_MS = 500;
+  let autoTimer = null;
 
   const $ = id => document.getElementById(id);
   const menu = $('menu'), deckEl = $('deck'), stage = $('stage');
@@ -259,10 +268,16 @@
   }
   function closeDeck(){
     deckEl.classList.remove('on'); menu.hidden = false; state.deck = null;
+    clearTimeout(autoTimer);
     if(window.speechSynthesis) speechSynthesis.cancel();
   }
 
   function render(){
+    clearTimeout(autoTimer);
+    if(state.slides[state.i].type==='word' && state.step===0){
+      const at = state.i;
+      autoTimer = setTimeout(()=>{ if(state.deck && state.i===at && state.step===0) next(); }, AUTO_STRESS_MS);
+    }
     const nodes = stage.children, s = state.slides[state.i];
     Array.from(nodes).forEach((n,k)=>{
       const on = k===state.i;
