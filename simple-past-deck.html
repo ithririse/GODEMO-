@@ -11,6 +11,11 @@
   .accent { color: #1D4ED8; }
   .slide { display: none; }
   .slide.active { display: block; }
+  .photo-drop { cursor: pointer; }
+  .photo-drop.has-photo svg { display: none; }
+  .photo-drop.has-photo .photo { display: block !important; }
+  /* Shown only while a file is dragged over the zone. */
+  .photo-drop.drag-over { outline: 8px solid #1D4ED8; outline-offset: -8px; }
 </style>
 </head>
 <body>
@@ -29,6 +34,8 @@
   <!-- SLIDE 2 · SCHEMA A HOOK · 0 words -->
   <section class="slide" data-words="0" style="width: 1920px; height: 1080px; position: absolute; top: 0; left: 0; overflow: hidden; background: #FFFFFF;">
     <div class="safe" style="position: absolute; top: 108px; left: 192px; width: 1536px; height: 672px;">
+      <div class="photo-drop" data-photo-key="slide2" style="position: absolute; top: 0; left: 0; width: 1536px; height: 672px; overflow: hidden;">
+      <img class="photo" alt="" style="display: none; position: absolute; top: 0; left: 0; width: 1536px; height: 672px; object-fit: cover;">
       <svg role="img" aria-label="A tired teenager comes home at night holding a muddy football. The clock shows nine o'clock." width="1536" height="672" viewBox="0 0 1536 672" style="display: block;">
         <!-- Clock at 9:00 -->
         <circle cx="300" cy="190" r="100" fill="#FFFFFF" stroke="#0F172A" stroke-width="12"/>
@@ -60,6 +67,7 @@
         <circle cx="960" cy="425" r="9" fill="#0F172A"/>
         <circle cx="905" cy="485" r="10" fill="#0F172A"/>
       </svg>
+      </div>
     </div>
   </section>
 
@@ -83,7 +91,8 @@
   <!-- SLIDE 4 · SCHEMA B SPLIT · 9 words -->
   <section class="slide" data-words="9" style="width: 1920px; height: 1080px; position: absolute; top: 0; left: 0; overflow: hidden; background: #FFFFFF;">
     <div class="safe" style="position: absolute; top: 108px; left: 192px; width: 1536px; height: 672px;">
-      <div style="position: absolute; top: 36px; left: 0; width: 960px; height: 600px;">
+      <div class="photo-drop" data-photo-key="slide4" style="position: absolute; top: 36px; left: 0; width: 960px; height: 600px; overflow: hidden;">
+        <img class="photo" alt="" style="display: none; position: absolute; top: 0; left: 0; width: 960px; height: 600px; object-fit: cover;">
         <svg role="img" aria-label="A teenager at a birthday party eats the last slice of pizza from an empty plate." width="960" height="600" viewBox="0 0 960 600" style="display: block;">
           <!-- Party balloons -->
           <ellipse cx="130" cy="110" rx="56" ry="70" fill="#1D4ED8"/>
@@ -137,6 +146,10 @@
 
 </div>
 
+<!-- W key: blank white screen. Hidden unless toggled. -->
+<div id="whiteout" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #FFFFFF; z-index: 10;"></div>
+<input id="photo-picker" type="file" accept="image/*" style="display: none;">
+
 <script>
 (function () {
   var slides = document.querySelectorAll('.slide');
@@ -158,11 +171,99 @@
     stage.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
   }
 
+  // ---- White screen (W) ----
+  var whiteout = document.getElementById('whiteout');
+  function whiteOn() { return whiteout.style.display === 'block'; }
+  function setWhite(on) { whiteout.style.display = on ? 'block' : 'none'; }
+
   document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'w' || e.key === 'W') { setWhite(!whiteOn()); e.preventDefault(); return; }
+    // While the screen is white, any other key only brings the slide back.
+    if (whiteOn()) { setWhite(false); e.preventDefault(); return; }
     // PageUp/PageDown included for handheld presentation clickers.
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { show(current + 1); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(current - 1); e.preventDefault(); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') {
+      var zone = slides[current].querySelector('.photo-drop');
+      if (zone) { clearPhoto(zone); e.preventDefault(); }
+    }
   });
+  whiteout.addEventListener('click', function () { setWhite(false); });
+
+  // ---- Photo drop zones ----
+  // A dropped (or clicked-to-choose) image replaces the drawing in that zone.
+  // It is resized and saved in this browser so it is still there next time.
+  var picker = document.getElementById('photo-picker');
+  var pickerTarget = null;
+
+  function storageKey(zone) { return 'deck-photo-' + zone.dataset.photoKey; }
+
+  function setPhoto(zone, dataUrl) {
+    zone.querySelector('.photo').src = dataUrl;
+    zone.classList.add('has-photo');
+  }
+
+  function clearPhoto(zone) {
+    zone.querySelector('.photo').removeAttribute('src');
+    zone.classList.remove('has-photo');
+    try { localStorage.removeItem(storageKey(zone)); } catch (err) {}
+  }
+
+  function loadFile(zone, file) {
+    if (!file || !/^image\//.test(file.type)) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        // Downscale to at most 2x the zone size so saved photos stay small.
+        var maxW = zone.offsetWidth * 2, maxH = zone.offsetHeight * 2;
+        var k = Math.min(1, maxW / img.width, maxH / img.height);
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * k);
+        canvas.height = Math.round(img.height * k);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        setPhoto(zone, dataUrl);
+        try { localStorage.setItem(storageKey(zone), dataUrl); } catch (err) {}
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Stop the browser from opening a file dropped outside a zone.
+  ['dragover', 'drop'].forEach(function (type) {
+    document.addEventListener(type, function (e) { e.preventDefault(); });
+  });
+
+  document.querySelectorAll('.photo-drop').forEach(function (zone) {
+    zone.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      zone.classList.add('drag-over');
+    });
+    zone.addEventListener('dragleave', function () { zone.classList.remove('drag-over'); });
+    zone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      zone.classList.remove('drag-over');
+      loadFile(zone, e.dataTransfer.files[0]);
+    });
+    zone.addEventListener('click', function () {
+      pickerTarget = zone;
+      picker.value = '';
+      picker.click();
+    });
+    try {
+      var saved = localStorage.getItem(storageKey(zone));
+      if (saved) setPhoto(zone, saved);
+    } catch (err) {}
+  });
+
+  picker.addEventListener('change', function () {
+    if (pickerTarget) loadFile(pickerTarget, picker.files[0]);
+  });
+
   window.addEventListener('resize', fit);
 
   fit();
