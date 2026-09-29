@@ -137,6 +137,7 @@
     display:flex; align-items:center; justify-content:center;
   }
   .say svg{ width:55%; height:55%; }
+  .muted .say{ opacity:.35; }
   .say.playing{ background:var(--accent); color:var(--accent-ink); }
 
   /* nav */
@@ -166,6 +167,7 @@
       <button class="btn" id="prev" aria-label="Previous">&larr;</button>
       <span id="count"></span>
       <button class="btn pri" id="next" aria-label="Next">&rarr;</button>
+      <button class="btn ico" id="mute" aria-label="Sound on" aria-pressed="false" title="Sound on/off (M)">&#x1F50A;</button>
       <button class="btn ico" id="fs" aria-label="Full screen">&#x26F6;</button>
     </div>
   </div>
@@ -316,9 +318,19 @@
   }
 
   /* ---------- audio ---------- */
+  let muted = false;
+  function setMuted(m){
+    muted = m;
+    const b = $('mute');
+    b.innerHTML = m ? '&#x1F507;' : '&#x1F50A;';
+    b.setAttribute('aria-pressed', String(m));
+    b.setAttribute('aria-label', m ? 'Sound off' : 'Sound on');
+    document.body.classList.toggle('muted', m);
+    if(m && window.speechSynthesis) speechSynthesis.cancel();
+  }
   function speak(text, btn){
     try{
-      if(!window.speechSynthesis) return;
+      if(muted || !window.speechSynthesis) return;
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-GB'; u.rate = .85;
@@ -341,6 +353,7 @@
   $('next').onclick = next;
   $('prev').onclick = prev;
   $('back').onclick = closeDeck;
+  $('mute').onclick = ()=> setMuted(!muted);
   $('fs').onclick = ()=>{
     try{
       if(document.fullscreenElement) document.exitFullscreen();
@@ -352,6 +365,7 @@
     if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'||e.key==='PageDown'){ e.preventDefault(); next(); }
     else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prev(); }
     else if(e.key==='Escape') closeDeck();
+    else if(e.key==='m'||e.key==='M') setMuted(!muted);
     else if(e.key==='f'||e.key==='F') $('fs').click();
     else if(e.key==='s'||e.key==='S'){ const s = state.slides[state.i]; if(s.type==='word') speak(s.w.word); }
   });
