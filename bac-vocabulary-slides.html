@@ -144,6 +144,7 @@
 <div id="menu">
   <h1>Bac English Vocabulary</h1>
   <div class="cards" id="cards"></div>
+  <button class="btn" id="dl">&#x2B07; Download</button>
 </div>
 
 <div id="deck">
@@ -322,6 +323,15 @@
   $('next').onclick = next;
   $('prev').onclick = prev;
   $('back').onclick = closeDeck;
+  // Save this page as a single offline HTML file (works on any computer, no internet needed)
+  $('dl').onclick = ()=>{
+    const html = '<!doctype html>\n' + document.documentElement.outerHTML;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([html], {type:'text/html'}));
+    a.download = 'bac-vocabulary-slides.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  };
   $('fs').onclick = ()=>{
     try{
       if(document.fullscreenElement) document.exitFullscreen();
