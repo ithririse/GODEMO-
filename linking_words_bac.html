@@ -3,240 +3,374 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Linking Words – Clauses</title>
+<title>Linking Words</title>
 <style>
-:root{--bg:#F7F8FA;--tx:#172033;--mut:#46536a;--lk:#FFF0A8;--lkb:#C9A800;--dep:#DCEEFF;--ind:#DDF5E3;--bd:#CBD5E1}
+:root{--bg:#F7F8FA;--tx:#172033;--mut:#46536a;--dep:#DCEEFF;--depd:#9CC8F2;--ind:#DDF5E3;--indd:#9BD6AE;--bd:#CBD5E1;--no:#F7DDE7}
 *{box-sizing:border-box}
-html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,Arial,"Helvetica Neue",system-ui,sans-serif;font-weight:400;line-height:1.35}
-b,button,.lk{font-weight:700}
-#app{min-height:100vh;display:flex;flex-direction:column;max-width:1600px;margin:0 auto;padding:clamp(12px,2vw,28px) clamp(16px,4vw,56px) clamp(16px,2.5vw,36px)}
+b,button,.lk,.lkd,h2{font-weight:700}
+#app{min-height:100vh;display:flex;flex-direction:column;max-width:none;margin:0 auto;padding:clamp(10px,1.6vw,22px) clamp(14px,2vw,32px) clamp(14px,2vw,30px)}
 :focus-visible{outline:4px solid var(--tx);outline-offset:3px}
+button{font-family:inherit;color:var(--tx)}
 
-/* tabs */
-#tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-#tabs button{font:inherit;font-size:clamp(20px,1.8vw,26px);padding:.4em 1.1em;min-height:52px;border:2px solid var(--bd);border-radius:999px;background:#fff;color:var(--tx);cursor:pointer}
-#tabs button[aria-current=true]{background:var(--tx);color:#fff;border-color:var(--tx)}
+/* header */
+#hd{display:flex;align-items:center;gap:16px;font-size:clamp(20px,1.9vw,28px)}
+#hd .l{font-weight:700;letter-spacing:.04em}
+#hd .dt{margin-left:auto;color:var(--mut)}
+#mn{font-size:30px;min-width:56px;min-height:56px;border:2px solid var(--tx);border-radius:14px;background:#fff;cursor:pointer}
+#menu{position:fixed;inset:0;background:rgba(23,32,51,.45);display:flex;align-items:flex-start;justify-content:flex-end;z-index:20}
+#menu[hidden]{display:none}
+#menu .pn{background:#fff;margin:clamp(10px,2vw,30px);padding:clamp(16px,2vw,28px);border-radius:20px;width:min(440px,calc(100% - 20px));max-height:calc(100vh - 40px);overflow:auto}
+#menu h3{margin:.8em 0 .3em;font-size:clamp(16px,1.4vw,20px);letter-spacing:.08em;color:var(--mut)}
+#menu h3:first-child{margin-top:0}
+#menu button{display:block;width:100%;text-align:left;font-size:clamp(22px,2vw,28px);padding:.45em .7em;min-height:56px;margin:5px 0;border:2px solid var(--bd);border-radius:14px;background:#fff;cursor:pointer}
+#menu button[aria-current=true]{background:var(--tx);color:#fff;border-color:var(--tx)}
 
 /* timeline */
+#tl{list-style:none;display:flex;justify-content:space-between;margin:clamp(14px,2.4vw,32px) auto 0;padding:0;width:min(820px,100%);position:relative}
 #tl[hidden]{display:none}
-#tl{list-style:none;display:flex;justify-content:space-between;margin:clamp(18px,3vw,40px) auto 0;padding:0;width:min(900px,100%);position:relative}
-#tl::before,#tl::after{content:"";position:absolute;left:5%;height:6px;top:22px;border-radius:3px}
-#tl::before{right:5%;background:#DDE3EC}
-#tl::after{background:var(--tx);width:calc(90% * var(--p,0));transition:width .6s}
-#tl li{flex:1;text-align:center;position:relative;z-index:1}
-#tl button{font:inherit;background:none;border:0;cursor:pointer;color:var(--mut);padding:0 4px;min-height:48px;min-width:48px}
-#tl i{display:block;width:40px;height:40px;margin:0 auto 6px;border-radius:50%;border:4px solid #DDE3EC;background:#fff;font-style:normal;line-height:32px;font-size:20px}
-#tl span{font-size:clamp(16px,1.5vw,22px);letter-spacing:.04em}
+#tl::before,#tl::after{content:"";position:absolute;left:0;height:6px;top:22px;border-radius:3px}
+#tl::before{right:0;background:#DDE3EC}
+#tl::after{background:var(--tx);width:calc(100% * var(--p,0));transition:width .6s}
+#tl li{position:relative;z-index:1;text-align:center;flex:0 0 auto;min-width:48px}
+#tl button{background:none;border:0;cursor:pointer;padding:0;min-height:48px;min-width:48px}
+#tl i{display:block;width:40px;height:40px;margin:0 auto;border-radius:50%;border:4px solid #DDE3EC;background:#fff;font-style:normal;line-height:32px;font-size:20px}
 #tl li.done i{background:var(--tx);border-color:var(--tx);color:#fff}
-#tl li.on i{border-color:var(--tx);background:#fff;color:var(--tx);transform:scale(1.15)}
-#tl li.on span{color:var(--tx)}
+#tl li.on i{border-color:var(--tx);transform:scale(1.18)}
+#tl span{display:none;position:absolute;left:50%;top:48px;transform:translateX(-50%);font-size:clamp(16px,1.5vw,22px);letter-spacing:.06em;white-space:nowrap}
+#tl li.on span{display:block}
 
 /* stage */
-#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:clamp(10px,2vw,30px) 0}
-.sent{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;row-gap:.3em;font-size:clamp(30px,4.6vw,76px);line-height:1.25;text-align:center;max-width:100%}
-.cl{display:inline-flex;flex-direction:column;align-items:center;padding:.1em .3em;margin:0 .1em;border-radius:.3em;background:transparent;transition:background .6s}
-.gap .cl{margin:0 .45em}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:clamp(28px,4vw,56px) 0 clamp(10px,2vw,30px)}
+.sent{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-start;white-space:nowrap;font-size:60px;line-height:1.25;text-align:center;max-width:100%}
+.sent.wrap{flex-wrap:wrap;white-space:normal;row-gap:.3em}
+.cl{flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;padding:.1em .3em;margin:0 .05em;border-radius:.3em;background:transparent;transition:background .6s}
+.gap .cl{margin:0 .4em}
 .pills .dep{background:var(--dep)}
 .pills .ind{background:var(--ind)}
-.swap .dep{order:2}.swap .ind{order:1}
-.row{white-space:nowrap}
+.swap #c1{order:2}.swap #c2{order:1}
+.row{white-space:inherit}
 .w{display:inline-block}
-.lk{display:inline-block;background:var(--lk);box-shadow:0 .08em 0 var(--lkb);border-radius:.22em;padding:0 .2em;margin-right:.25em;max-width:6em;overflow:hidden;vertical-align:bottom;transition:max-width .5s,opacity .4s,padding .4s,margin .4s}
-.lk.off{max-width:0;opacity:0;padding:0;margin-right:0}
+.sp{display:inline-block;width:.27em;transition:width .5s}
+.sp.off{width:0}
+.lk{display:inline-block;border-radius:.22em;padding:0 .18em;max-width:7em;overflow:hidden;vertical-align:bottom;transition:max-width .5s,opacity .4s,padding .4s;background:var(--depd)}
+.t .lk{background:var(--indd)}
+.lk.off{max-width:0;opacity:0;padding:0}
 .verbs .v{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.14em;animation:pop .7s both}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.2)}100%{transform:scale(1)}}
-.cm{display:inline}.pd{display:none}
-.ind .pd{display:inline}.ind .cm{display:none}
-.swap .dep .cm{display:none}.swap .dep .pd{display:inline}.swap .ind .pd{display:none}
-.vd{font-size:clamp(16px,1.6vw,26px);font-weight:700;min-height:1.6em;margin-top:.2em;opacity:0;transition:opacity .4s;letter-spacing:.02em}
+.pc{display:inline-block;max-width:.8em;vertical-align:bottom;transition:max-width .5s,opacity .45s,transform .55s;border-radius:.2em}
+.pc.off{max-width:0;opacity:0;transform:translateY(.7em)}
+.pc.hl{background:var(--depd)}
+.t .pc.hl{background:var(--indd)}
+.vd{font-size:clamp(16px,1.5vw,26px);font-weight:700;min-height:1.6em;margin-top:.2em;opacity:0;transition:opacity .4s;letter-spacing:.02em}
 .vd.show{opacity:1}
-#cap{min-height:2.6em;font-size:clamp(24px,2.8vw,42px);text-align:center;margin-top:clamp(14px,3vw,40px);max-width:1100px}
+#cap{min-height:2.6em;font-size:clamp(24px,2.8vw,44px);text-align:center;margin:clamp(14px,3vw,40px) 0 0;max-width:1200px}
 
 /* controls */
-#ctl{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-#ctl button{font:inherit;font-size:clamp(24px,2.6vw,36px);min-height:72px;min-width:210px;padding:.3em 1.2em;border:2px solid var(--tx);border-radius:18px;background:#fff;color:var(--tx);cursor:pointer}
-#ctl button.pri{background:var(--tx);color:#fff}
-#ctl button:hover{background:var(--lk);color:var(--tx)}
+#ctl{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;min-height:72px}
+.btn,#ctl button{font-size:clamp(24px,2.4vw,34px);min-height:68px;min-width:200px;padding:.3em 1.2em;border:2px solid var(--tx);border-radius:18px;background:#fff;cursor:pointer}
+.btn.pri,#ctl button.pri{background:var(--tx);color:#fff}
+.btn:hover,#ctl button:hover{background:var(--depd);color:var(--tx)}
+
+/* pills / linkers in text */
+.pill{padding:.04em .28em;border-radius:.3em}
+.pill.d{background:var(--dep)}.pill.i{background:var(--ind)}
+.lkd{padding:0 .15em;border-radius:.2em;white-space:nowrap}
+.lkd.d{background:var(--depd)}.lkd.i{background:var(--indd)}
 
 /* summary */
-#sum{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.5vw,36px);width:100%;margin-top:clamp(14px,3vw,40px)}
-.card{background:#fff;border:2px solid var(--bd);border-radius:22px;padding:clamp(18px,2.5vw,36px);font-size:clamp(24px,3vw,46px)}
-.card h2{margin:0 0 .15em;font-size:1.1em;letter-spacing:.04em}
-.card .m{font-size:clamp(20px,1.9vw,28px);color:var(--mut);margin-bottom:.8em}
-.line{margin:.5em 0;line-height:1.5}
-.pill{padding:.05em .3em;border-radius:.3em}
-.pill.d{background:var(--dep)}.pill.i{background:var(--ind)}
-#rule{text-align:center;font-size:clamp(24px,2.8vw,42px);margin-top:clamp(18px,3vw,40px)}
-.leg{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;margin-top:14px;font-size:clamp(20px,1.9vw,28px)}
+.grp{width:100%;max-width:1500px}
+.grp h2{font-size:clamp(20px,1.9vw,28px);letter-spacing:.08em;margin:.8em 0 .2em;color:var(--mut)}
+.grp h2 small{font-weight:400;letter-spacing:0;margin-left:.6em}
+.srow{display:flex;justify-content:space-between;gap:20px;align-items:baseline;font-size:clamp(22px,2.6vw,40px);padding:.28em 0;border-bottom:1px solid var(--bd)}
+.srow .f{font-size:.85em;color:var(--mut);white-space:nowrap}
+.leg{display:flex;gap:26px;flex-wrap:wrap;margin-top:16px;font-size:clamp(18px,1.7vw,24px);color:var(--mut)}
+
+/* practice / quiz */
+.task{width:100%;max-width:1200px;text-align:center}
+.cnt{font-size:clamp(18px,1.7vw,24px);color:var(--mut);margin-bottom:10px}
+.q{font-size:clamp(28px,3.8vw,56px);line-height:1.35;margin:.3em 0}
+.blank{display:inline-block;min-width:3.2em;border-bottom:5px solid var(--tx);margin:0 .12em;height:1em;vertical-align:baseline}
+.opts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:22px 0}
+.opt{font-size:clamp(24px,2.8vw,40px);min-height:72px;padding:.3em 1em;border:2px solid var(--bd);border-radius:16px;background:#fff;cursor:pointer;min-width:min(100%,260px)}
+.opt:hover:not([disabled]){border-color:var(--tx);background:var(--dep)}
+.opt.no{background:var(--no);text-decoration:line-through}
+.opt.no::after{content:" ✗";text-decoration:none}
+.opt.yes{background:var(--ind);border-color:var(--tx)}
+.opt.yes::after{content:" ✓"}
+input.ans,textarea.ans{font:inherit;font-size:clamp(26px,3.2vw,46px);width:100%;padding:.35em .6em;border:2px solid var(--tx);border-radius:14px;background:#fff;color:var(--tx);margin:14px 0;text-align:center}
+textarea.ans{min-height:2.6em;resize:none}
+.pair{display:grid;gap:10px;margin:10px 0 4px;font-size:clamp(26px,3.4vw,50px)}
+.pair div{padding:.3em .7em;border:2px solid var(--bd);border-radius:14px;background:#fff}
+.use{font-size:clamp(22px,2.4vw,34px);margin:10px 0}
+#fb{min-height:2.4em;font-size:clamp(24px,2.8vw,40px);margin:8px 0;font-weight:700}
+#fb.ok{color:#14532d}#fb.no{color:#7f1d3a}
+#fb small{display:block;font-weight:400;font-size:.8em;color:var(--tx)}
+.big{font-size:clamp(56px,10vw,140px);font-weight:700;margin:.2em 0}
+
+/* paragraph */
+.para{max-width:1200px;font-size:clamp(26px,2.9vw,44px);line-height:1.75}
 
 @media (max-width:760px){
- #sum{grid-template-columns:1fr}
- #tl span{display:none}
+ #hd{flex-wrap:wrap}#hd .dt{order:3;margin:0;width:100%}#mn{margin-left:auto}
+ .srow{flex-direction:column;gap:2px}
  #ctl button{width:100%}
 }
+html.nt *{transition:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
- <nav id="tabs" aria-label="Lessons"></nav>
- <ol id="tl" aria-label="Steps"></ol>
- <main id="stage"><div id="sent" class="sent"></div><p id="cap" role="status" aria-live="polite"></p></main>
+ <header id="hd"><div class="l">LESSON: LINKING WORDS</div><div class="dt" id="dt"></div><button id="mn" aria-label="Menu" aria-expanded="false">☰</button></header>
+ <ol id="tl" aria-label="Steps" hidden></ol>
+ <main id="stage"></main>
  <div id="ctl"></div>
 </div>
+<div id="menu" hidden><div class="pn" role="dialog" aria-label="Menu"></div></div>
 <script>
 "use strict";
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s), el=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[’`]/g,"'").replace(/[.,;:!?"“”()]/g,' ').replace(/\s+/g,' ').trim();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// markup: {d:..[linker]..} blue clause, {i:..[linker]..} green clause, {t:linker} transition highlight
+const mk=s=>esc(s).replace(/\{([di]):([^}]*)\}/g,(m,k,t)=>`<span class="pill ${k}">${t.replace(/\[([^\]]+)\]/g,`<span class="lkd ${k}">$1</span>`)}</span>`)
+ .replace(/\{t:([^}]*)\}/g,'<span class="lkd i">$1</span>').replace(/_{3,}/g,'<span class="blank" role="img" aria-label="blank"></span>');
 
-/* ---------- content: two linkers, one example each ---------- */
-const L={
- although:{name:'ALTHOUGH',meaning:'Although shows an unexpected contrast.',link:'Although',
-  dep:[['Ali'],['was',1],['tired']],ind:[['he'],['continued',1],['studying']],stand:'Ali was tired.'},
- because:{name:'BECAUSE',meaning:'Because shows the reason.',link:'Because',
-  dep:[['Sara'],['was',1],['sick']],ind:[['she'],['stayed',1],['home']],stand:'Sara was sick.'}
+/* tomorrow's date */
+$('#dt').textContent=new Date(Date.now()+864e5).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+/* ================= CONTENT ================= */
+const LESSON={
+ although:{type:'sub',link:'Although',meaning:'Although shows an unexpected contrast.',dep:[['Ali'],['was',1],['tired']],ind:[['he'],['continued',1],['studying']]},
+ because:{type:'sub',link:'Because',meaning:'Because shows the reason.',dep:[['Sara'],['was',1],['sick']],ind:[['she'],['stayed',1],['home']]},
+ however:{type:'trans',link:'However',meaning:'However shows a contrast.',a:[['Ali'],['was',1],['tired']],b:[['he'],['continued',1],['studying']]},
+ therefore:{type:'trans',link:'Therefore',meaning:'Therefore shows a result.',a:[['Sara'],['was',1],['sick']],b:[['she'],['stayed',1],['home']]}
 };
-const TABS=[['although','ALTHOUGH'],['because','BECAUSE'],['summary','SUMMARY']];
-const NAMES=['VERBS','SPLIT','TEST','JOIN','SWAP'];
+const NAMES={although:'ALTHOUGH',because:'BECAUSE',however:'HOWEVER',therefore:'THEREFORE',summary:'SUMMARY',practice:'PRACTICE',quiz:'KNOWLEDGE',paragraph:'PARAGRAPH'};
+const ORDER=Object.keys(NAMES);
+const MENU=[['SUBORDINATORS',['although','because']],['TRANSITIONS',['however','therefore']],['REVIEW',['summary','practice','quiz','paragraph']]];
 
-/* ---------- state ---------- */
-let view='although',step=0,playing=false,done=false,timers=[];
-const wordsHTML=(ws)=>ws.map((w,i)=>`<span class="w${w[1]?' v':''}" style="animation-delay:${i*0.12}s">${w[0]}</span>`).join(' ');
-const cap=t=>{$('#cap').textContent=t};
+/* the sentence bank: summary, practice and lessons all use these */
+const BANK=[
+ {fam:'s',fn:'cause',md:'{i:Sara stayed home} {d:[because] she was sick}.',gap:'Sara stayed home ___ she was sick.',acc:['because','since','as'],opts:['because','although','therefore'],
+  link:{a:'Sara stayed home.',b:'She was sick.',w:'because',acc:['Sara stayed home because she was sick.','Because she was sick, Sara stayed home.']}},
+ {fam:'s',fn:'concession',md:'{d:[Although] Ali was tired}, {i:he continued studying}.',gap:'___ Ali was tired, he continued studying.',acc:['although','though','even though'],opts:['Although','Because','However'],
+  link:{a:'Ali was tired.',b:'He continued studying.',w:'although',acc:['Although Ali was tired, he continued studying.','He continued studying although Ali was tired.','Though Ali was tired, he continued studying.','Even though Ali was tired, he continued studying.','He continued studying even though Ali was tired.']}},
+ {fam:'s',fn:'purpose',md:'{i:Sara studies every day} {d:[so that] she can pass the exam}.',gap:'Sara studies every day ___ she can pass the exam.',acc:['so that','in order that'],opts:['so that','because','although'],
+  link:{a:'Sara studies every day.',b:'She wants to pass the exam.',w:'so that',acc:['Sara studies every day so that she can pass the exam.','Sara studies every day so that she will pass the exam.']}},
+ {fam:'s',fn:'contrast',md:'{i:I like football}, {d:[whereas] my brother likes music}.',gap:'I like football, ___ my brother likes music.',acc:['whereas','while'],opts:['whereas','because','so that'],
+  link:{a:'I like football.',b:'My brother likes music.',w:'whereas',acc:['I like football, whereas my brother likes music.','Whereas I like football, my brother likes music.','My brother likes music whereas I like football.','I like football while my brother likes music.']}},
+ {fam:'t',fn:'addition',md:'{i:Reading is fun}. {i:[In addition], it helps you learn new words}.',gap:'Reading is fun. ___, it helps you learn new words.',acc:['in addition','moreover','furthermore'],opts:['In addition','However','Therefore'],
+  link:{a:'Reading is fun.',b:'It helps you learn new words.',w:'in addition',acc:['Reading is fun. In addition, it helps you learn new words.']}},
+ {fam:'t',fn:'effect',md:'{i:It was very cold}. {i:[Therefore], we wore coats}.',gap:'It was very cold. ___, we wore coats.',acc:['therefore','consequently','as a result','thus'],opts:['Therefore','However','In addition'],
+  link:{a:'It was very cold.',b:'We wore coats.',w:'therefore',acc:['It was very cold. Therefore, we wore coats.']}},
+ {fam:'t',fn:'contrast',md:'{i:I was tired}. {i:[However], I finished my homework}.',gap:'I was tired. ___, I finished my homework.',acc:['however','nevertheless'],opts:['However','Therefore','In addition'],
+  link:{a:'I was tired.',b:'I finished my homework.',w:'however',acc:['I was tired. However, I finished my homework.']}},
+ {fam:'t',fn:'concession',md:'{i:It was raining}. {i:[Nevertheless], we played football}.',gap:'It was raining. ___, we played football.',acc:['nevertheless','however'],opts:['Nevertheless','Therefore','In addition'],
+  link:{a:'It was raining.',b:'We played football.',w:'nevertheless',acc:['It was raining. Nevertheless, we played football.']}}
+];
+// practice plan: [type, bank index] — 4 multiple choice, 4 complete, 4 link
+const PLAN=[['mc',0],['fill',1],['link',0],['mc',2],['fill',3],['link',1],['mc',4],['fill',5],['link',4],['mc',7],['fill',6],['link',5]];
+const QUIZ=[
+ ['Addition is …','one more idea','an unexpected result'],['Cause is …','the reason','the result'],['Effect is …','the result','the reason'],
+ ['Purpose is …','why someone does something','two different ideas'],['Contrast is …','two different ideas','one more idea'],
+ ['Concession is …','an unexpected result','the reason'],['Although joins two clauses in …','one sentence','two sentences'],['However starts …','a new sentence','the same sentence']
+];
+const PARA='Learning means reading. {d:[Because] books teach new words}, readers can express their ideas more clearly. Reading improves vocabulary. {t:In addition}, it develops imagination. {d:[Although] some students prefer videos}, books give deeper knowledge. Students should read every day {d:[so that] they can learn more}. {t:Therefore}, learning means reading.';
+
+/* ================= LESSON ENGINE ================= */
+let view='',step=0,playing=false,done=false,timers=[],pt=null,S=[];
 const after=(ms,fn)=>timers.push(setTimeout(fn,ms));
-const stop=()=>{timers.forEach(clearTimeout);timers=[];playing=false};
-
-/* ---------- sentence DOM ---------- */
-function buildSentence(k){
- const d=L[k];
- $('#sent').className='sent';
- $('#sent').innerHTML=
-  `<span class="cl dep" id="dep"><span class="row"><span class="lk" id="lk">${d.link}</span><span style="font-size:0"> </span>${wordsHTML(d.dep)}<span class="cm">,</span><span class="pd">.</span></span><span class="vd" id="vdD"></span></span>`+
-  `<span class="cl ind" id="ind"><span class="row">${wordsHTML(d.ind)}<span class="cm">,</span><span class="pd">.</span></span><span class="vd" id="vdI"></span></span>`;
+const stopAll=()=>{timers.forEach(clearTimeout);timers=[];playing=false;clearTimeout(pt)};
+const cap=t=>{const c=el('cap');if(c)c.textContent=t};
+const W=ws=>ws.map((w,i)=>`<span class="w${w[1]?' v':''}" style="animation-delay:${i*.12}s">${w[0]}</span>`).join(' ');
+function buildSentence(d){
+ const lk=`<span class="lk" id="lk">${d.link}</span>`;
+ if(d.type==='sub')return `<span class="cl dep" id="c1"><span class="row">${lk}<span class="sp" id="sp"></span>${W(d.dep)}<span class="pc" id="cm">,</span><span class="pc off" id="pd1">.</span></span><span class="vd" id="v1"></span></span>`+
+  `<span class="cl ind" id="c2"><span class="row">${W(d.ind)}<span class="pc" id="pd2">.</span></span><span class="vd" id="v2"></span></span>`;
+ return `<span class="cl ind" id="c1"><span class="row">${W(d.a)}<span class="pc" id="pd1">.</span></span><span class="vd" id="v1"></span></span>`+
+  `<span class="cl ind" id="c2"><span class="row">${lk}<span class="pc" id="cm">,</span><span class="sp" id="sp"></span>${W(d.b)}<span class="pc" id="pd2">.</span></span><span class="vd" id="v2"></span></span>`;
 }
-function flip(fn,animate){
- const els=[...document.querySelectorAll('.cl')],before=els.map(e=>e.getBoundingClientRect());
+const cls=(c,on)=>el('sent').classList.toggle(c,!!on);
+const lkOn=on=>{el('lk').classList.toggle('off',!on);el('sp').classList.toggle('off',!on)};
+const pc=(id,on)=>el(id).classList.toggle('off',!on);
+function vd(a,b){[['v1',a],['v2',b]].forEach(([id,t])=>{const e=el(id);e.textContent=t||'';e.classList.toggle('show',!!t)})}
+function pop(id){if(!reduce)el(id).animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:700,easing:'ease-out'})}
+function drop(id){const e=el(id);e.classList.add('hl');setTimeout(()=>e.classList.remove('hl'),1600);
+ if(!reduce)e.animate([{transform:'translateY(-.9em) scale(1.9)',opacity:0},{transform:'none',opacity:1}],{duration:800,easing:'cubic-bezier(.3,1.6,.5,1)'})}
+function flip(fn,anim){
+ const els=[...document.querySelectorAll('.cl')],b4=els.map(e=>e.getBoundingClientRect());
  fn();
- if(!animate||reduce)return;
- els.forEach((e,i)=>{const a=before[i],b=e.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
+ if(!anim||reduce)return;
+ els.forEach((e,i)=>{const a=b4[i],b=e.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
   if(dx||dy)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:800,easing:'cubic-bezier(.2,.8,.2,1)'})});
 }
-const cls=(c,on)=>$('#sent').classList.toggle(c,on);
-function vd(d,i){ // verdict texts; null hides
- const a=$('#vdD'),b=$('#vdI');
- a.textContent=d||'';a.classList.toggle('show',!!d);
- b.textContent=i||'';b.classList.toggle('show',!!i);
+const firstWord=(id,words,up)=>{const w=document.querySelector('#'+id+' .w'),t=words[0][0];w.textContent=up?t[0].toUpperCase()+t.slice(1):t};
+function resetLesson(){
+ const d=LESSON[view];
+ el('sent').className='sent'+(d.type==='trans'?' t':'');
+ lkOn(1);pc('cm',1);pc('pd1',d.type==='trans');pc('pd2',1);vd();
+ el('lk').textContent=d.link;
+ firstWord('c2',d.type==='sub'?d.ind:d.b,false);
+ fit();
 }
-function pop(el){if(!reduce)el.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:700,easing:'ease-out'})}
-function setSwap(on,animate){
- const d=L[view];
- flip(()=>{
-  cls('swap',on);
-  $('#lk').textContent=on?d.link.toLowerCase():d.link;
-  const first=$('#ind .w'),t=d.ind[0][0];
-  first.textContent=on?t[0].toUpperCase()+t.slice(1):t;
- },animate);
+function makeSteps(d){
+ const verbs={n:'VERBS',ms:3200,b:[[0,'Find the verbs.',()=>cls('verbs',1)]]};
+ if(d.type==='sub')return [verbs,
+  {n:'SPLIT',ms:3800,b:[[0,'Two verbs = two clauses. The linker stays with its clause.',a=>{flip(()=>{cls('pills',1);cls('gap',1);pc('cm',0)},a);a&&pop('lk')}]]},
+  {n:'TEST',ms:6200,b:[[0,'Take the linker away…',()=>{lkOn(0);vd('✓ stands alone','INDEPENDENT ✓')}],[2600,'Put the linker back.',a=>{lkOn(1);vd('DEPENDENT ✗ unfinished','INDEPENDENT ✓');a&&pop('lk')}]]},
+  {n:'JOIN',ms:4200,b:[[0,'Dependent first → comma.',a=>{flip(()=>cls('gap',0),a);vd('DEPENDENT','INDEPENDENT');pc('cm',1);a&&drop('cm')}]]},
+  {n:'SWAP',ms:5600,b:[[0,'Swap them. The linker moves with its clause.',a=>flip(()=>{cls('swap',1);el('lk').textContent=d.link.toLowerCase();firstWord('c2',d.ind,true);pc('cm',0);pc('pd1',1);pc('pd2',0)},a)],[2600,'Dependent last → no comma.',()=>{}]]}];
+ return [verbs,
+  {n:'SPLIT',ms:4000,b:[[0,'Two verbs = two sentences. Each stands alone.',a=>{flip(()=>{cls('pills',1);cls('gap',1);lkOn(0);pc('cm',0);firstWord('c2',d.b,true)},a);vd('INDEPENDENT ✓','INDEPENDENT ✓')}]]},
+  {n:'LINKER',ms:4000,b:[[0,d.link+' starts the second sentence.',a=>{flip(()=>{lkOn(1);firstWord('c2',d.b,false)},a);a&&pop('lk')}]]},
+  {n:'COMMA',ms:4000,b:[[0,'Transition + comma.',a=>{pc('cm',1);a&&drop('cm')}]]}];
 }
-function reset(){
- const s=$('#sent');s.className='sent';
- $('#lk').classList.remove('off');
- const d=L[view];$('#lk').textContent=d.link;$('#ind .w').textContent=d.ind[0][0];
- vd(null,null);
-}
-
-/* ---------- the five steps (beats: [delay ms, caption, action]) ---------- */
-function steps(){
- const d=L[view];
- return [
-  {ms:3200,beats:[[0,'Find the verbs.',()=>cls('verbs',true)]]},
-  {ms:3800,beats:[[0,'Two verbs = two clauses. The linker stays with its clause.',(a)=>{flip(()=>{cls('pills',true);cls('gap',true)},a);if(a)pop($('#lk'))}]]},
-  {ms:6200,beats:[
-    [0,'Take the linker away…',(a)=>{$('#lk').classList.add('off');vd('✓ stands alone','INDEPENDENT ✓')}],
-    [2600,'Put the linker back.',(a)=>{$('#lk').classList.remove('off');vd('DEPENDENT ✗ unfinished','INDEPENDENT ✓');if(a)pop($('#lk'))}]]},
-  {ms:3600,beats:[[0,'Dependent + independent = one sentence.',(a)=>{flip(()=>cls('gap',false),a);vd('DEPENDENT','INDEPENDENT')}]]},
-  {ms:5600,beats:[
-    [0,'Swap them. The linker moves with its clause.',(a)=>setSwap(true,a)],
-    [2600,'Dependent last → no comma.',()=>{}]]}
- ];
-}
-function settle(n){ // instantly show the final state of steps 1..n
- reset();let c=L[view].meaning;
- const S=steps();
- for(let i=0;i<n;i++){S[i].beats.forEach(b=>{b[2](false);c=b[1]})}
- cap(c);
-}
+function settle(n){document.documentElement.classList.add('nt');resetLesson();let c=LESSON[view].meaning;for(let i=0;i<n;i++)S[i].b.forEach(b=>{b[2](false);c=b[1]});cap(c);void document.body.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('nt')))}
 function paintTL(){
- const items=document.querySelectorAll('#tl li');
- items.forEach((li,i)=>{li.classList.toggle('done',i+1<step||(i+1===step&&done));li.classList.toggle('on',i+1===step&&!done);
+ document.querySelectorAll('#tl li').forEach((li,i)=>{li.classList.toggle('done',i+1<step||(i+1===step&&done));li.classList.toggle('on',i+1===step&&!done);
   li.querySelector('button').setAttribute('aria-current',i+1===step?'step':'false')});
- $('#tl').style.setProperty('--p',step<=1?0:(done?1:(step-1)/4));
+ $('#tl').style.setProperty('--p',step<=1?0:(done?1:(step-1)/(S.length-1)));
 }
-function controls(){
- const c=$('#ctl');
- if(view==='summary'){c.innerHTML='';return}
- const nextV=view==='although'?'because':'summary',nextN=view==='although'?'BECAUSE':'SUMMARY';
- if(done)c.innerHTML=`<button data-a="replay">↻ Replay</button><button class="pri" data-a="tab" data-v="${nextV}">${nextN} →</button>`;
- else c.innerHTML=`<button class="pri" data-a="toggle">${playing?'❚❚ Pause':'▶ Play'}</button>`;
+const nextOf=v=>ORDER[ORDER.indexOf(v)+1];
+const nextBtn=v=>{const n=nextOf(v);return n?`<button class="pri" data-a="go" data-v="${n}">${NAMES[n]} →</button>`:''};
+function lessonControls(){
+ $('#ctl').innerHTML=done?`<button data-a="replay">↻ Replay</button>${nextBtn(view)}`:`<button class="pri" data-a="toggle">${playing?'❚❚ Pause':'▶ Play'}</button>`;
 }
 function runStep(n,resume){
  if(resume)settle(n-1);
- step=n;done=false;paintTL();controls();
- const s=steps()[n-1];
- s.beats.forEach(b=>after(b[0],()=>{cap(b[1]);b[2](true)}));
- after(s.ms,()=>{
-  if(n<5)runStep(n+1,false);
-  else{playing=false;done=true;paintTL();controls()}
- });
+ step=n;done=false;paintTL();lessonControls();
+ const s=S[n-1];
+ s.b.forEach(b=>after(b[0],()=>{cap(b[1]);b[2](true)}));
+ after(s.ms,()=>{if(n<S.length)runStep(n+1,false);else{playing=false;done=true;paintTL();lessonControls()}});
 }
-function play(){
- if(done){step=0;done=false;reset();cap(L[view].meaning)}
- playing=true;runStep(step||1,step>0);
-}
-function pause(){stop();if(step>0)settle(step);paintTL();controls()}
-function jump(n){stop();step=n;done=(n===5);settle(n);paintTL();controls()}
+function play(){if(done){step=0;done=false;resetLesson();cap(LESSON[view].meaning)}playing=true;runStep(step||1,step>0)}
+function pause(){timers.forEach(clearTimeout);timers=[];playing=false;if(step>0)settle(step);paintTL();lessonControls()}
+function jump(n){timers.forEach(clearTimeout);timers=[];playing=false;step=n;done=(n===S.length);settle(n);paintTL();lessonControls()}
 
-/* ---------- summary ---------- */
-function pillsHTML(d,swapped){
- const dep=`<span class="pill d"><span class="lk">${swapped?d.link.toLowerCase():d.link}</span> ${d.dep.map(w=>w[0]).join(' ')}</span>`;
- const indW=d.ind.map(w=>w[0]);if(swapped)indW[0]=indW[0][0].toUpperCase()+indW[0].slice(1);
- const ind=`<span class="pill i">${indW.join(' ')}</span>`;
- return swapped?`${ind} ${dep}.`:`${dep}, ${ind}.`;
+/* fit the sentence on ONE line, as big as possible */
+function fit(){
+ const s=el('sent');if(!s)return;
+ const Wd=el('stage').clientWidth;
+ const c=s.cloneNode(true);c.removeAttribute('id');
+ c.style.cssText='position:absolute;visibility:hidden;left:-9999px;font-size:100px';
+ c.className='sent pills gap'+(s.classList.contains('t')?' t':'');
+ c.querySelectorAll('.off').forEach(e=>e.classList.remove('off'));
+ if(!s.classList.contains('t'))c.querySelector('#pd1').classList.add('off');
+ c.querySelectorAll('.vd').forEach((e,i)=>{e.textContent=i?'INDEPENDENT ✓':'DEPENDENT ✗ unfinished';e.style.opacity=1});
+ document.body.appendChild(c);
+ let fs=100;
+ for(let k=0;k<6;k++){c.style.fontSize=fs+'px';const sw=c.scrollWidth;if(sw<=Wd*0.97&&k>0)break;fs=Math.min(150,fs*Wd*0.96/sw)}
+ c.remove();
+ s.classList.toggle('wrap',fs<34);
+ if(fs<34)fs=34;
+ s.style.fontSize=fs+'px';
+}
+
+/* ================= VIEWS ================= */
+function showMenu(on){const m=$('#menu');m.hidden=!on;$('#mn').setAttribute('aria-expanded',on);
+ if(on){$('#menu .pn').innerHTML=MENU.map(([g,ks])=>`<h3>${g}</h3>`+ks.map(k=>`<button data-a="go" data-v="${k}" aria-current="${k===view}">${NAMES[k]}</button>`).join('')).join('');$('#menu button').focus()}}
+function go(v){
+ stopAll();showMenu(false);view=v;step=0;done=false;
+ $('#ctl').innerHTML='';
+ if(LESSON[v]){
+  const d=LESSON[v];S=makeSteps(d);
+  $('#tl').hidden=false;
+  $('#tl').innerHTML=S.map((s,i)=>`<li><button data-a="jump" data-n="${i+1}" aria-label="Step ${i+1}: ${s.n}"><i>${i+1}</i><span>${s.n}</span></button></li>`).join('');
+  $('#stage').innerHTML='<div id="sent" class="sent"></div><p id="cap" role="status" aria-live="polite"></p>';
+  el('sent').innerHTML=buildSentence(d);
+  resetLesson();cap(d.meaning);paintTL();lessonControls();
+  return;
+ }
+ $('#tl').hidden=true;
+ ({summary,practice:()=>startTask('practice'),quiz:()=>startTask('quiz'),paragraph})[v]();
+ window.scrollTo(0,0);
 }
 function summary(){
- $('#tl').hidden=true;
- $('#stage').innerHTML=`<div id="sum">`+Object.keys(L).map(k=>{const d=L[k];
-  return `<div class="card"><h2>${d.name}</h2><div class="m">${k==='although'?'unexpected contrast':'reason'}</div><div class="line">${pillsHTML(d,false)}</div><div class="line">${pillsHTML(d,true)}</div></div>`}).join('')+`</div>
-  <p id="rule"><span class="pill d">dependent first</span> → comma &nbsp;&nbsp; <span class="pill i">independent first</span> → no comma</p>
-  <div class="leg"><span><span class="pill d">&nbsp;&nbsp;&nbsp;</span> dependent clause</span><span><span class="pill i">&nbsp;&nbsp;&nbsp;</span> independent clause</span></div>`;
+ const rows=f=>BANK.filter(b=>b.fam===f).map(b=>`<div class="srow"><span>${mk(b.md)}</span><span class="f">(${b.fn})</span></div>`).join('');
+ $('#stage').innerHTML=`<div class="grp"><h2>SUBORDINATORS<small>one sentence</small></h2>${rows('s')}<h2>TRANSITIONS<small>new sentence + comma</small></h2>${rows('t')}
+ <div class="leg"><span><span class="pill d">dependent</span></span><span><span class="pill i">independent</span></span></div></div>`;
+ $('#ctl').innerHTML=nextBtn('summary');
+}
+function paragraph(){
+ $('#stage').innerHTML=`<p class="para">${mk(PARA)}</p><div class="leg"><span><span class="lkd d">Although</span> subordinator</span><span><span class="lkd i">In addition</span> transition</span></div>`;
+ $('#ctl').innerHTML='';
 }
 
-/* ---------- views ---------- */
-function show(v){
- stop();view=v;step=0;done=false;
- $('#tabs').innerHTML=TABS.map(([k,n])=>`<button data-a="tab" data-v="${k}" aria-current="${k===v}">${n}</button>`).join('');
- if(v==='summary'){summary();controls();return}
- $('#tl').hidden=false;
- $('#stage').innerHTML='<div id="sent" class="sent"></div><p id="cap" role="status" aria-live="polite"></p>';
- $('#tl').innerHTML=NAMES.map((n,i)=>`<li><button data-a="jump" data-n="${i+1}" aria-label="Step ${i+1}: ${n}"><i>${i+1}</i><span>${n}</span></button></li>`).join('');
- buildSentence(v);cap(L[v].meaning);paintTL();controls();
+/* ---- practice & knowledge check ---- */
+let P=null;
+function startTask(kind){
+ if(kind==='practice')P={kind,i:0,score:0,tries:0,items:PLAN.map(([t,i])=>({t,b:BANK[i],opts:t==='mc'?shuffle(BANK[i].opts):null}))};
+ else P={kind,i:0,score:0,tries:0,items:QUIZ.map(q=>({t:'q',q:q[0],ok:q[1],opts:shuffle([q[1],q[2]])}))};
+ drawTask();
+}
+function drawTask(){
+ const it=P.items[P.i];P.tries=0;clearTimeout(pt);
+ if(!it){
+  $('#stage').innerHTML=`<div class="task"><p class="cnt">${P.kind==='practice'?'Practice':'Knowledge'}</p><div class="big">${P.score} / ${P.items.length}</div></div>`;
+  $('#ctl').innerHTML=`<button data-a="again">↻ Again</button>${nextBtn(P.kind)}`;return;
+ }
+ let body='';
+ if(it.t==='mc')body=`<p class="q">${mk(it.b.gap)}</p><div class="opts">${it.opts.map((o,k)=>`<button class="opt" data-a="opt" data-k="${k}">${k+1}. ${esc(o)}</button>`).join('')}</div>`;
+ else if(it.t==='q')body=`<p class="q">${esc(it.q)}</p><div class="opts">${it.opts.map((o,k)=>`<button class="opt" data-a="opt" data-k="${k}">${k+1}. ${esc(o)}</button>`).join('')}</div>`;
+ else if(it.t==='fill')body=`<p class="q">${mk(it.b.gap)}</p><form data-form><input class="ans" id="ans" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Your answer"><button class="btn pri" type="submit">Check</button></form>`;
+ else body=`<div class="pair"><div>${esc(it.b.link.a)}</div><div>${esc(it.b.link.b)}</div></div><p class="use">Use: <span class="lkd d">${esc(it.b.link.w)}</span></p><form data-form><textarea class="ans" id="ans" aria-label="Your sentence"></textarea><button class="btn pri" type="submit">Check</button></form>`;
+ $('#stage').innerHTML=`<div class="task"><p class="cnt">${P.i+1} / ${P.items.length}</p>${body}<div id="fb" role="status" aria-live="polite"></div></div>`;
+ $('#ctl').innerHTML='';
+ const a=el('ans');if(a)a.focus();
+}
+function fb(t,c,extra){const f=el('fb');f.className=c;f.innerHTML=esc(t)+(extra?`<small>${extra}</small>`:'')}
+function advance(ms){pt=setTimeout(()=>{P.i++;drawTask()},ms)}
+function answer(val,k){
+ const it=P.items[P.i];if(!it||P.locked)return;
+ let ok,model;
+ if(it.t==='mc'){ok=val===it.b.opts[0];model=it.b.opts[0]}
+ else if(it.t==='q'){ok=val===it.ok;model=it.ok}
+ else if(it.t==='fill'){ok=it.b.acc.some(a=>norm(a)===norm(val));model=it.b.acc[0]}
+ else{ok=it.b.link.acc.some(a=>norm(a)===norm(val));model=it.b.link.acc[0]}
+ if(ok){if(!P.tries)P.score++;if(k!=null)document.querySelectorAll('.opt')[k].classList.add('yes');fb('✓','ok');document.querySelectorAll('.opt').forEach(b=>b.disabled=true);advance(1200);return}
+ P.tries++;
+ if(k!=null)document.querySelectorAll('.opt')[k].classList.add('no'),document.querySelectorAll('.opt')[k].disabled=true;
+ const limit=(it.t==='mc'||it.t==='q')?it.opts.length-1:2;
+ if(P.tries>=limit){
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent.slice(3)===model)b.classList.add('yes')});
+  fb('✗','no','Answer: '+esc(model));$('#ctl').innerHTML='<button class="pri" data-a="cont">Continue ▶</button>';advance(3800);
+ }else fb('✗ Try again','no');
 }
 
-/* ---------- events ---------- */
+/* ================= events ================= */
 const A={
- tab:d=>show(d.v),
+ go:d=>go(d.v),
  toggle:()=>playing?pause():play(),
- replay:()=>{show(view);play()},
- jump:d=>jump(+d.n)
+ replay:()=>{go(view);play()},
+ jump:d=>jump(+d.n),
+ opt:d=>{const it=P.items[P.i];answer(it.opts[+d.k],+d.k)},
+ cont:()=>{clearTimeout(pt);P.i++;drawTask()},
+ again:()=>startTask(P.kind)
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset)});
+document.addEventListener('click',e=>{
+ if(e.target.id==='mn'){showMenu($('#menu').hidden);return}
+ if(e.target.id==='menu'){showMenu(false);return}
+ const b=e.target.closest('[data-a]');if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b.dataset)});
+document.addEventListener('submit',e=>{if(e.target.matches('[data-form]')){e.preventDefault();const a=el('ans');if(a&&norm(a.value))answer(a.value)}});
 document.addEventListener('keydown',e=>{
- if(view==='summary'||e.target.tagName==='BUTTON'&&e.key===' ')return;
- if(e.key===' '){e.preventDefault();A.toggle()}
- if(e.key==='ArrowRight')jump(Math.min(5,step+1));
- if(e.key==='ArrowLeft')jump(Math.max(1,step-1));
+ const tg=e.target.tagName;
+ if(e.key==='Escape'){showMenu(false);return}
+ if(tg==='TEXTAREA'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();const a=el('ans');if(a&&norm(a.value))answer(a.value);return}
+ if(tg==='INPUT'||tg==='TEXTAREA')return;
+ if(LESSON[view]){
+  if(e.key===' '&&tg!=='BUTTON'){e.preventDefault();A.toggle()}
+  if(e.key==='ArrowRight')jump(Math.min(S.length,step+1));
+  if(e.key==='ArrowLeft')jump(Math.max(1,step-1));
+ }else if(P&&(view==='practice'||view==='quiz')){
+  const n=+e.key;if(n>=1&&n<=3){const bs=document.querySelectorAll('.opt');if(bs[n-1]&&!bs[n-1].disabled)bs[n-1].click()}
+ }
 });
-show('although');
+addEventListener('resize',()=>{if(LESSON[view])fit()});
+go('although');
 </script>
 </body>
 </html>
