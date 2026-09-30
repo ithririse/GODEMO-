@@ -1,0 +1,62 @@
+{
+  "title": "Simple Past Review",
+  "file": "simple-past-review-deck.html",
+  "id": "simple-past-review-u1l4",
+  "savedAt": 0,
+  "slides": [
+    { "type": "warmup", "lines": ["Whose is it?", "How old is it?", "Guess its story!"], "photo": null, "drawing": "bracelet" },
+
+    { "type": "reading", "instruction": "Underline every past-tense verb.",
+      "body": "Amina's grandmother <span class=\"accent\">told</span> her a secret about her childhood. She <span class=\"accent\">grew up</span> near Fes. Every Friday, she <span class=\"accent\">walked</span> to the souk with her mother. They <span class=\"accent\">bought</span> spices there. One day, she <span class=\"accent\">found</span> an old silver bracelet under a carpet. She <span class=\"accent\">kept</span> it for fifty years, and never <span class=\"accent\">told</span> anyone why. Last year, she finally <span class=\"accent\">gave</span> it to Amina. Look: it has a small letter engraved inside, the same letter as Amina's name." },
+
+    { "type": "board", "boxed": true,
+      "left": { "title": "Regular" },
+      "right": { "title": "Irregular" },
+      "questions": ["Does <span class=\"accent\">-ed</span> always sound the same?"] },
+
+    { "type": "rows", "rows": [
+      { "label": "MEANING", "body": "Something finished. Before now, not now.", "timeline": "walked" },
+      { "label": "USE", "body": "She walked to the souk.<br>She walked, bought spices, found a bracelet.<br><span class=\"accent\">yesterday · last year · once</span>" },
+      { "label": "FORM", "body": "walk<span class=\"accent\">ed</span> (regular) · went, found (irregular)<br><span class=\"pos\">She walked.</span> · <span class=\"neg\">She didn't walk.</span> · Did she walk?" }
+    ] },
+
+    { "type": "gapfill", "instruction": "Fill in the gap. Use the past simple.", "start": 1, "items": [
+      "Amina's grandmother {{grew up}} <span class=\"accent\">(grow up)</span> near Fes.",
+      "She {{walked}} <span class=\"accent\">(walk)</span> to the souk every Friday.",
+      "She {{bought}} <span class=\"accent\">(buy)</span> spices with her mother.",
+      "She {{found}} <span class=\"accent\">(find)</span> an old bracelet."
+    ] },
+
+    { "type": "gapfill", "instruction": "Fill in the gap. Use the past simple.", "start": 5, "items": [
+      "She {{kept}} <span class=\"accent\">(keep)</span> the bracelet for fifty years.",
+      "Last year, she {{gave}} <span class=\"accent\">(give)</span> it to Amina.",
+      "Amina {{found}} <span class=\"accent\">(find)</span> a small letter inside.",
+      "Her grandmother {{kept}} <span class=\"accent\">(keep)</span> the secret for a long time."
+    ] },
+
+    { "type": "title", "headline": "Card A · Card B",
+      "subtext": "Ask and answer to complete the story.",
+      "warning": "Don't show your card!" },
+
+    { "type": "task", "headline": "Tell your partner about an object or memory from your family's past.",
+      "subtext": "Does it have a <span class=\"accent\">secret</span>?",
+      "box": "What happened next?<br>Why did they keep it?<br>When did you find out?" },
+
+    { "type": "task", "headline": "Now you know Amina's grandmother's secret.",
+      "subtext": "Every family has objects or stories like this.",
+      "box": "<span class=\"accent\">Homework:</span> Interview a family member. Write 5 sentences. Use 2+ irregular verbs." },
+
+    { "type": "notes", "unit": "1", "lesson": "4 – Simple Past (review)", "blocks": [
+      { "kind": "box", "html": "<span class=\"accent\">Rule:</span> regular + -ed → walked · irregular: new word → went, found" },
+      { "kind": "table", "rows": [
+        ["Base", "grow up", "walk", "buy", "find", "keep", "give"],
+        ["Past", "grew up", "walk<span class=\"accent\">ed</span>", "bought", "found", "kept", "gave"]
+      ] },
+      { "kind": "table", "rows": [
+        ["<span class=\"pos\">Affirmative</span>", "<span class=\"neg\">Negative</span>", "Question"],
+        ["<span class=\"pos\">She walked.</span>", "<span class=\"neg\">She didn't walk.</span>", "Did she walk?"]
+      ] },
+      { "kind": "box", "html": "<span class=\"accent\">Homework:</span> 5 sentences about your family's past, 2+ irregular verbs." }
+    ] }
+  ]
+}

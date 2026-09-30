@@ -5,7 +5,8 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const SAFE = { left: 192, right: 1728, top: 108, bottom: 780 };
-const TEXT_COLORS = ['rgb(15, 23, 42)', 'rgb(29, 78, 216)'];      // #0F172A, #1D4ED8
+// #0F172A text, #1D4ED8 accent, #15803D affirmative/correct, #B91C1C negative/warning
+const TEXT_COLORS = ['rgb(15, 23, 42)', 'rgb(29, 78, 216)', 'rgb(21, 128, 61)', 'rgb(185, 28, 28)'];
 const BG_COLORS = ['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'];      // transparent, #FFFFFF
 const SVG_FILLS = ['#0F172A', '#1D4ED8', '#FFFFFF', '#F8FAFC', '#0B0F19', 'none'];
 const PT = 4 / 3;                                                   // px per pt at 96 dpi
@@ -39,8 +40,9 @@ async function audit(page, shotDir) {
           continue;
         }
         const cs = getComputedStyle(el);
-        // Table cell rules on the notes slide are structure, not decoration.
-        const cellRule = el.tagName === 'TD' && cs.borderTopColor === 'rgb(15, 23, 42)';
+        // Table cells, boxes (rule/homework/reference) and gap-fill blanks carry meaning, so their lines are allowed.
+        const cellRule = (el.tagName === 'TD' && cs.borderTopColor === 'rgb(15, 23, 42)') ||
+                         el.classList.contains('box') || el.classList.contains('gap');
         for (const side of ['Top', 'Right', 'Bottom', 'Left'])
           if (parseFloat(cs['border' + side + 'Width']) > 0 && !cellRule) errs.push(`border on <${el.tagName.toLowerCase()}>`);
         if (cs.boxShadow !== 'none') errs.push('box-shadow found');

@@ -87,19 +87,29 @@
       "type": "notes",
       "unit": "1",
       "lesson": "3 – Expressing Opinion & Belief",
-      "summary": "<span class=\"accent\">opinion</span> /əˈpɪnjən/ (noun) = what you think or feel, not a fact",
-      "showTable": true,
-      "table": [
-        [
-          "Asking",
-          "Giving"
-        ],
-        [
-          "What do you think (about ___)?<br>Do you think ___?",
-          "I think (that) ___.<br>In my opinion, ___.<br>I don't think ___."
-        ]
-      ],
-      "footer": "<span class=\"accent\">Opinion + reason:</span> I think phones help <span class=\"accent\">because</span> we can check words."
+      "blocks": [
+        {
+          "kind": "text",
+          "html": "<span class=\"accent\">opinion</span> /əˈpɪnjən/ (noun) = what you think or feel, not a fact"
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Asking",
+              "Giving"
+            ],
+            [
+              "What do you think (about ___)?<br>Do you think ___?",
+              "I think (that) ___.<br>In my opinion, ___.<br>I don't think ___."
+            ]
+          ]
+        },
+        {
+          "kind": "text",
+          "html": "<span class=\"accent\">Opinion + reason:</span> I think phones help <span class=\"accent\">because</span> we can check words."
+        }
+      ]
     }
   ]
 }

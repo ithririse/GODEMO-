@@ -1,0 +1,11 @@
+<svg role="img" aria-label="An old silver bracelet with a small charm." width="100%" height="100%" viewBox="0 0 480 270" style="display: block;">
+  <ellipse cx="240" cy="120" rx="170" ry="72" fill="none" stroke="#0F172A" stroke-width="22"/>
+  <ellipse cx="240" cy="120" rx="170" ry="72" fill="none" stroke="#F8FAFC" stroke-width="6" stroke-dasharray="4 26"/>
+  <circle cx="84" cy="96" r="14" fill="#1D4ED8"/>
+  <circle cx="160" cy="54" r="14" fill="#1D4ED8"/>
+  <circle cx="320" cy="54" r="14" fill="#1D4ED8"/>
+  <circle cx="396" cy="96" r="14" fill="#1D4ED8"/>
+  <rect x="226" y="184" width="28" height="22" rx="6" fill="#0F172A"/>
+  <circle cx="240" cy="232" r="26" fill="#0F172A"/>
+  <circle cx="240" cy="232" r="12" fill="#F8FAFC"/>
+</svg>

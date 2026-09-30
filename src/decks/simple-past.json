@@ -50,31 +50,33 @@
       "type": "notes",
       "unit": "Past Events",
       "lesson": "Simple Past: Regular vs. Irregular Verbs",
-      "summary": "",
-      "table": [
-        [
-          "Verb type",
-          "Rule",
-          "Example"
-        ],
-        [
-          "Regular",
-          "add <span class=\"accent\">-ed</span>",
-          "play → play<span class=\"accent\">ed</span>"
-        ],
-        [
-          "Irregular",
-          "root changes",
-          "go → <span class=\"accent\">went</span>, eat → <span class=\"accent\">ate</span>"
-        ],
-        [
-          "Negative",
-          "<span class=\"accent\">didn't</span> + base verb",
-          "I <span class=\"accent\">didn't go</span> home."
-        ]
-      ],
-      "showTable": true,
-      "footer": ""
+      "blocks": [
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Verb type",
+              "Rule",
+              "Example"
+            ],
+            [
+              "Regular",
+              "add <span class=\"accent\">-ed</span>",
+              "play → play<span class=\"accent\">ed</span>"
+            ],
+            [
+              "Irregular",
+              "root changes",
+              "go → <span class=\"accent\">went</span>, eat → <span class=\"accent\">ate</span>"
+            ],
+            [
+              "Negative",
+              "<span class=\"accent\">didn't</span> + base verb",
+              "I <span class=\"accent\">didn't go</span> home."
+            ]
+          ]
+        }
+      ]
     }
   ],
   "title": "Simple Past Verbs",
