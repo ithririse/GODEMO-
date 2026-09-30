@@ -11,8 +11,10 @@ const BG_COLORS = ['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'];      // transparen
 const SVG_FILLS = ['#0F172A', '#1D4ED8', '#FFFFFF', '#F8FAFC', '#0B0F19', 'none'];
 const PT = 4 / 3;                                                   // px per pt at 96 dpi
 
+const activeIndex = page => page.$$eval('.slide', s => s.findIndex(x => x.classList.contains('active')));
+
 async function audit(page, shotDir) {
-  while (await page.$$eval('.slide', s => s.findIndex(x => x.classList.contains('active'))) > 0) await page.keyboard.press('ArrowLeft');
+  while (await activeIndex(page) > 0) await page.keyboard.press('ArrowLeft');
   const count = await page.$$eval('.slide', s => s.length);
   let failures = 0;
 
@@ -46,7 +48,8 @@ async function audit(page, shotDir) {
         for (const side of ['Top', 'Right', 'Bottom', 'Left'])
           if (parseFloat(cs['border' + side + 'Width']) > 0 && !cellRule) errs.push(`border on <${el.tagName.toLowerCase()}>`);
         if (cs.boxShadow !== 'none') errs.push('box-shadow found');
-        if (cs.outlineStyle !== 'none') errs.push('outline found');
+        // An empty picture frame shows a dashed placeholder outline until a picture is dropped on it.
+        if (cs.outlineStyle !== 'none' && !el.classList.contains('empty')) errs.push('outline found');
         if (!cs.textDecorationLine.includes('none')) errs.push('text-decoration found');
         if (!BG_COLORS.includes(cs.backgroundColor)) errs.push(`background ${cs.backgroundColor} off-palette`);
 
@@ -99,13 +102,14 @@ async function audit(page, shotDir) {
     console.log(`Slide ${i + 1} (${r.type}): ${r.errs.length ? 'FAIL' : 'PASS'} | words ${r.words}${r.exempt ? ' (reading/copy, exempt)' : ''} | sizes ${r.sizes.join('/') || '—'}pt | geometry check ${r.schema}`);
     r.errs.forEach(e => console.log('   - ' + e));
     if (shotDir) await page.screenshot({ path: path.join(shotDir, `slide-${i + 1}.png`) });
-    await page.keyboard.press('ArrowRight');
+    // On "one at a time" slides the right arrow first shows each item, so keep pressing until the slide changes.
+    for (let n = 0; n < 20 && (await activeIndex(page)) === i && i < count - 1; n++) await page.keyboard.press('ArrowRight');
   }
 
   // Keyboard navigation
   const idx = () => page.$$eval('.slide', s => s.findIndex(x => x.classList.contains('active')));
   const atEnd = await idx();
-  await page.keyboard.press('ArrowLeft');
+  for (let n = 0; n < 20 && (await idx()) === atEnd; n++) await page.keyboard.press('ArrowLeft');
   const back = await idx();
   const navOk = atEnd === count - 1 && back === count - 2;
   if (!navOk) failures++;

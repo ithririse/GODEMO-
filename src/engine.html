@@ -27,10 +27,9 @@
   body:not(.editing) .slide[data-reveal]:not(.revealed) .accent { color: inherit; }
 
   /* ---- Edit mode only (press E). Nothing below shows while presenting. ---- */
-  .edit-only, .edit-hint, #toolbar { display: none; }
+  .edit-only, #toolbar { display: none; }
   body.editing #toolbar { display: flex; }
   body.editing .edit-only { display: block; }
-  body.editing .edit-hint { display: flex; }
   body.editing .field { outline: 3px dashed transparent; outline-offset: 6px; cursor: text; }
   body.editing .field:hover { outline-color: #1D4ED8; }
   body.editing .field:focus { outline: 3px solid #1D4ED8; }
@@ -38,6 +37,14 @@
   body.editing span.field { display: inline-block; min-width: 240px; }
   body.editing .photo-drop { cursor: pointer; }
   body.editing .photo-drop:not(.has-photo) { outline: 4px dashed #1D4ED8; outline-offset: -4px; }
+  /* Empty picture frame: a visible placeholder in both modes, until a picture is dropped on it. */
+  .photo-drop.empty { outline: 4px dashed #1D4ED8; outline-offset: -4px; }
+  /* One-at-a-time items not shown yet (hides revealed answers inside them too). */
+  .step-hidden, .step-hidden * { visibility: hidden !important; }
+  #timer { position: absolute; z-index: 5; display: none; padding: 4px 28px; background: #FFFFFF; border: 4px solid #1D4ED8;
+    font-size: 44pt; line-height: 1.2; font-variant-numeric: tabular-nums; color: #0F172A; cursor: pointer; }
+  #timer.paused { color: #1D4ED8; }
+  #timer.done { color: #B91C1C; border-color: #B91C1C; }
 
   #toolbar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; flex-wrap: wrap; align-items: center; gap: 8px;
     padding: 10px 14px; background: #0B0F19; color: #F8FAFC; font: 600 17px "Segoe UI", Arial, sans-serif; }
@@ -97,6 +104,7 @@
     <button data-act="blk-text">+ Text</button><button data-act="blk-box">+ Box</button><button data-act="blk-table">+ Table</button><button data-act="blk-pop">− Last part</button>
     <span data-for-mode="table" title="Changes the table you last clicked in"><button data-act="row+">+ Row</button> <button data-act="row-">− Row</button> <button data-act="col+">+ Col</button> <button data-act="col-">− Col</button></span>
   </div>
+  <div class="group" data-for="warmup dialogue list gapfill match rows board"><button data-act="steps" id="tb-steps" title="Show the items one at a time with the arrow keys">One at a time: Off</button></div>
   <div class="group"><span id="tb-status"></span></div>
   <div class="group push">
     <button data-act="save" title="Download a copy with all slides and photos inside">Save file</button>
@@ -145,6 +153,8 @@
   var LIVE = new WeakMap();
   // Dialogue slides whose target phrases have been revealed with R.
   var REVEALED = new WeakSet();
+  // How many items are showing on each "one at a time" slide.
+  var SHOWN = new WeakMap();
 
   var TEMPLATES = {
     title:  { type: 'title', headline: 'New Title', subtext: 'Level: A2' },
@@ -255,6 +265,9 @@
 
   function isEmpty(s, path) { return !plain(getPath(s, path)); }
 
+  // Marks an element as item k for "one at a time" slides.
+  function step(e, k) { e.setAttribute('data-step', k); return e; }
+
   // Table whose first row is the heading row. Cell rules are structure, not decoration.
   function tableBlock(s, base, rows) {
     var table = el('table', 'width: 100%; border-collapse: collapse; font-size: 32pt; line-height: 1.25; flex-shrink: 0;');
@@ -303,9 +316,10 @@
     } else if (drawing && document.getElementById('drawing-' + drawing)) {
       z.appendChild(document.getElementById('drawing-' + drawing).content.cloneNode(true));
     } else {
-      var hint = el('div', 'position: absolute; inset: 0; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 24pt; color: #1D4ED8;',
-                    { className: 'edit-hint' });
-      hint.textContent = 'Drop a picture or click';
+      z.classList.add('empty');
+      var hint = el('div', 'position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 32pt; line-height: 1.2; color: #1D4ED8;',
+                    { className: 'drop-hint', 'data-nocount': '' });
+      hint.textContent = 'Drop a picture here';
       z.appendChild(hint);
     }
     return z;
@@ -391,7 +405,7 @@
                       'grid-template-columns: ' + (twoCols ? '1fr 1fr' : '1fr') + '; grid-template-rows: repeat(' + (twoCols ? 3 : s.items.length) + ', auto); column-gap: 64px; row-gap: 8px; align-content: start;',
                       { className: 'fit' });
         s.items.forEach(function (_, k) {
-          var item = el('div', 'display: flex; gap: 20px; align-items: baseline; font-size: 32pt; line-height: 1.25;');
+          var item = step(el('div', 'display: flex; gap: 20px; align-items: baseline; font-size: 32pt; line-height: 1.25;'), k);
           var num = el('span', 'color: #1D4ED8;', { 'data-nocount': '' });
           num.textContent = (k + 1) + '.';
           item.appendChild(num);
@@ -437,8 +451,8 @@
         var who = el('div', 'white-space: nowrap;');
         who.appendChild(field('span', s, 'lines.' + k + '.speaker', 'min-width: 60px;', 'Name'));
         who.appendChild(document.createTextNode(':'));
-        grid.appendChild(who);
-        grid.appendChild(field('div', s, 'lines.' + k + '.text', '', 'What they say'));
+        grid.appendChild(step(who, k));
+        grid.appendChild(step(field('div', s, 'lines.' + k + '.text', '', 'What they say'), k));
       });
       safe.appendChild(grid);
     },
@@ -455,7 +469,7 @@
       var q = el('div', 'position: absolute; top: 464px; left: 0; width: 1536px; height: 208px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; overflow: hidden;', { className: 'fit' });
       s.questions.forEach(function (_, k) {
         if (editing || !isEmpty(s, 'questions.' + k))
-          q.appendChild(field('p', s, 'questions.' + k, 'font-size: 32pt; line-height: 1.25;', 'Question (optional)'));
+          q.appendChild(step(field('p', s, 'questions.' + k, 'font-size: 32pt; line-height: 1.25;', 'Question (optional)'), k));
       });
       safe.appendChild(q);
     },
@@ -466,7 +480,7 @@
       var box = el('div', 'position: absolute; top: ' + top + 'px; left: 0; width: 1536px; height: ' + (672 - top) + 'px; overflow: hidden; display: grid; grid-template-columns: auto; justify-content: center; align-content: center; row-gap: 28px;',
                    { className: 'fit' });
       s.items.forEach(function (_, k) {
-        var item = el('div', 'display: flex; gap: 24px; align-items: baseline; font-size: 36pt; line-height: 1.2;');
+        var item = step(el('div', 'display: flex; gap: 24px; align-items: baseline; font-size: 36pt; line-height: 1.2;'), k);
         var num = el('span', 'color: #1D4ED8;', { 'data-nocount': '' });
         num.textContent = (k + 1) + '.';
         item.appendChild(num);
@@ -480,7 +494,7 @@
       safe.style.cssText += 'display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; text-align: center;';
       s.lines.forEach(function (_, k) {
         if (editing || !isEmpty(s, 'lines.' + k))
-          safe.appendChild(field('h1', s, 'lines.' + k, 'font-size: 48pt; line-height: 1.15;', 'Question'));
+          safe.appendChild(step(field('h1', s, 'lines.' + k, 'font-size: 48pt; line-height: 1.15;', 'Question'), k));
       });
       var frame = el('div', 'position: relative; width: 480px; height: 270px; margin-top: 28px; flex-shrink: 0;');
       frame.appendChild(photoZone(s, 'photo', 480, 270, 'top: 0; left: 0;', s.drawing));
@@ -498,8 +512,8 @@
     rows: function (s, safe) {
       var grid = el('div', 'position: absolute; inset: 0; overflow: hidden; display: grid; grid-template-columns: auto 1fr; column-gap: 48px; row-gap: 36px; align-content: center;', { className: 'fit' });
       s.rows.forEach(function (row, k) {
-        grid.appendChild(field('h3', s, 'rows.' + k + '.label', 'font-size: 36pt; line-height: 1.3; color: #1D4ED8;', 'LABEL'));
-        var cell = el('div');
+        grid.appendChild(step(field('h3', s, 'rows.' + k + '.label', 'font-size: 36pt; line-height: 1.3; color: #1D4ED8;', 'LABEL'), k));
+        var cell = step(el('div'), k);
         cell.appendChild(field('div', s, 'rows.' + k + '.body', 'font-size: 32pt; line-height: 1.3;', 'Text (Enter for a new line)', true));
         if (row.timeline) cell.appendChild(timeline(row.timeline));
         grid.appendChild(cell);
@@ -512,7 +526,7 @@
       safe.appendChild(field('h2', s, 'instruction', 'font-size: 44pt; line-height: 1.15;', 'Instruction'));
       var box = el('div', 'flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 32px;', { className: 'fit' });
       s.items.forEach(function (_, k) {
-        var item = el('div', 'display: flex; gap: 24px; align-items: baseline; font-size: 36pt; line-height: 1.3;');
+        var item = step(el('div', 'display: flex; gap: 24px; align-items: baseline; font-size: 36pt; line-height: 1.3;'), k);
         var num = el('span', 'color: #1D4ED8;', { 'data-nocount': '' });
         num.textContent = ((s.start || 1) + k) + '.';
         item.appendChild(num);
@@ -562,16 +576,131 @@
   function renderAll() {
     stage.innerHTML = '';
     deck.slides.forEach(function (s, i) { stage.appendChild(renderSlide(s, i)); });
+    stage.appendChild(timerEl);
     show(current);
   }
 
+  function slideSections() { return stage.querySelectorAll('.slide'); }
+
   function show(i) {
-    var slides = stage.children;
+    var slides = slideSections();
     current = Math.max(0, Math.min(slides.length - 1, i));
     for (var n = 0; n < slides.length; n++) slides[n].classList.toggle('active', n === current);
     history.replaceState(null, '', '#' + (current + 1));
+    applySteps();
+    placeTimer();
     updateToolbar();
   }
+
+  // ---------- one at a time ----------
+  function stepTotal(sec) {
+    var max = -1;
+    sec.querySelectorAll('[data-step]').forEach(function (e) { max = Math.max(max, +e.dataset.step); });
+    return max + 1;
+  }
+  function usesSteps(s, sec) { return !editing && s.steps && stepTotal(sec) > 0; }
+  function applySteps() {
+    var s = currentSlide(), sec = currentSection();
+    if (!s || !sec) return;
+    var n = usesSteps(s, sec) ? (SHOWN.get(s) || 0) : Infinity;
+    sec.querySelectorAll('[data-step]').forEach(function (e) { e.classList.toggle('step-hidden', +e.dataset.step >= n); });
+  }
+  // Right arrow: show the next item, or go to the next slide once all are showing.
+  function next() {
+    var s = currentSlide(), sec = currentSection();
+    var shown = SHOWN.get(s) || 0;
+    if (usesSteps(s, sec) && shown < stepTotal(sec)) { SHOWN.set(s, shown + 1); applySteps(); return; }
+    if (current < deck.slides.length - 1) { SHOWN.set(deck.slides[current + 1], 0); show(current + 1); }
+  }
+  // Left arrow: hide the last item, or go back to the previous slide with everything showing.
+  function prev() {
+    var s = currentSlide(), sec = currentSection();
+    var shown = SHOWN.get(s) || 0;
+    if (usesSteps(s, sec) && shown > 0) { SHOWN.set(s, shown - 1); applySteps(); return; }
+    if (current > 0) { SHOWN.set(deck.slides[current - 1], stepTotal(slideSections()[current - 1])); show(current - 1); }
+  }
+
+  // ---------- timer (T) ----------
+  var timerEl = el('div', '', { id: 'timer', title: 'Click to pause' });
+  var timer = { minutes: 3, left: 0, endAt: 0, running: false, visible: false, tick: null };
+
+  function timerText(ms) {
+    var sec = Math.max(0, Math.ceil(ms / 1000));
+    return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+  }
+  function renderTimer() {
+    var ms = timer.running ? timer.endAt - Date.now() : timer.left;
+    timerEl.textContent = timerText(ms);
+    timerEl.classList.toggle('paused', !timer.running && ms > 0);
+    timerEl.classList.toggle('done', ms <= 0);
+    if (timer.running && ms <= 0) { timer.running = false; timer.left = 0; beep(); }
+  }
+  function startTimer(minutes) {
+    if (minutes) timer.minutes = minutes;
+    timer.left = timer.minutes * 60000;
+    timer.endAt = Date.now() + timer.left;
+    timer.running = true;
+    showTimer(true);
+  }
+  function showTimer(on) {
+    timer.visible = on;
+    timerEl.style.display = on ? 'block' : 'none';
+    clearInterval(timer.tick);
+    if (on) { timer.tick = setInterval(renderTimer, 250); renderTimer(); placeTimer(); }
+    else timer.running = false;
+  }
+  function pauseTimer() {
+    if (timer.running) { timer.left = timer.endAt - Date.now(); timer.running = false; }
+    else if (timer.left > 0) { timer.endAt = Date.now() + timer.left; timer.running = true; }
+    renderTimer();
+  }
+  function addMinute(d) {
+    var ms = (timer.running ? timer.endAt - Date.now() : timer.left) + d * 60000;
+    ms = Math.max(10000, ms);
+    if (timer.running) timer.endAt = Date.now() + ms; else timer.left = ms;
+    renderTimer();
+  }
+  // Puts the timer in the corner of the safe zone that covers the least slide content
+  // (counting items not shown yet, so it does not jump while they appear).
+  function placeTimer() {
+    if (!timer.visible) return;
+    var sec = currentSection();
+    if (!sec) return;
+    var w = timerEl.offsetWidth, h = timerEl.offsetHeight;
+    var corners = [[1728 - w, 108], [1728 - w, 780 - h], [192, 780 - h], [192, 108]];
+    var sr = sec.getBoundingClientRect(), k = sr.width / 1920;
+    var boxes = [];
+    sec.querySelectorAll('.field, .photo-drop, table, svg, [data-nocount]').forEach(function (e) {
+      var r = e.getBoundingClientRect();
+      if (r.width && r.height) boxes.push([(r.left - sr.left) / k, (r.top - sr.top) / k, (r.right - sr.left) / k, (r.bottom - sr.top) / k]);
+    });
+    var best = corners[0], bestArea = Infinity;
+    corners.forEach(function (c) {
+      var area = 0;
+      boxes.forEach(function (b) {
+        var x = Math.max(0, Math.min(c[0] + w, b[2]) - Math.max(c[0], b[0]));
+        var y = Math.max(0, Math.min(c[1] + h, b[3]) - Math.max(c[1], b[1]));
+        area += x * y;
+      });
+      if (area < bestArea) { bestArea = area; best = c; }
+    });
+    timerEl.style.left = best[0] + 'px';
+    timerEl.style.top = best[1] + 'px';
+  }
+  function beep() {
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.35, 0.7].forEach(function (t) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880;
+        g.gain.setValueAtTime(0.25, ctx.currentTime + t);
+        g.gain.setValueAtTime(0, ctx.currentTime + t + 0.2);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.22);
+      });
+    } catch (err) {}
+  }
+  timerEl.addEventListener('click', function (e) { e.stopPropagation(); pauseTimer(); });
 
   function fit() {
     var top = editing ? toolbar.offsetHeight : 0;
@@ -649,7 +778,7 @@
   }
 
   function currentSlide() { return deck.slides[current]; }
-  function currentSection() { return stage.children[current]; }
+  function currentSection() { return slideSections()[current]; }
 
   function countWords(sec) {
     var n = 0;
@@ -680,6 +809,9 @@
     document.getElementById('tb-pos').textContent = 'Slide ' + (current + 1) + ' / ' + deck.slides.length;
     toolbar.querySelectorAll('[data-for]').forEach(function (g) { g.style.display = g.dataset.for.split(' ').indexOf(s.type) >= 0 ? 'flex' : 'none'; });
     toolbar.querySelectorAll('[data-for-mode]').forEach(function (g) { g.style.display = (s.blocks || []).some(function (b) { return b.kind === 'table'; }) ? 'inline' : 'none'; });
+
+    var stepsBtn = document.getElementById('tb-steps');
+    if (stepsBtn) stepsBtn.textContent = 'One at a time: ' + (s.steps ? 'On' : 'Off');
 
     var msgs = [], warn = false;
     if (WORD_EXEMPT[s.type]) msgs.push('Reading/exercise/copy slide: word limit off');
@@ -766,6 +898,7 @@
     'line-': function () { structural(function (s) { if (s.lines.length > 1) s.lines.pop(); }); },
     'q+': function () { structural(function (s) { if (s.questions.length < MAX_QUESTIONS) s.questions.push(''); }); },
     'q-': function () { structural(function (s) { if (s.questions.length) s.questions.pop(); }); },
+    steps: function () { structural(function (s) { s.steps = !s.steps; }); },
     'clear-live': function () { LIVE['delete'](currentSlide()); renderAll(); },
     'blk-text': function () { structural(function (s) { if (s.blocks.length < MAX_BLOCKS) s.blocks.push({ kind: 'text', html: '' }); }); },
     'blk-box': function () { structural(function (s) { if (s.blocks.length < MAX_BLOCKS) s.blocks.push({ kind: 'box', html: '' }); }); },
@@ -854,9 +987,18 @@
       return;
     }
     if (e.key === 'Escape' && editing) { setEditing(false); return; }
+    // Timer: T starts it (last length, 3 minutes at first) or hides it.
+    if (e.key === 't' || e.key === 'T') { if (timer.visible) showTimer(false); else startTimer(); e.preventDefault(); return; }
+    if (timer.visible) {
+      // While it shows: 1–9 = that many minutes (0 = 10), Space = pause, + / − = one minute more / less.
+      if (/^[0-9]$/.test(e.key)) { startTimer(+e.key || 10); e.preventDefault(); return; }
+      if (e.key === ' ') { pauseTimer(); e.preventDefault(); return; }
+      if (e.key === '+' || e.key === '=') { addMinute(1); e.preventDefault(); return; }
+      if (e.key === '-' || e.key === '_') { addMinute(-1); e.preventDefault(); return; }
+    }
     // PageUp/PageDown included for handheld presentation clickers.
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') { show(current + 1); e.preventDefault(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(current - 1); e.preventDefault(); }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { next(); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { prev(); e.preventDefault(); }
   });
   whiteout.addEventListener('click', function () { whiteout.style.display = 'none'; });
 

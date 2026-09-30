@@ -61,7 +61,8 @@
       "questions": [
         "“I think”: fact or opinion?",
         "“As far as I'm concerned”: casual or formal?"
-      ]
+      ],
+      "steps": true
     },
     {
       "type": "list",
@@ -71,7 +72,8 @@
         "Social media: harmful?",
         "School starts later?",
         "No homework?"
-      ]
+      ],
+      "steps": true
     },
     {
       "type": "title",
