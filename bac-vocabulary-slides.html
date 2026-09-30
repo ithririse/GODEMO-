@@ -150,6 +150,53 @@
   #tools{ display:flex; gap:1vw; }
   .ico{ min-width:2.4em; padding:.4em .7em !important; }
 
+
+  /* ---------- irregular verbs game ---------- */
+  body[data-deck="verbs"]{ --accent:#006D77; }
+  .qv{
+    font-size:min(15vw,24vh); font-weight:700; line-height:1; white-space:nowrap;
+    display:flex; align-items:baseline; justify-content:center; gap:.25em;
+  }
+  .qv i{ font-style:normal; color:var(--soft); font-weight:400; }
+  .qa{ display:inline-grid; }
+  .qa > *{ grid-area:1/1; transition:opacity .4s, transform .4s; }
+  .qa .mark{ color:var(--soft); }
+  .qa .ans{ color:var(--accent); opacity:0; transform:scale(.7); }
+  .answered .qa .mark{ opacity:0; }
+  .answered .qa .ans{ opacity:1; transform:none; }
+  .opts{ display:grid; grid-template-columns:repeat(3,1fr); gap:2.5vw; width:min(94vw,1500px); margin-top:4vh; }
+  .opt{
+    position:relative; font-size:min(6.4vw,10vh); font-weight:700; color:var(--ink);
+    background:var(--panel); border:.5vh solid var(--line); border-radius:.4em;
+    padding:.35em .2em; letter-spacing:.02em; transition:opacity .3s, background .3s, border-color .3s;
+  }
+  .opt .k{
+    position:absolute; left:.35em; top:.3em; font-size:.32em; font-weight:700; color:var(--soft);
+    border:.12em solid var(--line); border-radius:.3em; min-width:1.5em; line-height:1.4;
+  }
+  .opt:hover{ border-color:var(--accent); }
+  .answered .opt{ pointer-events:none; opacity:.4; }
+  .answered .opt.right{ opacity:1; background:var(--accent); border-color:var(--accent); color:#fff; }
+  .answered .opt.right::after{ content:' \2713'; }
+  .answered .opt.wrong{ opacity:1; border-color:var(--sound); color:var(--sound); text-decoration:line-through; text-decoration-thickness:.08em; }
+  .answered .opt.wrong::after{ content:' \2717'; }
+  .qs{ height:16vh; margin-top:3vh; display:flex; align-items:center; opacity:0; transform:translateY(14px); transition:opacity .5s, transform .5s; }
+  .answered .qs{ opacity:1; transform:none; }
+  .qs p{ margin:0; font-size:clamp(28px,4.4vw,70px); line-height:1.3; }
+  .qs b{ color:var(--accent); font-weight:700; }
+
+  .pat-title{ font-size:clamp(34px,4.6vw,72px); font-weight:700; margin-bottom:2.5vh; }
+  .pat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:2vh 2vw; width:min(96vw,1700px); text-align:left; align-items:start; }
+  .pcard{
+    background:var(--panel); border:.6vh solid var(--g); border-radius:1.4vh; padding:1.6vh 1.6vw;
+    opacity:0; transform:translateY(16px) scale(.96); transition:opacity .5s, transform .5s;
+  }
+  .pcard.show{ opacity:1; transform:none; }
+  .pcard h3{ margin:0 0 .8vh; font-size:min(2.6vw,4.6vh); color:var(--g); font-weight:700; }
+  .pcard ul{ margin:0; padding:0; list-style:none; font-size:min(2.5vw,4.3vh); line-height:1.3; }
+  .pcard li b{ color:var(--g); }
+  .pcard li span{ color:var(--soft); }
+
   @media (prefers-reduced-motion:reduce){ *{ transition-duration:.001ms !important; } }
 </style>
 </head>
@@ -211,10 +258,44 @@
     { word:'literacy',      syll:['lit','er','a','cy'],          st:0, snd:'ɪ',   colloc:'improve literacy',        ex:'Reading clubs <b>improve literacy</b>.' }
   ];
 
+
+  /* Irregular verbs: 18 of the most frequent verbs in English corpora (COCA / BNC top ~100 verb lemmas).
+     be / have / do are left out (auxiliaries).  g = pattern group.  w = the two wrong options. */
+  const GROUPS = {
+    vowel:{ name:'Vowel change',  color:'#0B4FB3' },
+    d:    { name:'Past ends in -d', color:'#B3450A' },
+    t:    { name:'Past ends in -t', color:'#6B2FA0' },
+    ought:{ name:'-ought',        color:'#006D77' },
+    same: { name:'No change',     color:'#7A5C00' },
+    neu:  { name:'A new word',    color:'#3F3F3F' }
+  };
+  const VERBS = [
+    { v:'say',   p:'said',    w:['sayed','sad'],       g:'d',     ex:'She <b>said</b> hello in Amazigh.' },
+    { v:'go',    p:'went',    w:['goed','gone'],       g:'neu',   ex:'We <b>went</b> to Fez last summer.' },
+    { v:'get',   p:'got',     w:['getted','gat'],      g:'vowel', ex:'I <b>got</b> a ticket for the museum.' },
+    { v:'make',  p:'made',    w:['maked','maid'],      g:'d',     ex:'They <b>made</b> traditional bread.' },
+    { v:'know',  p:'knew',    w:['knowed','known'],    g:'vowel', ex:'Nobody <b>knew</b> the old custom.' },
+    { v:'think', p:'thought', w:['thinked','thaught'], g:'ought', ex:'We <b>thought</b> it was a tradition.' },
+    { v:'take',  p:'took',    w:['taked','taken'],     g:'vowel', ex:'She <b>took</b> a photo of the museum.' },
+    { v:'see',   p:'saw',     w:['seed','seen'],       g:'vowel', ex:'We <b>saw</b> an ancient monument.' },
+    { v:'come',  p:'came',    w:['comed','camed'],     g:'vowel', ex:'Guests <b>came</b> from many cities.' },
+    { v:'give',  p:'gave',    w:['gived','given'],     g:'vowel', ex:'He <b>gave</b> a talk at the festival.' },
+    { v:'find',  p:'found',   w:['finded','fund'],     g:'d',     ex:'We <b>found</b> an ancient coin.' },
+    { v:'tell',  p:'told',    w:['telled','tolled'],   g:'d',     ex:'My father <b>told</b> a story.' },
+    { v:'feel',  p:'felt',    w:['feeled','fell'],     g:'t',     ex:'I <b>felt</b> proud of our heritage.' },
+    { v:'leave', p:'left',    w:['leaved','lefted'],   g:'t',     ex:'They <b>left</b> at noon.' },
+    { v:'put',   p:'put',     w:['putted','puted'],    g:'same',  ex:'He <b>put</b> the ticket in his bag.' },
+    { v:'bring', p:'brought', w:['bringed','braught'], g:'ought', ex:'Grandma <b>brought</b> mint tea.' },
+    { v:'keep',  p:'kept',    w:['keeped','keft'],     g:'t',     ex:'She <b>kept</b> her grandmother\'s story.' },
+    { v:'let',   p:'let',     w:['letted','leted'],    g:'same',  ex:'Teachers <b>let</b> us take photos.' }
+  ];
+  const ORDERS = [[0,1,2],[1,0,2],[2,0,1],[1,2,0],[0,2,1],[2,1,0]];   // where the right answer sits
+
   // Cultural heritage first.
   const DECKS = [
     { id:'heritage',  grade:'1st Bac', name:'Cultural Heritage', words:HERITAGE,  color:'#0B4FB3' },
-    { id:'education', grade:'2nd Bac', name:'Education',         words:EDUCATION, color:'#6B2FA0' }
+    { id:'education', grade:'2nd Bac', name:'Education',         words:EDUCATION, color:'#6B2FA0' },
+    { id:'verbs',     grade:'Game',    name:'Irregular Verbs',   words:VERBS,     color:'#006D77', kind:'game' }
   ];
 
   const LAST_STEP = 3;   // 0 word · 1 stress (auto, after 0.5 s) · 2 hard sound · 3 sentence (sound disappears)
@@ -223,7 +304,7 @@
 
   const $ = id => document.getElementById(id);
   const menu = $('menu'), deckEl = $('deck'), stage = $('stage');
-  const state = { deck:null, slides:[], i:0, step:0 };
+  const state = { deck:null, slides:[], i:0, step:0, answers:{} };
 
   /* ---------- menu ---------- */
   $('cards').innerHTML = DECKS.map((d,k)=>`
@@ -239,7 +320,7 @@
     if(s.type==='intro') return `
       <div class="badge">${state.deck.grade}</div>
       <div class="title">${state.deck.name}</div>
-      <div class="hint">Click or press &rarr; to start</div>
+      <div class="hint">${state.deck.kind==='game' ? 'Choose the past simple &middot; click or press 1 2 3' : 'Click or press &rarr; to start'}</div>
       <div class="hint keys">E = show / hide buttons &nbsp;&middot;&nbsp; M = sound &nbsp;&middot;&nbsp; F = full screen</div>`;
     if(s.type==='word'){
       const w = s.w;
@@ -256,6 +337,33 @@
           <div class="sent"><div class="colloc">${w.colloc}</div><p>${w.ex}</p></div>
         </div>`;
     }
+    if(s.type==='q'){
+      const v = s.w;
+      const opts = [{t:v.p, ok:true}, {t:v.w[0]}, {t:v.w[1]}];
+      s.opts = ORDERS[s.n % ORDERS.length].map(k=>opts[k]);
+      return `
+        <div class="qv">${v.v} <i>&rarr;</i> <span class="qa"><span class="mark">?</span><span class="ans">${v.p}</span></span></div>
+        <div class="opts">${s.opts.map((o,k)=>`<button class="opt ${o.ok?'ok':''}" data-choice="${k}"><span class="k">${k+1}</span>${o.t}</button>`).join('')}</div>
+        <div class="qs"><p>${v.ex}</p></div>`;
+    }
+    if(s.type==='pattern'){
+      const keys = Object.keys(GROUPS);
+      return `
+        <div class="pat-title">Find the pattern</div>
+        <div class="pat-grid">${keys.map(g=>`
+          <div class="pcard" style="--g:${GROUPS[g].color}">
+            <h3>${GROUPS[g].name}</h3>
+            <ul>${VERBS.filter(v=>v.g===g).map(v=>`<li>${v.v} <span>&rarr;</span> <b>${v.p}</b></li>`).join('')}</ul>
+          </div>`).join('')}
+        </div>`;
+    }
+    if(state.deck.kind==='game') return `
+      <div class="badge">Done</div>
+      <div class="title score-val"></div>
+      <div class="actions">
+        <button class="btn" data-act="restart">Restart</button>
+        <button class="btn pri" data-act="menu">Menu</button>
+      </div>`;
     return `
       <div class="badge">Done</div>
       <div class="title">Well done!</div>
@@ -269,7 +377,10 @@
   function openDeck(id){
     const d = DECKS.find(x=>x.id===id);
     state.deck = d;
-    state.slides = [{type:'intro'}, ...d.words.map(w=>({type:'word', w})), {type:'end'}];
+    state.answers = {};
+    state.slides = d.kind==='game'
+      ? [{type:'intro'}, ...d.words.map((w,n)=>({type:'q', w, n})), {type:'pattern'}, {type:'end'}]
+      : [{type:'intro'}, ...d.words.map(w=>({type:'word', w})), {type:'end'}];
     document.body.dataset.deck = d.id;
     stage.innerHTML = state.slides.map(s=>`<section class="slide">${slideHtml(s)}</section>`).join('');
     menu.hidden = true; deckEl.classList.add('on'); deckEl.classList.add('nav-off');
@@ -294,29 +405,59 @@
       n.classList.toggle('on-stress',   on && state.step>=1);
       n.classList.toggle('on-sound',    on && state.step===2);
       n.classList.toggle('on-sentence', on && state.step>=3);
+      const sl = state.slides[k];
+      if(sl.type==='q'){
+        const a = state.answers[k], done = a!==undefined;
+        n.classList.toggle('answered', done);
+        n.querySelectorAll('.opt').forEach((b,j)=>{
+          b.classList.toggle('right', !!sl.opts[j].ok);
+          b.classList.toggle('wrong', a===j && !sl.opts[j].ok);
+        });
+      }
+      if(sl.type==='pattern') n.querySelectorAll('.pcard').forEach((c,j)=> c.classList.toggle('show', on && j<state.step));
+      if(sl.type==='end' && on && state.deck.kind==='game'){
+        const right = state.slides.filter((q,j)=>q.type==='q' && state.answers[j]!==undefined && q.opts[state.answers[j]] && q.opts[state.answers[j]].ok).length;
+        n.querySelector('.score-val').textContent = 'Score ' + right + ' / ' + state.deck.words.length;
+      }
     });
     $('fill').style.width = (state.i/(state.slides.length-1))*100 + '%';
-    $('count').textContent = s.type==='word' ? state.i + ' / ' + state.deck.words.length : '';
+    $('count').textContent = (s.type==='word' || s.type==='q') ? state.i + ' / ' + state.deck.words.length : '';
     $('prev').disabled = state.i===0 && state.step===0;
     $('next').disabled = state.i===state.slides.length-1;
   }
 
+  // last step of a slide: word 3 · question 1 (answer shown) · pattern = one step per group
+  function maxStep(s){
+    return s.type==='word' ? LAST_STEP : s.type==='q' ? 1 : s.type==='pattern' ? Object.keys(GROUPS).length : 0;
+  }
+  function choose(k){
+    const s = state.slides[state.i];
+    if(s.type!=='q' || state.step>=1 || !s.opts[k]) return;
+    state.answers[state.i] = k;
+    state.step = 1;
+    speak(s.w.p);
+    render();
+  }
   function next(){
     const s = state.slides[state.i];
-    if(s.type==='word' && state.step<LAST_STEP){
+    if(s.type==='q' && state.step===0){          // reveal the answer without choosing
+      state.answers[state.i] = -1; state.step = 1; speak(s.w.p);
+    } else if(state.step<maxStep(s)){
       state.step++;
-      if(state.step===1) speak(s.w.word);   // say the word as the stress appears
+      if(s.type==='word' && state.step===1) speak(s.w.word);   // say the word as the stress appears
     } else if(state.i<state.slides.length-1){
-      state.i++; state.step = 0;
+      state.i++;
+      state.step = state.slides[state.i].type==='q' && state.answers[state.i]!==undefined ? 1 : 0;
     }
     render();
   }
   function prev(){
-    if(state.slides[state.i].type==='word' && state.step>0){ state.step--; }
-    else if(state.i>0){
-      state.i--;
-      state.step = state.slides[state.i].type==='word' ? LAST_STEP : 0;
-    }
+    const s = state.slides[state.i];
+    if(s.type==='q'){
+      if(state.step>0 && state.answers[state.i]===-1){ delete state.answers[state.i]; state.step = 0; }   // undo a plain reveal
+      else if(state.i>0){ state.i--; state.step = maxStep(state.slides[state.i]); }
+    } else if(state.step>0){ state.step--; }
+    else if(state.i>0){ state.i--; state.step = maxStep(state.slides[state.i]); }
     render();
   }
 
@@ -347,10 +488,12 @@
 
   /* ---------- events ---------- */
   stage.addEventListener('click', e=>{
+    const opt = e.target.closest('[data-choice]');
+    if(opt){ choose(+opt.dataset.choice); return; }
     const say = e.target.closest('[data-say]');
     if(say){ speak(say.dataset.say, say); return; }
     const act = e.target.closest('[data-act]');
-    if(act){ act.dataset.act==='menu' ? closeDeck() : (state.i=0, state.step=0, render()); return; }
+    if(act){ act.dataset.act==='menu' ? closeDeck() : (state.i=0, state.step=0, state.answers={}, render()); return; }
     next();
   });
   $('next').onclick = next;
@@ -371,7 +514,8 @@
     else if(e.key==='e'||e.key==='E') deckEl.classList.toggle('nav-off');
     else if(e.key==='m'||e.key==='M') setMuted(!muted);
     else if(e.key==='f'||e.key==='F') $('fs').click();
-    else if(e.key==='s'||e.key==='S'){ const s = state.slides[state.i]; if(s.type==='word') speak(s.w.word); }
+    else if(e.key==='s'||e.key==='S'){ const s = state.slides[state.i]; if(s.type==='word') speak(s.w.word); else if(s.type==='q' && state.step>=1) speak(s.w.p); }
+    else if(e.key>='1' && e.key<='3') choose(+e.key-1);
   });
 })();
 </script>
