@@ -44,25 +44,28 @@ button{font-family:inherit;color:var(--tx)}
 #stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:clamp(28px,4vw,56px) 0 clamp(10px,2vw,30px)}
 .sent{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-start;white-space:nowrap;font-size:60px;line-height:1.25;text-align:center;max-width:100%}
 .sent.wrap{flex-wrap:wrap;white-space:normal;row-gap:.3em}
-.cl{flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;padding:.1em .3em;margin:0 .05em;border-radius:.3em;background:transparent;transition:background .6s}
+.cl{flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;padding:.1em .3em;margin:0 .05em;border-radius:.3em;background:transparent;transition:background 1.2s ease-in-out}
 .gap .cl{margin:0 .4em}
 .pills .dep{background:var(--dep)}
 .pills .ind{background:var(--ind)}
 .swap #c1{order:2}.swap #c2{order:1}
 .row{white-space:inherit}
 .w{display:inline-block}
-.sp{display:inline-block;width:.27em;transition:width .5s}
+.v{background-image:linear-gradient(var(--tx),var(--tx));background-repeat:no-repeat;background-position:0 100%;background-size:0 .07em;padding-bottom:.07em}
+.verbs .v{animation:draw 1.3s ease-in-out forwards;animation-delay:calc(.3s + var(--k,0) * var(--kd,1.5s))}
+.verbs.inst .v{animation:none;background-size:100% .07em}
+@keyframes draw{to{background-size:100% .07em}}
+.sp{display:inline-block;width:.27em;transition:width 1s ease-in-out}
 .sp.off{width:0}
-.lk{display:inline-block;border-radius:.22em;padding:0 .18em;max-width:7em;overflow:hidden;vertical-align:bottom;transition:max-width .5s,opacity .4s,padding .4s;background:var(--depd)}
+.lk{display:inline-block;border-radius:.22em;padding:0 .18em;max-width:7em;overflow:hidden;vertical-align:bottom;transition:max-width 1s ease-in-out,opacity .9s ease-in-out,padding .9s;background:var(--depd)}
 .t .lk{background:var(--indd)}
 .lk.off{max-width:0;opacity:0;padding:0}
-.verbs .v{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.14em;animation:pop .7s both}
-@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.2)}100%{transform:scale(1)}}
-.pc{display:inline-block;max-width:.8em;vertical-align:bottom;transition:max-width .5s,opacity .45s,transform .55s;border-radius:.2em}
-.pc.off{max-width:0;opacity:0;transform:translateY(.7em)}
+.pc{display:inline-block;max-width:.8em;vertical-align:bottom;transition:max-width 1s ease-in-out,opacity .9s ease-in-out,transform 1s ease-in-out;border-radius:.2em}
+.cm{font-size:1.9em;font-weight:700;line-height:0;vertical-align:-.12em;padding:0 .05em}
+.pc.off{max-width:0;opacity:0;transform:translateY(.4em)}
 .pc.hl{background:var(--depd)}
 .t .pc.hl{background:var(--indd)}
-.vd{font-size:clamp(16px,1.5vw,26px);font-weight:700;min-height:1.6em;margin-top:.2em;opacity:0;transition:opacity .4s;letter-spacing:.02em}
+.vd{font-size:clamp(16px,1.5vw,26px);font-weight:700;min-height:1.6em;margin-top:.2em;opacity:0;transition:opacity .9s;letter-spacing:.02em}
 .vd.show{opacity:1}
 #cap{min-height:2.6em;font-size:clamp(24px,2.8vw,44px);text-align:center;margin:clamp(14px,3vw,40px) 0 0;max-width:1200px}
 
@@ -117,6 +120,7 @@ textarea.ans{min-height:2.6em;resize:none}
  #ctl button{width:100%}
 }
 html.nt *{transition:none!important}
+.spd{font-size:clamp(18px,1.8vw,24px)!important;min-width:0!important;min-height:56px!important;border-color:var(--bd)!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -144,36 +148,41 @@ $('#dt').textContent=new Date(Date.now()+864e5).toLocaleDateString('en-GB',{week
 
 /* ================= CONTENT ================= */
 const LESSON={
- although:{type:'sub',link:'Although',meaning:'Although shows an unexpected contrast.',dep:[['Ali'],['was',1],['tired']],ind:[['he'],['continued',1],['studying']]},
- because:{type:'sub',link:'Because',meaning:'Because shows the reason.',dep:[['Sara'],['was',1],['sick']],ind:[['she'],['stayed',1],['home']]},
- however:{type:'trans',link:'However',meaning:'However shows a contrast.',a:[['Ali'],['was',1],['tired']],b:[['he'],['continued',1],['studying']]},
- therefore:{type:'trans',link:'Therefore',meaning:'Therefore shows a result.',a:[['Sara'],['was',1],['sick']],b:[['she'],['stayed',1],['home']]}
+ although:{type:'sub',first:'dep',link:'Although',meaning:'Although shows an unexpected contrast.',dep:[['the'],['interview'],['went',1],['well']],ind:[['he'],["didn't",1],['get',1],['the'],['job']]},
+ because:{type:'sub',first:'ind',link:'Because',meaning:'Because shows the reason.',dep:[['he'],["didn't",1],['sleep',1],['much'],['last'],['night']],ind:[['he'],['is',1],['tired']]},
+ however:{type:'trans',link:'However',meaning:'However shows a contrast.',a:[['He'],['told',1],['the'],['truth']],b:[['nobody'],['believed',1],['him']]},
+ therefore:{type:'trans',link:'Therefore',meaning:'Therefore shows a result.',a:[['She'],['is'],['going'],['to'],['arrive',1],['late']],b:[["we'll"],['cancel',1],['the'],['meeting']]}
 };
 const NAMES={although:'ALTHOUGH',because:'BECAUSE',however:'HOWEVER',therefore:'THEREFORE',summary:'SUMMARY',practice:'PRACTICE',quiz:'KNOWLEDGE',paragraph:'PARAGRAPH'};
 const ORDER=Object.keys(NAMES);
 const MENU=[['SUBORDINATORS',['although','because']],['TRANSITIONS',['however','therefore']],['REVIEW',['summary','practice','quiz','paragraph']]];
 
-/* the sentence bank: summary, practice and lessons all use these */
-const BANK=[
- {fam:'s',fn:'cause',md:'{i:Sara stayed home} {d:[because] she was sick}.',gap:'Sara stayed home ___ she was sick.',acc:['because','since','as'],opts:['because','although','therefore'],
-  link:{a:'Sara stayed home.',b:'She was sick.',w:'because',acc:['Sara stayed home because she was sick.','Because she was sick, Sara stayed home.']}},
- {fam:'s',fn:'concession',md:'{d:[Although] Ali was tired}, {i:he continued studying}.',gap:'___ Ali was tired, he continued studying.',acc:['although','though','even though'],opts:['Although','Because','However'],
-  link:{a:'Ali was tired.',b:'He continued studying.',w:'although',acc:['Although Ali was tired, he continued studying.','He continued studying although Ali was tired.','Though Ali was tired, he continued studying.','Even though Ali was tired, he continued studying.','He continued studying even though Ali was tired.']}},
- {fam:'s',fn:'purpose',md:'{i:Sara studies every day} {d:[so that] she can pass the exam}.',gap:'Sara studies every day ___ she can pass the exam.',acc:['so that','in order that'],opts:['so that','because','although'],
-  link:{a:'Sara studies every day.',b:'She wants to pass the exam.',w:'so that',acc:['Sara studies every day so that she can pass the exam.','Sara studies every day so that she will pass the exam.']}},
- {fam:'s',fn:'contrast',md:'{i:I like football}, {d:[whereas] my brother likes music}.',gap:'I like football, ___ my brother likes music.',acc:['whereas','while'],opts:['whereas','because','so that'],
-  link:{a:'I like football.',b:'My brother likes music.',w:'whereas',acc:['I like football, whereas my brother likes music.','Whereas I like football, my brother likes music.','My brother likes music whereas I like football.','I like football while my brother likes music.']}},
- {fam:'t',fn:'addition',md:'{i:Reading is fun}. {i:[In addition], it helps you learn new words}.',gap:'Reading is fun. ___, it helps you learn new words.',acc:['in addition','moreover','furthermore'],opts:['In addition','However','Therefore'],
-  link:{a:'Reading is fun.',b:'It helps you learn new words.',w:'in addition',acc:['Reading is fun. In addition, it helps you learn new words.']}},
- {fam:'t',fn:'effect',md:'{i:It was very cold}. {i:[Therefore], we wore coats}.',gap:'It was very cold. ___, we wore coats.',acc:['therefore','consequently','as a result','thus'],opts:['Therefore','However','In addition'],
-  link:{a:'It was very cold.',b:'We wore coats.',w:'therefore',acc:['It was very cold. Therefore, we wore coats.']}},
- {fam:'t',fn:'contrast',md:'{i:I was tired}. {i:[However], I finished my homework}.',gap:'I was tired. ___, I finished my homework.',acc:['however','nevertheless'],opts:['However','Therefore','In addition'],
-  link:{a:'I was tired.',b:'I finished my homework.',w:'however',acc:['I was tired. However, I finished my homework.']}},
- {fam:'t',fn:'concession',md:'{i:It was raining}. {i:[Nevertheless], we played football}.',gap:'It was raining. ___, we played football.',acc:['nevertheless','however'],opts:['Nevertheless','Therefore','In addition'],
-  link:{a:'It was raining.',b:'We played football.',w:'nevertheless',acc:['It was raining. Nevertheless, we played football.']}}
+/* summary sentences (from the slide deck; the purpose example is added because the deck has none) */
+const SUMMARY=[
+ {fam:'s',fn:'cause',md:'{i:I like cherries} {d:[because] they are sweet}.'},
+ {fam:'s',fn:'concession',md:"{d:[Although] her alarm didn't ring}, {i:she was not late for school}."},
+ {fam:'s',fn:'purpose',md:'{i:She studies every day} {d:[so that] she can pass the exam}.'},
+ {fam:'s',fn:'condition',md:'{d:[If] it is cold}, {i:I wear a jacket}.'},
+ {fam:'t',fn:'addition',md:'{i:The library is quiet}. {i:[Moreover], it is free to use}.'},
+ {fam:'t',fn:'effect',md:'{i:She lied to her parents}. {i:[Therefore], she was punished}.'},
+ {fam:'t',fn:'contrast',md:"{i:He received a raise at work}. {i:[However], he's still not happy}."},
+ {fam:'t',fn:'example',md:'{i:Vegetables are healthy}. {i:[For example], broccoli contains calcium}.'}
 ];
-// practice plan: [type, bank index] — 4 multiple choice, 4 complete, 4 link
-const PLAN=[['mc',0],['fill',1],['link',0],['mc',2],['fill',3],['link',1],['mc',4],['fill',5],['link',4],['mc',7],['fill',6],['link',5]];
+/* practice: 12 different sentences, none used in the lessons or the summary */
+const PRACTICE=[
+ {t:'mc',gap:'She is wearing a coat ___ it is cold.',opts:['because','although','therefore']},
+ {t:'fill',gap:'I turned on the fan ___ it was very hot.',acc:['because','since','as']},
+ {t:'link',link:{a:'I like tea.',b:'It helps me relax.',w:'because',acc:['I like tea because it helps me relax.','Because it helps me relax, I like tea.']}},
+ {t:'mc',gap:'I locked my keys inside the car. ___, I was late for work.',opts:['Consequently','However','In addition']},
+ {t:'fill',gap:"___ he didn't study, he received the highest score in the class.",acc:['although','though','even though']},
+ {t:'link',link:{a:'He cooked a delicious dinner.',b:'His wife prepared chocolate cake for dessert.',w:'in addition',acc:['He cooked a delicious dinner. In addition, his wife prepared chocolate cake for dessert.']}},
+ {t:'mc',gap:'We rushed to get to the airport on time. ___, the flight was delayed.',opts:['However','Therefore','In addition']},
+ {t:'fill',gap:"She's a great actor and singer. ___, she can dance.",acc:['in addition','moreover','furthermore']},
+ {t:'link',link:{a:'He is very successful.',b:'He was promoted last year.',w:'for example',acc:['He is very successful. For example, he was promoted last year.']}},
+ {t:'mc',gap:"I won't forgive him ___ he apologizes.",opts:['unless','because','so that']},
+ {t:'fill',gap:"They didn't listen. ___, they couldn't do their homework.",acc:['therefore','consequently','as a result','thus']},
+ {t:'link',link:{a:"I'll be late.",b:"Please don't order before I arrive.",w:'therefore',acc:["I'll be late. Therefore, please don't order before I arrive."]}}
+];
 const QUIZ=[
  ['Addition is …','one more idea','an unexpected result'],['Cause is …','the reason','the result'],['Effect is …','the result','the reason'],
  ['Purpose is …','why someone does something','two different ideas'],['Contrast is …','two different ideas','one more idea'],
@@ -182,54 +191,69 @@ const QUIZ=[
 const PARA='Learning means reading. {d:[Because] books teach new words}, readers can express their ideas more clearly. Reading improves vocabulary. {t:In addition}, it develops imagination. {d:[Although] some students prefer videos}, books give deeper knowledge. Students should read every day {d:[so that] they can learn more}. {t:Therefore}, learning means reading.';
 
 /* ================= LESSON ENGINE ================= */
-let view='',step=0,playing=false,done=false,timers=[],pt=null,S=[];
-const after=(ms,fn)=>timers.push(setTimeout(fn,ms));
+let view='',step=0,playing=false,done=false,timers=[],pt=null,S=[],mult=1;
+const after=(ms,fn)=>timers.push(setTimeout(fn,ms*mult));
 const stopAll=()=>{timers.forEach(clearTimeout);timers=[];playing=false;clearTimeout(pt)};
-const cap=t=>{const c=el('cap');if(c)c.textContent=t};
-const W=ws=>ws.map((w,i)=>`<span class="w${w[1]?' v':''}" style="animation-delay:${i*.12}s">${w[0]}</span>`).join(' ');
+const cap=t=>{const c=el('cap');if(c&&t)c.textContent=t};
+const nv=ws=>ws.filter(w=>w[1]).length;
+const W=(ws,k0)=>{let k=k0;return ws.map(w=>`<span class="w${w[1]?' v':''}"${w[1]?` style="--k:${k++}"`:''}>${w[0]}</span>`).join(' ')};
 function buildSentence(d){
  const lk=`<span class="lk" id="lk">${d.link}</span>`;
- if(d.type==='sub')return `<span class="cl dep" id="c1"><span class="row">${lk}<span class="sp" id="sp"></span>${W(d.dep)}<span class="pc" id="cm">,</span><span class="pc off" id="pd1">.</span></span><span class="vd" id="v1"></span></span>`+
-  `<span class="cl ind" id="c2"><span class="row">${W(d.ind)}<span class="pc" id="pd2">.</span></span><span class="vd" id="v2"></span></span>`;
- return `<span class="cl ind" id="c1"><span class="row">${W(d.a)}<span class="pc" id="pd1">.</span></span><span class="vd" id="v1"></span></span>`+
-  `<span class="cl ind" id="c2"><span class="row">${lk}<span class="pc" id="cm">,</span><span class="sp" id="sp"></span>${W(d.b)}<span class="pc" id="pd2">.</span></span><span class="vd" id="v2"></span></span>`;
+ if(d.type==='sub'){
+  const depK=d.first==='dep'?0:nv(d.ind),indK=d.first==='dep'?nv(d.dep):0;
+  return `<span class="cl dep" id="c1"><span class="row">${lk}<span class="sp" id="sp"></span>${W(d.dep,depK)}<span class="pc cm" id="cm">,</span><span class="pc" id="pd1">.</span></span><span class="vd" id="v1"></span></span>`+
+  `<span class="cl ind" id="c2"><span class="row">${W(d.ind,indK)}<span class="pc" id="pd2">.</span></span><span class="vd" id="v2"></span></span>`;
+ }
+ return `<span class="cl ind" id="c1"><span class="row">${W(d.a,0)}<span class="pc" id="pd1">.</span></span><span class="vd" id="v1"></span></span>`+
+  `<span class="cl ind" id="c2"><span class="row">${lk}<span class="pc cm" id="cm">,</span><span class="sp" id="sp"></span>${W(d.b,nv(d.a))}<span class="pc" id="pd2">.</span></span><span class="vd" id="v2"></span></span>`;
 }
 const cls=(c,on)=>el('sent').classList.toggle(c,!!on);
 const lkOn=on=>{el('lk').classList.toggle('off',!on);el('sp').classList.toggle('off',!on)};
 const pc=(id,on)=>el(id).classList.toggle('off',!on);
 function vd(a,b){[['v1',a],['v2',b]].forEach(([id,t])=>{const e=el(id);e.textContent=t||'';e.classList.toggle('show',!!t)})}
-function pop(id){if(!reduce)el(id).animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:700,easing:'ease-out'})}
-function drop(id){const e=el(id);e.classList.add('hl');setTimeout(()=>e.classList.remove('hl'),1600);
- if(!reduce)e.animate([{transform:'translateY(-.9em) scale(1.9)',opacity:0},{transform:'none',opacity:1}],{duration:800,easing:'cubic-bezier(.3,1.6,.5,1)'})}
+function glow(id){if(reduce)return;el(id).animate([{boxShadow:'0 0 0 0 rgba(23,32,51,0)'},{boxShadow:'0 0 0 .2em rgba(23,32,51,.28)'},{boxShadow:'0 0 0 0 rgba(23,32,51,0)'}],{duration:1800,easing:'ease-in-out'})}
+function drop(id){const e=el(id);e.classList.add('hl');setTimeout(()=>e.classList.remove('hl'),2600);
+ if(!reduce)e.animate([{transform:'translateY(-.5em) scale(1.3)',opacity:0},{transform:'none',opacity:1}],{duration:1500,easing:'ease-out'})}
 function flip(fn,anim){
  const els=[...document.querySelectorAll('.cl')],b4=els.map(e=>e.getBoundingClientRect());
  fn();
  if(!anim||reduce)return;
  els.forEach((e,i)=>{const a=b4[i],b=e.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
-  if(dx||dy)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:800,easing:'cubic-bezier(.2,.8,.2,1)'})});
+  if(dx||dy)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:1600,easing:'ease-in-out'})});
 }
 const firstWord=(id,words,up)=>{const w=document.querySelector('#'+id+' .w'),t=words[0][0];w.textContent=up?t[0].toUpperCase()+t.slice(1):t};
+const indWords=d=>d.type==='sub'?d.ind:d.b;
+/* sub lessons: order / case / punctuation are three separate moves */
+const setOrder=(df,a)=>flip(()=>cls('swap',!df),a);
+const setCase=df=>{const d=LESSON[view];el('lk').textContent=df?d.link:d.link.toLowerCase();firstWord('c2',d.ind,!df)};
+const setPunct=(df,a)=>{pc('cm',df);pc('pd1',!df);pc('pd2',df);if(df&&a)drop('cm')};
 function resetLesson(){
  const d=LESSON[view];
  el('sent').className='sent'+(d.type==='trans'?' t':'');
- lkOn(1);pc('cm',1);pc('pd1',d.type==='trans');pc('pd2',1);vd();
- el('lk').textContent=d.link;
- firstWord('c2',d.type==='sub'?d.ind:d.b,false);
+ el('sent').style.setProperty('--kd',(1.5*mult)+'s');
+ lkOn(1);vd();
+ if(d.type==='sub'){const df=d.first==='dep';cls('swap',!df);setCase(df);setPunct(df,false)}
+ else{pc('cm',1);pc('pd1',1);pc('pd2',1);el('lk').textContent=d.link;firstWord('c2',d.b,false)}
  fit();
 }
 function makeSteps(d){
- const verbs={n:'VERBS',ms:3200,b:[[0,'Find the verbs.',()=>cls('verbs',1)]]};
- if(d.type==='sub')return [verbs,
-  {n:'SPLIT',ms:3800,b:[[0,'Two verbs = two clauses. The linker stays with its clause.',a=>{flip(()=>{cls('pills',1);cls('gap',1);pc('cm',0)},a);a&&pop('lk')}]]},
-  {n:'TEST',ms:6200,b:[[0,'Take the linker away…',()=>{lkOn(0);vd('✓ stands alone','INDEPENDENT ✓')}],[2600,'Put the linker back.',a=>{lkOn(1);vd('DEPENDENT ✗ unfinished','INDEPENDENT ✓');a&&pop('lk')}]]},
-  {n:'JOIN',ms:4200,b:[[0,'Dependent first → comma.',a=>{flip(()=>cls('gap',0),a);vd('DEPENDENT','INDEPENDENT');pc('cm',1);a&&drop('cm')}]]},
-  {n:'SWAP',ms:5600,b:[[0,'Swap them. The linker moves with its clause.',a=>flip(()=>{cls('swap',1);el('lk').textContent=d.link.toLowerCase();firstWord('c2',d.ind,true);pc('cm',0);pc('pd1',1);pc('pd2',0)},a)],[2600,'Dependent last → no comma.',()=>{}]]}];
+ const verbs={n:'VERBS',ms:5200,b:[[0,'Find the verbs.',a=>{cls('verbs',1);cls('inst',!a)}]]};
+ const test={n:'TEST',ms:9000,b:[[0,'Take the linker away…',()=>{lkOn(0);vd('✓ stands alone','INDEPENDENT ✓')}],[3600,'Put the linker back.',a=>{lkOn(1);vd('DEPENDENT ✗ unfinished','INDEPENDENT ✓');a&&glow('lk')}]]};
+ if(d.type==='sub'){
+  const df=d.first==='dep';
+  return [verbs,
+   {n:'SPLIT',ms:df?8600:7000,b:[[0,'Two verbs = two clauses.',()=>cls('pills',1)],[2400,'The linker stays with its clause.',a=>{flip(()=>cls('gap',1),a);a&&glow('lk')}]].concat(df?[[5200,null,()=>pc('cm',0)]]:[])},
+   test,
+   {n:'JOIN',ms:df?8000:7000,b:[[0,'Put the clauses together.',a=>{flip(()=>cls('gap',0),a);vd('DEPENDENT','INDEPENDENT')}],[2600,df?'Dependent first → comma.':'Independent first → no comma.',a=>{if(df){pc('cm',1);a&&drop('cm')}}]]},
+   {n:'SWAP',ms:10000,b:[[0,'Swap the clauses.',a=>setOrder(!df,a)],[2400,null,()=>setCase(!df)],[3400,df?'Dependent last → no comma.':'Dependent first → comma.',a=>setPunct(!df,a)]]}];
+ }
  return [verbs,
-  {n:'SPLIT',ms:4000,b:[[0,'Two verbs = two sentences. Each stands alone.',a=>{flip(()=>{cls('pills',1);cls('gap',1);lkOn(0);pc('cm',0);firstWord('c2',d.b,true)},a);vd('INDEPENDENT ✓','INDEPENDENT ✓')}]]},
-  {n:'LINKER',ms:4000,b:[[0,d.link+' starts the second sentence.',a=>{flip(()=>{lkOn(1);firstWord('c2',d.b,false)},a);a&&pop('lk')}]]},
-  {n:'COMMA',ms:4000,b:[[0,'Transition + comma.',a=>{pc('cm',1);a&&drop('cm')}]]}];
+  {n:'SPLIT',ms:7000,b:[[0,'Two verbs = two sentences.',()=>cls('pills',1)],[2400,null,a=>flip(()=>cls('gap',1),a)]]},
+  {n:'TEST',ms:8600,b:[[0,'Take the linker away…',()=>{lkOn(0);pc('cm',0);firstWord('c2',d.b,true)}],[3400,'Each sentence stands alone.',()=>vd('INDEPENDENT ✓','INDEPENDENT ✓')]]},
+  {n:'LINKER',ms:7000,b:[[0,d.link+' starts the second sentence.',a=>{lkOn(1);firstWord('c2',d.b,false);a&&glow('lk')}]]},
+  {n:'COMMA',ms:7000,b:[[0,'Transition + comma.',a=>{pc('cm',1);a&&drop('cm')}]]}];
 }
-function settle(n){document.documentElement.classList.add('nt');resetLesson();let c=LESSON[view].meaning;for(let i=0;i<n;i++)S[i].b.forEach(b=>{b[2](false);c=b[1]});cap(c);void document.body.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('nt')))}
+function settle(n){document.documentElement.classList.add('nt');resetLesson();let c=LESSON[view].meaning;for(let i=0;i<n;i++)S[i].b.forEach(b=>{b[2](false);c=b[1]||c});cap(c);void document.body.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('nt')))}
 function paintTL(){
  document.querySelectorAll('#tl li').forEach((li,i)=>{li.classList.toggle('done',i+1<step||(i+1===step&&done));li.classList.toggle('on',i+1===step&&!done);
   li.querySelector('button').setAttribute('aria-current',i+1===step?'step':'false')});
@@ -238,7 +262,8 @@ function paintTL(){
 const nextOf=v=>ORDER[ORDER.indexOf(v)+1];
 const nextBtn=v=>{const n=nextOf(v);return n?`<button class="pri" data-a="go" data-v="${n}">${NAMES[n]} →</button>`:''};
 function lessonControls(){
- $('#ctl').innerHTML=done?`<button data-a="replay">↻ Replay</button>${nextBtn(view)}`:`<button class="pri" data-a="toggle">${playing?'❚❚ Pause':'▶ Play'}</button>`;
+ const sp=`<button class="spd" data-a="speed" aria-pressed="${mult===1}">Speed: ${mult===1?'Slow':'Normal'}</button>`;
+ $('#ctl').innerHTML=(done?`<button data-a="replay">↻ Replay</button>${nextBtn(view)}`:`<button class="pri" data-a="toggle">${playing?'❚❚ Pause':'▶ Play'}</button>`)+sp;
 }
 function runStep(n,resume){
  if(resume)settle(n-1);
@@ -290,8 +315,8 @@ function go(v){
  window.scrollTo(0,0);
 }
 function summary(){
- const rows=f=>BANK.filter(b=>b.fam===f).map(b=>`<div class="srow"><span>${mk(b.md)}</span><span class="f">(${b.fn})</span></div>`).join('');
- $('#stage').innerHTML=`<div class="grp"><h2>SUBORDINATORS<small>one sentence</small></h2>${rows('s')}<h2>TRANSITIONS<small>new sentence + comma</small></h2>${rows('t')}
+ const rows=f=>SUMMARY.filter(b=>b.fam===f).map(b=>`<div class="srow"><span>${mk(b.md)}</span><span class="f">(${b.fn})</span></div>`).join('');
+ $('#stage').innerHTML=`<div class="grp"><h2>SUBORDINATORS<small>inside one sentence</small></h2>${rows('s')}<h2>TRANSITIONS<small>new sentence + comma</small></h2>${rows('t')}
  <div class="leg"><span><span class="pill d">dependent</span></span><span><span class="pill i">independent</span></span></div></div>`;
  $('#ctl').innerHTML=nextBtn('summary');
 }
@@ -303,7 +328,7 @@ function paragraph(){
 /* ---- practice & knowledge check ---- */
 let P=null;
 function startTask(kind){
- if(kind==='practice')P={kind,i:0,score:0,tries:0,items:PLAN.map(([t,i])=>({t,b:BANK[i],opts:t==='mc'?shuffle(BANK[i].opts):null}))};
+ if(kind==='practice')P={kind,i:0,score:0,tries:0,items:PRACTICE.map(x=>({t:x.t,b:x,opts:x.t==='mc'?shuffle(x.opts):null}))};
  else P={kind,i:0,score:0,tries:0,items:QUIZ.map(q=>({t:'q',q:q[0],ok:q[1],opts:shuffle([q[1],q[2]])}))};
  drawTask();
 }
@@ -345,6 +370,7 @@ function answer(val,k){
 const A={
  go:d=>go(d.v),
  toggle:()=>playing?pause():play(),
+ speed:()=>{const was=playing;if(was)pause();mult=mult===1?0.65:1;if(LESSON[view]){el('sent').style.setProperty('--kd',(1.5*mult)+'s');lessonControls()}},
  replay:()=>{go(view);play()},
  jump:d=>jump(+d.n),
  opt:d=>{const it=P.items[P.i];answer(it.opts[+d.k],+d.k)},
