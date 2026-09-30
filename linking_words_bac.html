@@ -170,16 +170,16 @@ const NAMES={purpose:'SO THAT',cause:'BECAUSE',effect:'SO … THAT',contrast:'WH
 const ORDER=Object.keys(NAMES);
 const MENU=[['SUBORDINATORS',['purpose','cause','effect','contrast','concession']],['TRANSITIONS',['however','therefore','addition']],['REVIEW',['summary','practice','quiz','paragraph']]];
 
-/* Sentences: cause, concession and addition come from the slide deck; purpose, effect and contrast are Cambridge Dictionary examples */
+/* summary sentences: supplied by the teacher */
 const SUMMARY=[
- {fam:'s',fn:'purpose',md:"{i:We left a message with his neighbour} {d:[so that] he would know we'd called}."},
- {fam:'s',fn:'cause',md:'{i:I like cherries} {d:[because] they are sweet}.'},
- {fam:'s',fn:'effect',md:'{i:It was ‹such› a long and difficult exam} {d:[that] I was completely exhausted at the end}.'},
- {fam:'s',fn:'contrast',md:'{i:You eat a huge plate of food for lunch}, {d:[whereas] I have just a sandwich}.'},
- {fam:'s',fn:'concession',md:"{d:[Although] her alarm didn't ring}, {i:she was not late for school}."},
- {fam:'t',fn:'contrast',md:"{i:He received a raise at work}. {r:[However], he's still not happy}."},
- {fam:'t',fn:'effect',md:'{i:She lied to her parents}. {r:[Therefore], she was punished}.'},
- {fam:'t',fn:'addition',md:"{i:She's a great actor and singer}. {r:[In addition], she can dance}."}
+ {fam:'k',fn:'effect',md:'{i:It was raining}, {i:[so] I took an umbrella}.'},
+ {fam:'k',fn:'contrast',md:"{i:I didn't want to send her a gift}, {i:[but] I sent her one anyway}."},
+ {fam:'k',fn:'addition',md:'{i:Shopping at the mall is expensive}, {i:[and] parking is hard to find}.'},
+ {fam:'s',fn:'cause',md:'{i:I took an umbrella} {d:[because] it was raining}.'},
+ {fam:'s',fn:'concession',md:'{d:[Although] it was raining}, {i:I went swimming}.'},
+ {fam:'s',fn:'contrast',md:'{i:My friends prefer watching movies}, {d:[whereas] I find books more interesting}.'},
+ {fam:'t',fn:'effect',md:"{i:My friend thought she was fat}. {r:[Therefore], she wouldn't eat any food}."},
+ {fam:'t',fn:'contrast',md:'{i:My friends prefer watching movies}. {r:[However], I find books more interesting}.'}
 ];
 /* practice: 10 different sentences, none used in the lessons or the summary */
 const PRACTICE=[
@@ -329,7 +329,7 @@ function go(v){
 }
 function summary(){
  const rows=f=>SUMMARY.filter(b=>b.fam===f).map(b=>`<div class="srow"><span>${mk(b.md)}</span><span class="f">(${b.fn})</span></div>`).join('');
- $('#stage').innerHTML=`<div class="grp"><h2>SUBORDINATORS<small>inside one sentence</small></h2>${rows('s')}<h2>TRANSITIONS<small>new sentence + comma</small></h2>${rows('t')}
+ $('#stage').innerHTML=`<div class="grp"><h2>COORDINATORS<small>comma + so / but / and</small></h2>${rows('k')}<h2>SUBORDINATORS<small>inside one sentence</small></h2>${rows('s')}<h2>TRANSITIONS<small>new sentence + comma</small></h2>${rows('t')}
  <div class="leg"><span><span class="pill d">dependent</span></span><span><span class="pill i">independent</span></span><span><span class="lkd r">transition</span></span></div></div>`;
  $('#ctl').innerHTML=nextBtn('summary');
 }
