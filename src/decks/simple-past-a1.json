@@ -1,0 +1,257 @@
+{
+ "id": "simple-past-a1",
+ "savedAt": 0,
+ "title": "Simple Past A1",
+ "file": "simple-past-a1-deck.html",
+ "slides": [
+  {
+   "type": "title",
+   "headline": "Yesterday! Simple Past",
+   "subtext": "Level: <span class=\"accent\">A1</span>"
+  },
+  {
+   "type": "warmup",
+   "lines": [
+    "What did you do yesterday?"
+   ],
+   "photo": null,
+   "drawing": "home"
+  },
+  {
+   "type": "rows",
+   "rows": [
+    {
+     "label": "MEANING",
+     "body": "It happened. It is finished.",
+     "timeline": "yesterday"
+    }
+   ],
+   "steps": false
+  },
+  {
+   "type": "list",
+   "headline": "Time Words: <span class=\"accent\">Finished Time</span>",
+   "items": [
+    "yesterday",
+    "last night",
+    "last week",
+    "two days ago"
+   ],
+   "steps": true
+  },
+  {
+   "type": "matrix",
+   "headline": "Two Kinds of Verbs",
+   "left": {
+    "title": "Regular: <span class=\"accent\">-ed</span>",
+    "content": "play → play<span class=\"accent\">ed</span>"
+   },
+   "right": {
+    "title": "Irregular: <span class=\"accent\">new word</span>",
+    "content": "go → <span class=\"accent\">went</span>"
+   }
+  },
+  {
+   "type": "list",
+   "headline": "Irregular Verbs: <span class=\"accent\">Learn Them!</span>",
+   "items": [
+    "go → <span class=\"accent\">went</span>",
+    "eat → <span class=\"accent\">ate</span>",
+    "see → <span class=\"accent\">saw</span>",
+    "have → <span class=\"accent\">had</span>"
+   ],
+   "steps": true
+  },
+  {
+   "type": "matrix",
+   "headline": "Careful: No <span class=\"neg\">-ed</span> on Irregular Verbs",
+   "left": {
+    "title": "Wrong",
+    "content": "<span class=\"neg\">I runned.</span>"
+   },
+   "right": {
+    "title": "Right",
+    "content": "<span class=\"pos\">I ran.</span>"
+   }
+  },
+  {
+   "type": "gapfill",
+   "instruction": "Fill in the gap. Use the past simple.",
+   "start": 1,
+   "items": [
+    "I {{played}} <span class=\"accent\">(play)</span> football yesterday.",
+    "She {{went}} <span class=\"accent\">(go)</span> to school.",
+    "We {{ate}} <span class=\"accent\">(eat)</span> pizza."
+   ],
+   "steps": true
+  },
+  {
+   "type": "matrix",
+   "headline": "Negative: <span class=\"accent\">didn't</span> + Base Verb",
+   "left": {
+    "title": "Affirmative",
+    "content": "She <span class=\"accent\">watched</span> TV."
+   },
+   "right": {
+    "title": "Negative",
+    "content": "She <span class=\"accent\">didn't watch</span> TV."
+   }
+  },
+  {
+   "type": "matrix",
+   "headline": "One Past Only!",
+   "left": {
+    "title": "Wrong",
+    "content": "<span class=\"neg\">She didn't went.</span>"
+   },
+   "right": {
+    "title": "Right",
+    "content": "<span class=\"pos\">She didn't go.</span>"
+   }
+  },
+  {
+   "type": "gapfill",
+   "instruction": "Fill in the gap. Make it negative.",
+   "start": 1,
+   "items": [
+    "He {{didn't}} play football.",
+    "We didn't {{eat}} <span class=\"accent\">(eat)</span> pizza.",
+    "I {{didn't go}} <span class=\"accent\">(go)</span> to school."
+   ],
+   "steps": true
+  },
+  {
+   "type": "matrix",
+   "headline": "Question: <span class=\"accent\">Did</span> + Verb",
+   "left": {
+    "title": "Question",
+    "content": "Did she <span class=\"accent\">walk</span>?"
+   },
+   "right": {
+    "title": "Short answer",
+    "content": "<span class=\"pos\">Yes, she did.</span><br><span class=\"neg\">No, she didn't.</span>"
+   }
+  },
+  {
+   "type": "split",
+   "photo": null,
+   "drawing": "pizza",
+   "headline": "What did she eat?",
+   "target": "She <span class=\"accent\">ate</span> pizza.",
+   "rule": "What <span class=\"accent\">did</span> she <span class=\"accent\">eat</span>?"
+  },
+  {
+   "type": "gapfill",
+   "instruction": "Fill in the gap. Make a question.",
+   "start": 1,
+   "items": [
+    "{{Did}} you play football?",
+    "Did she {{go}} <span class=\"accent\">(go)</span> to school?",
+    "Yes, I {{did}}."
+   ],
+   "steps": true
+  },
+  {
+   "type": "matrix",
+   "headline": "Spelling: <span class=\"accent\">-ed</span> Rules",
+   "left": {
+    "title": "Ends in -e",
+    "content": "like → like<span class=\"accent\">d</span>"
+   },
+   "right": {
+    "title": "Consonant + y",
+    "content": "study → stud<span class=\"accent\">ied</span>"
+   }
+  },
+  {
+   "type": "gapfill",
+   "instruction": "Fill in the gap. Spell the past.",
+   "start": 1,
+   "items": [
+    "like → {{liked}}",
+    "study → {{studied}}",
+    "carry → {{carried}}"
+   ],
+   "steps": true
+  },
+  {
+   "type": "rows",
+   "rows": [
+    {
+     "label": "<span class=\"accent\">/t/</span>",
+     "body": "walked · washed · watched"
+    },
+    {
+     "label": "<span class=\"accent\">/ɪd/</span>",
+     "body": "wanted · needed · hated"
+    },
+    {
+     "label": "<span class=\"accent\">/d/</span>",
+     "body": "played · closed · loved"
+    }
+   ],
+   "steps": true
+  },
+  {
+   "type": "matrix",
+   "headline": "Listen: Which One?",
+   "left": {
+    "title": "Now",
+    "content": "I walk to school."
+   },
+   "right": {
+    "title": "Finished",
+    "content": "I walk<span class=\"accent\">ed</span> to school."
+   }
+  },
+  {
+   "type": "gapfill",
+   "instruction": "Fill in the gap. Choose /t/, /d/ or /ɪd/.",
+   "start": 1,
+   "items": [
+    "washed → {{/t/}}",
+    "played → {{/d/}}",
+    "wanted → {{/ɪd/}}"
+   ],
+   "steps": true
+  },
+  {
+   "type": "notes",
+   "unit": "Past Events",
+   "lesson": "Simple Past (A1)",
+   "blocks": [
+    {
+     "kind": "table",
+     "rows": [
+      [
+       "",
+       "Example"
+      ],
+      [
+       "Affirmative",
+       "She <span class=\"accent\">walked</span>. / She <span class=\"accent\">went</span>."
+      ],
+      [
+       "Negative",
+       "She <span class=\"accent\">didn't walk</span>."
+      ],
+      [
+       "Question",
+       "Did she <span class=\"accent\">walk</span>?"
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "html": "Spelling: like<span class=\"accent\">d</span> · stud<span class=\"accent\">ied</span><br>Sounds: <span class=\"accent\">/t/ /d/ /ɪd/</span>"
+    }
+   ]
+  },
+  {
+   "type": "task",
+   "headline": "Tell your partner about yesterday.",
+   "subtext": "Use <span class=\"accent\">did</span> and <span class=\"accent\">didn't</span>.",
+   "box": "Yesterday, I ...<br>I didn't ...<br>Did you ...?"
+  }
+ ]
+}
