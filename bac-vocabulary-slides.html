@@ -109,13 +109,15 @@
   .on-stress .syl.st::before{ opacity:1; }
 
   .xp{ font-size:min(11vw,22vh,calc(150vw / var(--n))); line-height:1.12; flex-wrap:wrap; white-space:normal; gap:.05em .45em; align-items:baseline; max-width:94vw; }
+  .emo{ font-size:min(8vh,7vw); line-height:1.35; margin-bottom:.8vh; font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif; }
+  .xr{ font-size:clamp(26px,4.2vw,64px); }
   .tag{
     position:absolute; top:2.4vh; left:2vw; font-size:clamp(18px,2.2vw,34px); font-weight:700;
     letter-spacing:.08em; text-transform:uppercase; color:var(--accent);
   }
   .sub{ font-size:clamp(28px,4vw,64px); font-weight:400; color:var(--soft); margin-top:-1vh; }
   .mid{
-    display:grid; place-items:center; width:100%; height:32vh; margin-top:3vh;
+    display:grid; place-items:center; width:100%; height:36vh; margin-top:2vh;
   }
   .mid > *{ grid-area:1/1; transition:opacity .5s, transform .5s; }
 
@@ -252,23 +254,30 @@
 
   /* Expressions: t = phrase, st = index of the stressed word, snd = hard sound, r = reply, g = group */
   const EXPRS = [
-    { t:'Hello!',                      st:0, snd:'əʊ', r:'Hi!',                          g:'Hello' },
-    { t:'Good morning!',               st:1, snd:'ɔː', r:'Good morning!',                g:'Hello' },
-    { t:'How are you?',                st:2, snd:'aʊ', r:'Fine, thanks. And you?',       g:'Hello' },
-    { t:"How's it going?",             st:2, snd:'əʊ', r:'Not bad, thanks.',             g:'Hello' },
-    { t:"What's your name?",           st:2, snd:'eɪ', r:"My name's Sara.",              g:'Introducing yourself' },
-    { t:"My name's Sara.",             st:2, snd:'eɪ', r:'Nice to meet you.',            g:'Introducing yourself' },
-    { t:'Where are you from?',         st:3, snd:'eə', r:"I'm from Morocco.",            g:'Introducing yourself' },
-    { t:'Nice to meet you.',           st:2, snd:'iː', r:'Nice to meet you, too.',       g:'Introducing yourself' },
-    { t:'This is my friend, Sara.',    st:3, snd:'ð',  r:'Hi, Sara! Nice to meet you.',  g:'Introducing others' },
-    { t:'Let me introduce you to Sara.', st:3, snd:'juː', r:'Pleased to meet you.',      g:'Introducing others' },
-    { t:'Do you know Sara?',           st:3, snd:'əʊ', r:"Yes, we've met.",              g:'Introducing others' },
-    { t:'Goodbye!',                    st:0, snd:'ʊ',  r:'Bye!',                         g:'Goodbye' },
-    { t:'See you later.',              st:2, snd:'eɪ', r:'See you!',                     g:'Goodbye' },
-    { t:'See you tomorrow.',           st:2, snd:'ɒ',  r:'See you!',                     g:'Goodbye' },
-    { t:'Take care.',                  st:1, snd:'eə', r:'You too.',                     g:'Goodbye' },
-    { t:'Have a nice day.',            st:2, snd:'aɪ', r:'Thanks, you too.',             g:'Goodbye' },
-    { t:'Good night.',                 st:1, snd:'aɪ', r:'Good night.',                  g:'Goodbye' }
+    { em:'👋', t:'Hello!',                      st:0, snd:'əʊ', r:'Hi!',                          g:'Hello' },
+    { em:'🌅', t:'Good morning!',               st:1, snd:'ɔː', r:'Good morning!',                g:'Hello' },
+    { em:'🙂', t:'How are you?',                st:2, snd:'aʊ', r:'Fine, thanks. And you?',       g:'Hello' },
+    { em:'👍', t:"How's it going?",             st:2, snd:'əʊ', r:'Not bad, thanks.',             g:'Hello' },
+    // Titles (Mr is added as the natural partner of Mrs / Ms / Miss)
+    { em:'🧑‍💼', t:'Sir',   say:'Sir',    st:0, snd:'ɜː', r:'any man, politely',                 ex:'Good morning, <b>sir</b>.',          g:'Titles' },
+    { em:'👩‍💼', t:"Ma'am", say:"Ma'am",  st:0, snd:'æ',  r:'any woman, politely',               ex:'Excuse me, <b>ma\'am</b>.',          g:'Titles' },
+    { em:'👨',  t:'Mr',    say:'Mister', st:0, snd:'ɪ',  r:'a man + last name',                 ex:'<b>Mr</b> Alami is my teacher.',    g:'Titles' },
+    { em:'👩‍🏫', t:'Mrs',   say:'Missus', st:0, snd:'ɪz', r:'a married woman + last name',       ex:'<b>Mrs</b> Benani is my teacher.',  g:'Titles' },
+    { em:'👩‍💻', t:'Ms',    say:'Mizz',   st:0, snd:'z',  r:'any woman + last name',             ex:'<b>Ms</b> Idrissi works here.',     g:'Titles' },
+    { em:'👧',  t:'Miss',  say:'Miss',   st:0, snd:'s',  r:'a girl or unmarried woman + last name', ex:'<b>Miss</b> Amrani is a doctor.', g:'Titles' },
+    { em:'🪪', t:"What's your name?",           st:2, snd:'eɪ', r:"My name's Sara.",              g:'Introducing yourself' },
+    { em:'🙋‍♀️', t:"My name's Sara.",             st:2, snd:'eɪ', r:'Nice to meet you.',            g:'Introducing yourself' },
+    { em:'🌍', t:'Where are you from?',         st:3, snd:'eə', r:"I'm from Morocco.",            g:'Introducing yourself' },
+    { em:'🤝', t:'Nice to meet you.',           st:2, snd:'iː', r:'Nice to meet you, too.',       g:'Introducing yourself' },
+    { em:'👫', t:'This is my friend, Sara.',    st:3, snd:'ð',  r:'Hi, Sara! Nice to meet you.',  g:'Introducing others' },
+    { em:'🧑‍🤝‍🧑', t:'Let me introduce you to Sara.', st:3, snd:'juː', r:'Pleased to meet you.',      g:'Introducing others' },
+    { em:'🤔', t:'Do you know Sara?',           st:3, snd:'əʊ', r:"Yes, we've met.",              g:'Introducing others' },
+    { em:'👋', t:'Goodbye!',                    st:0, snd:'ʊ',  r:'Bye!',                         g:'Goodbye' },
+    { em:'🕒', t:'See you later.',              st:2, snd:'eɪ', r:'See you!',                     g:'Goodbye' },
+    { em:'📅', t:'See you tomorrow.',           st:2, snd:'ɒ',  r:'See you!',                     g:'Goodbye' },
+    { em:'🤗', t:'Take care.',                  st:1, snd:'eə', r:'You too.',                     g:'Goodbye' },
+    { em:'☀️', t:'Have a nice day.',            st:2, snd:'aɪ', r:'Thanks, you too.',             g:'Goodbye' },
+    { em:'🌙', t:'Good night.',                 st:1, snd:'aɪ', r:'Good night.',                  g:'Goodbye' }
   ];
 
   /* Unit 1 "Myself and Others": topics from Outlook (introductions, greetings, nationalities, jobs,
@@ -374,13 +383,13 @@
       const words = x.t.split(' ').map((t,k)=>`<span class="syl ${k===x.st?'st':''}">${t}</span>`).join('');
       return `
         <div class="tag">${x.g}</div>
-        <button class="say" data-say="${x.t.replace(/"/g,'')}" aria-label="Say it">
+        <button class="say" data-say="${(x.say||x.t).replace(/"/g,'')}" aria-label="Say it">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 5V4L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.3 6a9 9 0 0 1 0 12"/></svg>
         </button>
         <div class="hw xp" style="--n:${x.t.length}">${words}</div>
         <div class="mid">
           <div class="sound">/${x.snd}/</div>
-          <div class="sent"><div class="colloc">&rarr; ${x.r}</div></div>
+          <div class="sent">${x.em ? `<div class="emo" aria-hidden="true">${x.em}</div>` : ''}<div class="colloc xr">&rarr; ${x.r}</div>${x.ex ? `<p>${x.ex}</p>` : ''}</div>
         </div>`;
     }
     if(s.type==='word'){
@@ -506,7 +515,7 @@
       state.answers[state.i] = -1; state.step = 1; speak(s.w.p);
     } else if(state.step<maxStep(s)){
       state.step++;
-      if(state.step===1){ if(s.type==='word') speak(s.w.word); else if(s.type==='x') speak(s.x.t); }   // say it as the stress appears
+      if(state.step===1){ if(s.type==='word') speak(s.w.word); else if(s.type==='x') speak(s.x.say||s.x.t); }   // say it as the stress appears
     } else if(state.i<state.slides.length-1){
       state.i++;
       state.step = state.slides[state.i].type==='q' && state.answers[state.i]!==undefined ? 1 : 0;
@@ -576,7 +585,7 @@
     else if(e.key==='e'||e.key==='E') deckEl.classList.toggle('nav-off');
     else if(e.key==='m'||e.key==='M') setMuted(!muted);
     else if(e.key==='f'||e.key==='F') $('fs').click();
-    else if(e.key==='s'||e.key==='S'){ const s = state.slides[state.i]; if(s.type==='word') speak(s.w.word); else if(s.type==='x') speak(s.x.t); else if(s.type==='q' && state.step>=1) speak(s.w.p); }
+    else if(e.key==='s'||e.key==='S'){ const s = state.slides[state.i]; if(s.type==='word') speak(s.w.word); else if(s.type==='x') speak(s.x.say||s.x.t); else if(s.type==='q' && state.step>=1) speak(s.w.p); }
     else if(e.key>='1' && e.key<='3') choose(+e.key-1);
   });
 })();
