@@ -19,6 +19,7 @@
     --sound:#B3450A;        /* burnt orange: colour-blind-safe pair with blue (no red/green) */
   }
   body[data-deck="education"]{ --accent:#6B2FA0; }
+  body[data-deck="unit1"]{ --accent:#9C2F6B; }
 
   *{ box-sizing:border-box; }
   html,body{ height:100%; margin:0; }
@@ -107,6 +108,12 @@
   }
   .on-stress .syl.st::before{ opacity:1; }
 
+  .xp{ font-size:min(11vw,22vh,calc(150vw / var(--n))); line-height:1.12; flex-wrap:wrap; white-space:normal; gap:.05em .45em; align-items:baseline; max-width:94vw; }
+  .tag{
+    position:absolute; top:2.4vh; left:2vw; font-size:clamp(18px,2.2vw,34px); font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--accent);
+  }
+  .sub{ font-size:clamp(28px,4vw,64px); font-weight:400; color:var(--soft); margin-top:-1vh; }
   .mid{
     display:grid; place-items:center; width:100%; height:32vh; margin-top:3vh;
   }
@@ -243,6 +250,44 @@
     { word:'heritage',   syll:['her','i','tage'],        st:0, snd:'dʒ',  colloc:'cultural heritage',       ex:'We must protect our <b>cultural heritage</b>.' }
   ];
 
+  /* Expressions: t = phrase, st = index of the stressed word, snd = hard sound, r = reply, g = group */
+  const EXPRS = [
+    { t:'Hello!',                      st:0, snd:'əʊ', r:'Hi!',                          g:'Hello' },
+    { t:'Good morning!',               st:1, snd:'ɔː', r:'Good morning!',                g:'Hello' },
+    { t:'How are you?',                st:2, snd:'aʊ', r:'Fine, thanks. And you?',       g:'Hello' },
+    { t:"How's it going?",             st:2, snd:'əʊ', r:'Not bad, thanks.',             g:'Hello' },
+    { t:"What's your name?",           st:2, snd:'eɪ', r:"My name's Sara.",              g:'Introducing yourself' },
+    { t:"My name's Sara.",             st:2, snd:'eɪ', r:'Nice to meet you.',            g:'Introducing yourself' },
+    { t:'Where are you from?',         st:3, snd:'eə', r:"I'm from Morocco.",            g:'Introducing yourself' },
+    { t:'Nice to meet you.',           st:2, snd:'iː', r:'Nice to meet you, too.',       g:'Introducing yourself' },
+    { t:'This is my friend, Sara.',    st:3, snd:'ð',  r:'Hi, Sara! Nice to meet you.',  g:'Introducing others' },
+    { t:'Let me introduce you to Sara.', st:3, snd:'juː', r:'Pleased to meet you.',      g:'Introducing others' },
+    { t:'Do you know Sara?',           st:3, snd:'əʊ', r:"Yes, we've met.",              g:'Introducing others' },
+    { t:'Goodbye!',                    st:0, snd:'ʊ',  r:'Bye!',                         g:'Goodbye' },
+    { t:'See you later.',              st:2, snd:'eɪ', r:'See you!',                     g:'Goodbye' },
+    { t:'See you tomorrow.',           st:2, snd:'ɒ',  r:'See you!',                     g:'Goodbye' },
+    { t:'Take care.',                  st:1, snd:'eə', r:'You too.',                     g:'Goodbye' },
+    { t:'Have a nice day.',            st:2, snd:'aɪ', r:'Thanks, you too.',             g:'Goodbye' },
+    { t:'Good night.',                 st:1, snd:'aɪ', r:'Good night.',                  g:'Goodbye' }
+  ];
+
+  /* Unit 1 "Myself and Others": topics from Outlook (introductions, greetings, nationalities, jobs,
+     family, personality) and English File Unit 1 (family, personality adjectives). */
+  const MYSELF = [
+    { word:'introduce',   syll:['in','tro','duce'],            st:2, snd:'dʒ',  colloc:'introduce yourself',  ex:'Please <b>introduce yourself</b> to the class.' },
+    { word:'greeting',    syll:['greet','ing'],                st:0, snd:'iː',  colloc:'a warm greeting',     ex:'She gave me <b>a warm greeting</b>.' },
+    { word:'nationality', syll:['na','tion','al','i','ty'],    st:2, snd:'ʃ',   colloc:'your nationality',    ex:'What is <b>your nationality</b>?' },
+    { word:'occupation',  syll:['oc','cu','pa','tion'],        st:2, snd:'eɪ',  colloc:'your occupation',     ex:'Please state <b>your occupation</b>.' },
+    { word:'relative',    syll:['rel','a','tive'],             st:0, snd:'ə',   colloc:'a close relative',    ex:'My aunt is <b>a close relative</b>.' },
+    { word:'neighbour',   syll:['neigh','bour'],               st:0, snd:'eɪ',  colloc:'next-door neighbour', ex:'Our <b>next-door neighbour</b> is very kind.' },
+    { word:'character',   syll:['char','ac','ter'],            st:0, snd:'æ',   colloc:'a strong character',  ex:'She has <b>a strong character</b>.' },
+    { word:'friendly',    syll:['friend','ly'],                st:0, snd:'e',   colloc:'a friendly person',   ex:'Omar is <b>a friendly person</b>.' },
+    { word:'honest',      syll:['hon','est'],                  st:0, snd:'ɒ',   colloc:'be honest',           ex:'Please <b>be honest</b> with me.' },
+    { word:'shy',         syll:['shy'],                        st:0, snd:'ʃ',   colloc:'feel shy',            ex:'I <b>feel shy</b> in front of strangers.' },
+    { word:'polite',      syll:['po','lite'],                  st:1, snd:'aɪ',  colloc:'be polite to',        ex:'Always <b>be polite to</b> others.' },
+    { word:'reliable',    syll:['re','li','a','ble'],          st:1, snd:'aɪ',  colloc:'a reliable friend',   ex:'Nadia is <b>a reliable friend</b>.' }
+  ];
+
   const EDUCATION = [
     { word:'skill',         syll:['skill'],                      st:0, snd:'ɪ',   colloc:'practical skills',        ex:'Teamwork builds <b>practical skills</b>.' },
     { word:'education',     syll:['ed','u','ca','tion'],         st:2, snd:'dʒ',  colloc:'higher education',        ex:'She dreams of <b>higher education</b>.' },
@@ -295,6 +340,7 @@
   const DECKS = [
     { id:'heritage',  grade:'1st Bac', name:'Cultural Heritage', words:HERITAGE,  color:'#0B4FB3' },
     { id:'education', grade:'2nd Bac', name:'Education',         words:EDUCATION, color:'#6B2FA0' },
+    { id:'unit1',     grade:'CCSF 1', name:'Unit 1', sub:'Myself and Others', words:MYSELF, exprs:EXPRS, color:'#9C2F6B' },
     { id:'verbs',     grade:'Game',    name:'Irregular Verbs',   words:VERBS,     color:'#006D77', kind:'game' }
   ];
 
@@ -320,8 +366,23 @@
     if(s.type==='intro') return `
       <div class="badge">${state.deck.grade}</div>
       <div class="title">${state.deck.name}</div>
+      ${state.deck.sub ? `<div class="sub">${state.deck.sub}</div>` : ''}
       <div class="hint">${state.deck.kind==='game' ? 'Choose the past simple &middot; click or press 1 2 3' : 'Click or press &rarr; to start'}</div>
       <div class="hint keys">E = show / hide buttons &nbsp;&middot;&nbsp; M = sound &nbsp;&middot;&nbsp; F = full screen</div>`;
+    if(s.type==='x'){
+      const x = s.x;
+      const words = x.t.split(' ').map((t,k)=>`<span class="syl ${k===x.st?'st':''}">${t}</span>`).join('');
+      return `
+        <div class="tag">${x.g}</div>
+        <button class="say" data-say="${x.t.replace(/"/g,'')}" aria-label="Say it">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 5V4L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.3 6a9 9 0 0 1 0 12"/></svg>
+        </button>
+        <div class="hw xp" style="--n:${x.t.length}">${words}</div>
+        <div class="mid">
+          <div class="sound">/${x.snd}/</div>
+          <div class="sent"><div class="colloc">&rarr; ${x.r}</div></div>
+        </div>`;
+    }
     if(s.type==='word'){
       const w = s.w;
       const syl = w.syll.map((t,k)=>
@@ -380,7 +441,8 @@
     state.answers = {};
     state.slides = d.kind==='game'
       ? [{type:'intro'}, ...d.words.map((w,n)=>({type:'q', w, n})), {type:'pattern'}, {type:'end'}]
-      : [{type:'intro'}, ...d.words.map(w=>({type:'word', w})), {type:'end'}];
+      : [{type:'intro'}, ...(d.exprs||[]).map(x=>({type:'x', x})), ...d.words.map(w=>({type:'word', w})), {type:'end'}];
+    state.total = state.slides.filter(q=>q.type==='word' || q.type==='x' || q.type==='q').length;
     document.body.dataset.deck = d.id;
     stage.innerHTML = state.slides.map(s=>`<section class="slide">${slideHtml(s)}</section>`).join('');
     menu.hidden = true; deckEl.classList.add('on'); deckEl.classList.add('nav-off');
@@ -394,7 +456,7 @@
 
   function render(){
     clearTimeout(autoTimer);
-    if(state.slides[state.i].type==='word' && state.step===0){
+    if((state.slides[state.i].type==='word' || state.slides[state.i].type==='x') && state.step===0){
       const at = state.i;
       autoTimer = setTimeout(()=>{ if(state.deck && state.i===at && state.step===0) next(); }, AUTO_STRESS_MS);
     }
@@ -421,14 +483,14 @@
       }
     });
     $('fill').style.width = (state.i/(state.slides.length-1))*100 + '%';
-    $('count').textContent = (s.type==='word' || s.type==='q') ? state.i + ' / ' + state.deck.words.length : '';
+    $('count').textContent = (s.type==='word' || s.type==='q' || s.type==='x') ? state.i + ' / ' + state.total : '';
     $('prev').disabled = state.i===0 && state.step===0;
     $('next').disabled = state.i===state.slides.length-1;
   }
 
   // last step of a slide: word 3 · question 1 (answer shown) · pattern = one step per group
   function maxStep(s){
-    return s.type==='word' ? LAST_STEP : s.type==='q' ? 1 : s.type==='pattern' ? Object.keys(GROUPS).length : 0;
+    return (s.type==='word' || s.type==='x') ? LAST_STEP : s.type==='q' ? 1 : s.type==='pattern' ? Object.keys(GROUPS).length : 0;
   }
   function choose(k){
     const s = state.slides[state.i];
@@ -444,7 +506,7 @@
       state.answers[state.i] = -1; state.step = 1; speak(s.w.p);
     } else if(state.step<maxStep(s)){
       state.step++;
-      if(s.type==='word' && state.step===1) speak(s.w.word);   // say the word as the stress appears
+      if(state.step===1){ if(s.type==='word') speak(s.w.word); else if(s.type==='x') speak(s.x.t); }   // say it as the stress appears
     } else if(state.i<state.slides.length-1){
       state.i++;
       state.step = state.slides[state.i].type==='q' && state.answers[state.i]!==undefined ? 1 : 0;
@@ -514,7 +576,7 @@
     else if(e.key==='e'||e.key==='E') deckEl.classList.toggle('nav-off');
     else if(e.key==='m'||e.key==='M') setMuted(!muted);
     else if(e.key==='f'||e.key==='F') $('fs').click();
-    else if(e.key==='s'||e.key==='S'){ const s = state.slides[state.i]; if(s.type==='word') speak(s.w.word); else if(s.type==='q' && state.step>=1) speak(s.w.p); }
+    else if(e.key==='s'||e.key==='S'){ const s = state.slides[state.i]; if(s.type==='word') speak(s.w.word); else if(s.type==='x') speak(s.x.t); else if(s.type==='q' && state.step>=1) speak(s.w.p); }
     else if(e.key>='1' && e.key<='3') choose(+e.key-1);
   });
 })();
