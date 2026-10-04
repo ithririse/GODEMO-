@@ -13,12 +13,24 @@
   --line:#DDD7C8; --accent:#2457C5; --accent-soft:#E3EBFA;
   --ok:#0F7A5C; --ok-soft:#DDF1EA; --warn:#B45309; --warn-soft:#FBEBD3;
   --shadow:0 6px 24px rgba(27,36,51,.10);
+  --grey:#828A98;
+  --c-prefix:#005D91;--cs-prefix:#C9DBE0;
+  --c-suffix:#944100;--cs-suffix:#EFD7C0;
+  --c-synonym:#00694C;--cs-synonym:#C9E3D5;
+  --c-collocation:#824D6B;--cs-collocation:#EEDCDE;
+  --c-spelling:#7D5600;--cs-spelling:#F2E3C0;
 }
 :root[data-theme="dark"]{
   --bg:#171C26; --card:#232A38; --ink:#F1EEE6; --muted:#A5AEBE;
   --line:#344054; --accent:#7FA7FF; --accent-soft:#2A3A5E;
   --ok:#5FD3AC; --ok-soft:#1D3A33; --warn:#F5B061; --warn-soft:#41311C;
   --shadow:0 6px 24px rgba(0,0,0,.35);
+  --grey:#6E7788;
+  --c-prefix:#63A9D0;--cs-prefix:#11324A;
+  --c-suffix:#E2904E;--cs-suffix:#482D1C;
+  --c-synonym:#47B99A;--cs-synonym:#113E3A;
+  --c-collocation:#D99ABD;--cs-collocation:#463448;
+  --c-spelling:#E8A714;--cs-spelling:#4D3E1C;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;
@@ -74,7 +86,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes capin{from{opacity:0}to{opacity:1}}
 .card.done .cap::before{content:"✓";margin-right:14px;font-size:44px}
 #msg{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:30px;font-weight:600;
-  padding:12px 30px;border-radius:40px;opacity:0;transition:opacity .3s;pointer-events:none}
+  padding:12px 30px;border-radius:40px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 #msg.on{opacity:1}
 #empty{margin:auto;text-align:center;font-size:44px;color:var(--muted);line-height:1.5}
 #empty button{margin-top:20px;font-size:34px;padding:16px 36px;border-radius:20px;border:0;background:var(--accent);color:#fff;font-weight:700}
@@ -99,18 +111,48 @@ body.quiz #top{top:auto;bottom:16px;left:52px;width:auto;height:auto;flex-direct
 #quiz.solo .qpic{flex:1;width:1500px;max-width:100%}
 #quiz.solo .qtext{flex:none;height:128px;align-items:center;text-align:center;font-size:96px;justify-content:center}
 
-/* ---------- sentences mode: sentence cards with the target part highlighted ---------- */
-body.sent #words,body.sent #quiz{display:none}
+/* ---------- sentences: one at a time, colour-coded by concept ---------- */
+#sent{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;padding:84px 110px 70px;position:relative;cursor:pointer;
+  --c:var(--accent);--cs:var(--accent-soft)}
+body.sent #sent{display:flex}
+body.sent #words,body.sent #grid,body.sent #quiz{display:none}
 body.sent #top{top:auto;bottom:16px;left:52px;width:auto;height:auto;flex-direction:row;align-items:baseline;gap:30px;padding:0}
-body.sent #grid{margin-bottom:34px}
-.scard{cursor:pointer}
-.scard .stext{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  padding:70px 38px 30px;font-size:var(--sf,56px);line-height:1.32;font-weight:600;color:var(--ink);overflow:hidden}
-.scard .stext p{margin:0}
-.scard mark{background:var(--accent-soft);color:var(--accent);font-weight:800;border-radius:.12em;padding:0;box-shadow:0 0 0 .07em var(--accent-soft);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.scard mark.in{animation:hl .45s ease-out}
-.scard .snote{display:block;margin-top:.5em;font-size:30px;font-weight:600;color:var(--muted)}
-.stag{position:absolute;right:16px;top:20px;font-size:22px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:6px 16px;border-radius:20px}
+#sent.t-prefix,.sblock[data-type=prefix]{--c:var(--c-prefix);--cs:var(--cs-prefix)}
+#sent.t-suffix,.sblock[data-type=suffix]{--c:var(--c-suffix);--cs:var(--cs-suffix)}
+#sent.t-synonym,.sblock[data-type=synonym]{--c:var(--c-synonym);--cs:var(--cs-synonym)}
+#sent.t-collocation,.sblock[data-type=collocation]{--c:var(--c-collocation);--cs:var(--cs-collocation)}
+#sent.t-spelling,.sblock[data-type=spelling]{--c:var(--c-spelling);--cs:var(--cs-spelling)}
+#sent .stag{position:absolute;top:26px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;font-size:30px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--c);background:var(--cs);padding:10px 30px 10px 24px;border-radius:40px;white-space:nowrap}
+#sent .stag::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--c)}
+#sent.enter .sbody{animation:cardin .35s ease-out}
+.sbody{max-width:1700px;text-align:center;font-size:var(--sf,96px);line-height:1.32;font-weight:600;color:var(--ink)}
+.sbody .t{transition:color .6s ease}
+.sbody .hl{display:inline-block;color:var(--c);background:var(--cs);font-weight:800;border-radius:.12em;box-shadow:0 0 0 .08em var(--cs)}
+#sent.focus-on .sbody .t{color:var(--grey)}
+#sent.focus-on .sbody .hl{animation:pulse .7s ease-out}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@keyframes sylin{from{opacity:0;transform:translateY(.25em) scale(.9)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+.focus{width:100%;display:flex;flex-direction:column;align-items:center;gap:22px;max-height:0;opacity:0;overflow:hidden;margin-top:0;
+  transition:max-height .6s ease,opacity .5s ease .1s,margin-top .6s ease}
+#sent.focus-on .focus{max-height:520px;opacity:1;margin-top:56px;overflow:visible}
+.fword{width:100%;display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:.34em;font-size:var(--ff,150px);font-weight:800;color:var(--c);white-space:nowrap;line-height:1}
+.fw{display:inline-flex;gap:.1em;align-items:flex-end}
+.syl{position:relative;display:inline-block;padding:.36em .04em .1em;font-weight:600;opacity:0}
+.syl::before{content:"";position:absolute;left:50%;top:.1em;width:.12em;height:.12em;border-radius:50%;border:.028em solid var(--c);transform:translateX(-50%)}
+.syl.st{font-weight:900}
+.syl.st::before{width:.24em;height:.24em;top:.03em;background:var(--c)}
+.syl::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.05em;border-radius:.03em;background:var(--c);opacity:.35}
+.syl.st::after{height:.08em;opacity:1}
+.fword.plain .syl{padding-top:0;font-weight:800}.fword.plain .syl::before,.fword.plain .syl::after{display:none}
+#sent.focus-on .syl{animation:sylin .5s cubic-bezier(.2,.9,.3,1.2) forwards;animation-delay:calc(.25s + var(--i)*.14s)}
+#sent.focus-on .syl.st{animation:sylin .5s cubic-bezier(.2,.9,.3,1.2) calc(.25s + var(--i)*.14s) forwards,beat .6s ease-in-out calc(.95s + var(--i)*.14s)}
+.fnote{font-size:46px;font-weight:600;color:var(--muted);opacity:0}
+.fnote.syn{font-size:88px;font-weight:800;color:var(--c)}
+#sent.focus-on .fnote{animation:fadein .6s ease-out 1.05s forwards}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 #blank{position:fixed;inset:0;background:#10141C;z-index:60;display:none}
 body.blank #blank{display:block}
 body.blank{cursor:none}
@@ -148,11 +190,23 @@ body.idle{cursor:none}
 .item input{width:100%;font-size:18px;font-weight:600}
 .item input.sen{font-size:14px;font-weight:400}
 .ed h2{font-size:22px;margin:34px 0 4px}
-.srow{display:grid;grid-template-columns:30px 1.6fr 130px 1fr auto;gap:8px;align-items:center;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
-.srow .n{background:var(--ink);color:var(--bg);border-radius:12px;font-weight:800;font-size:13px;padding:2px 0;text-align:center}
-.srow input,.srow select{min-width:0!important;width:100%}
-.srow .sacts{display:flex;gap:4px}.srow .sacts button{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
-.srow .sacts button:hover{border-color:var(--accent)}
+.sblock{--c:var(--muted);--cs:var(--line);background:var(--card);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.sblock .sh{display:flex;gap:8px;align-items:center}
+.sblock .n{background:var(--ink);color:var(--bg);border-radius:12px;font-weight:800;font-size:13px;padding:2px 9px}
+.sblock .sh input{flex:1;font-size:18px;font-weight:600;min-width:0}
+.sblock .sacts{display:flex;gap:4px}.sblock .sacts button,.sblock .syln button{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.sblock .sacts button:hover,.sblock .syln button:hover{border-color:var(--accent)}
+.sblock .sf2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.sblock label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.sblock label input,.sblock label select{font-size:15px;font-weight:500;text-transform:none;letter-spacing:0;width:100%;min-width:0!important}
+.sblock .syln{display:flex;gap:6px}
+.sblock:not([data-type=prefix]):not([data-type=suffix]):not([data-type=spelling]) .part{display:none}
+.sblock .sprev{margin-top:10px;padding:10px 14px;background:var(--bg);border-radius:10px;font-size:22px;line-height:1.5}
+.sprev .hl{background:var(--cs);color:var(--c);font-weight:800;border-radius:4px;padding:0;box-shadow:0 0 0 3px var(--cs)}
+.sprev .pf{margin-left:16px;color:var(--c);font-weight:800;letter-spacing:.04em}
+.sprev .warn{display:block;color:var(--warn);font-size:14px;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.legend span{font-size:14px;font-weight:800;padding:5px 14px;border-radius:20px}
 details.bulk{margin:6px 0 14px}details.bulk textarea{display:block;width:100%;margin:8px 0;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .item .acts{display:flex;gap:6px}.item .acts button{flex:1;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
 .item .acts button:hover{border-color:var(--accent)}
@@ -169,6 +223,7 @@ details.bulk{margin:6px 0 14px}details.bulk textarea{display:block;width:100%;ma
   <div id="words"></div>
   <div id="grid"></div>
   <div id="quiz"></div>
+  <div id="sent"></div>
   <div id="msg"></div>
 </div>
 <div id="blank"></div>
@@ -199,7 +254,9 @@ details.bulk{margin:6px 0 14px}details.bulk textarea{display:block;width:100%;ma
     <input type="file" id="file" accept="image/*" multiple hidden></div>
   <div id="items"></div>
   <h2>Sentences <span style="font-weight:400;color:var(--muted);font-size:16px">— separate from the pictures · shown with the W key</span></h2>
-  <p class="sub" style="margin-bottom:12px">For prefixes, suffixes, spelling patterns and collocations. Select the part to highlight and press <b>★</b>, or type <b>*stars*</b> around it: <i>*un*happy</i> · <i>bel*ie*ve</i> · <i>*make* a *decision*</i></p>
+  <p class="sub" style="margin-bottom:8px"><b>Easiest way:</b> type the sentence, pick the concept, then type the word or collocation exactly as it appears in the sentence — it is highlighted for you.
+  For a prefix, suffix or spelling rule also type just the part (<i>un</i>, <i>ness</i>, <i>ie</i>). Syllables: put <b>-</b> between them and <b>'</b> before the stressed one (<i>un-'hap-py</i>, <i>take a 'break</i>), or press <b>Auto</b> for a suggestion to correct.</p>
+  <div class="legend"><span style="background:var(--cs-prefix);color:var(--c-prefix)">Prefix</span><span style="background:var(--cs-suffix);color:var(--c-suffix)">Suffix</span><span style="background:var(--cs-synonym);color:var(--c-synonym)">Synonym</span><span style="background:var(--cs-collocation);color:var(--c-collocation)">Collocation</span><span style="background:var(--cs-spelling);color:var(--c-spelling)">Spelling rule</span></div>
   <div id="sents"></div>
   <div class="row"><button class="btn" id="sAdd">+ Add sentence</button></div>
   <details class="bulk"><summary>Add several sentences at once</summary>
@@ -220,7 +277,7 @@ details.bulk{margin:6px 0 14px}details.bulk textarea{display:block;width:100%;ma
       <span style="color:var(--muted);font-size:14px">Pictures live in this browser only — export a backup now and then.</span>
     </div>
     <div class="keys">
-      <span><kbd>Space</kbd> show the words (or reveal / next in quiz)</span><span>The highlighted word is the one to match — just click its picture (or drag any word onto a picture)</span><span><kbd>Q</kbd> quick quiz on / off</span><span><kbd>W</kbd> sentences on / off</span><span><kbd>B</kbd> blank screen (press again to return)</span><span><kbd>H</kbd> hear word + sentence again</span><span><kbd>Shift</kbd>+<kbd>Space</kbd> hide words again</span><span><kbd>→</kbd> <kbd>←</kbd> next / previous round</span>
+      <span><kbd>Space</kbd> show the words (or reveal / next in quiz)</span><span>The highlighted word is the one to match — just click its picture (or drag any word onto a picture)</span><span><kbd>Q</kbd> quick quiz on / off</span><span><kbd>W</kbd> sentences on / off (Space: focus the word, then next)</span><span><kbd>B</kbd> blank screen (press again to return)</span><span><kbd>H</kbd> hear word + sentence again</span><span><kbd>Shift</kbd>+<kbd>Space</kbd> hide words again</span><span><kbd>→</kbd> <kbd>←</kbd> next / previous round</span>
       <span><kbd>S</kbd> shuffle &amp; restart</span><span><kbd>R</kbd> restart this round</span>
       <span><kbd>T</kbd> start / stop a visible timer</span><span><kbd>M</kbd> mute</span>
       <span><kbd>F</kbd> fullscreen</span><span><kbd>D</kbd> dark / light</span>
@@ -237,7 +294,7 @@ let PER=6;
 let db={units:[],cur:null,settings:{timerMin:2,sound:true,speak:true,per:6,reveal:"all"}};
 let anim={cards:false,chips:false},justMatched=null;
 let mode="match",qi=0,qRev=false,shown=0,justShown=-1;
-let sOrder=[],sRound=0,sShow=true,sFresh=false;
+let sOrder=[],sIdx=0,sStage=0;
 let order=[],round=0,matched=new Set(),used=new Set(),selPic=null,selWord=null,wordOrder=[];
 let tm={end:0,run:false,iv:0,shown:false};
 
@@ -320,7 +377,7 @@ function render(){
   document.body.classList.toggle("sent",mode==="sent");
   $("#bMode").textContent=mode==="quiz"?"Back to matching (Q)":"Quick quiz (Q)";
   $("#bSent").textContent=mode==="sent"?"Back to matching (W)":"Sentences (W)";
-  if(mode==="sent"){renderSents();return}
+  if(mode==="sent"){renderSent();return}
   if(!u||!u.items.length){$("#roundInfo").textContent="";w.style.display="none";
     g.innerHTML=`<div id="empty">${u?"This unit has no pictures yet.":"No unit yet."}<br><button id="goEdit">Add pictures</button></div>`;
     $("#goEdit").onclick=openEditor;return}
@@ -345,44 +402,103 @@ function render(){
 }
 let flashT;function flash(t,ms=2200){const m=$("#msg");m.textContent=t;m.classList.add("on");clearTimeout(flashT);flashT=setTimeout(()=>m.classList.remove("on"),ms)}
 
-/* ---------- sentences: shown like pictures, highlight = prefix / suffix / spelling / collocation ---------- */
+/* ---------- sentences: one at a time, colour-coded by concept ---------- */
+const PAL={prefix:"Prefix",suffix:"Suffix",synonym:"Synonym",collocation:"Collocation",spelling:"Spelling rule"};
 const sents=()=>(unit()&&unit().sentences)||[];
+const sentAt=i=>sents().find(y=>y.id===sOrder[i]);
+const typeOf=x=>PAL[x.type]?x.type:"neutral";
 function resetSents(){
   const ids=sents().map(x=>x.id);
   sOrder=sOrder.filter(id=>ids.includes(id)).concat(ids.filter(id=>!sOrder.includes(id)));
-  const rounds=Math.max(1,Math.ceil(sOrder.length/PER));if(sRound>=rounds)sRound=rounds-1;
+  if(sIdx>=sOrder.length)sIdx=Math.max(0,sOrder.length-1);
 }
-function hlHTML(t,show,fresh){
+/* which part of the sentence is highlighted: *stars* win; otherwise the typed word/collocation (+ optional part for prefix/suffix/spelling) */
+function resolveHL(x){
+  const t=x.text||"";
+  if(t.includes("*")){const rg=[];let out="",last=0;
+    t.replace(/\*([^*]+)\*/g,(m,g,i)=>{out+=t.slice(last,i);rg.push([out.length,out.length+g.length]);out+=g;last=i+m.length;return m});
+    return{plain:(out+t.slice(last)).replace(/\*/g,""),ranges:rg}}
+  const w=(x.word||"").trim();if(!w)return{plain:t,ranges:[]};
+  const i=t.toLowerCase().indexOf(w.toLowerCase());if(i<0)return{plain:t,ranges:[]};
+  let a=i,b=i+w.length;const part=(x.part||"").trim().toLowerCase();
+  if(part&&(x.type==="prefix"||x.type==="suffix"||x.type==="spelling")){
+    const seg=t.slice(i,i+w.length).toLowerCase();
+    const p=x.type==="prefix"&&seg.startsWith(part)?0:x.type==="suffix"&&seg.endsWith(part)?seg.length-part.length:seg.indexOf(part);
+    if(p>=0){a=i+p;b=a+part.length}
+  }
+  return{plain:t,ranges:[[a,b]]};
+}
+function rangesHTML(plain,ranges){
   let out="",last=0;
-  t.replace(/\*([^*]+)\*/g,(m,g,i)=>{out+=esc(t.slice(last,i))+(show?`<mark${fresh?' class="in"':""}>${esc(g)}</mark>`:esc(g));last=i+m.length;return m});
-  return out+esc(t.slice(last)).replace(/\*/g,"");
+  ranges.slice().sort((p,q)=>p[0]-q[0]).forEach(([a,b])=>{if(a<last)return;out+=`<span class="t">${esc(plain.slice(last,a))}</span><span class="hl">${esc(plain.slice(a,b))}</span>`;last=b});
+  return out+`<span class="t">${esc(plain.slice(last))}</span>`;
 }
-const plainText=t=>(t||"").replace(/\*/g,"").trim();
-function renderSents(){
-  const g=$("#grid"),m=Object.fromEntries(sents().map(x=>[x.id,x]));
-  const list=sOrder.slice(sRound*PER,sRound*PER+PER).map(id=>m[id]).filter(Boolean),n=list.length;
-  const rounds=Math.max(1,Math.ceil(sOrder.length/PER)),cols=n<=3?n:n===4?2:3,rows=Math.ceil(n/cols);
-  $("#roundInfo").textContent=`Sentences ${sRound+1} of ${rounds}`;
-  g.classList.toggle("enter",anim.cards);anim.cards=false;
-  g.style.gridTemplateColumns=n===5?"repeat(6,minmax(0,300px))":`repeat(${cols},minmax(0,${cols===3?600:620}px))`;
-  g.style.gridTemplateRows=`repeat(${rows},${rows===1?"min(540px,100%)":"1fr"})`;
-  g.innerHTML=list.map((x,i)=>`<div class="card scard" data-id="${x.id}" style="animation-delay:${i*50}ms${n===5?`;grid-column:${i<3?`${i*2+1} / span 2`:`${i*2-4} / span 2`}`:""}">
-      <span class="badge">${i+1}</span>${sShow&&x.type?`<span class="stag">${esc(x.type)}</span>`:""}
-      <div class="stext"><p>${hlHTML(x.text||"",sShow,sFresh)}</p>${sShow&&x.note?`<span class="snote">${esc(x.note)}</span>`:""}</div></div>`).join("");
-  sFresh=false;
-  g.querySelectorAll(".stext").forEach(el=>{let fs=58;el.style.setProperty("--sf",fs+"px");while(el.scrollHeight>el.clientHeight+1&&fs>26){fs-=2;el.style.setProperty("--sf",fs+"px")}});
+/* syllables: "un-'hap-py" / "un-HAP-py" / "take a 'break" -> [[{t,st}…]…] */
+function sylParse(str){
+  return(str||"").trim().split(/\s+/).filter(Boolean).map(tok=>tok.split(/[-·•|]/).filter(Boolean).map(sy=>{
+    let st=false;
+    if(/^['ˈ’]/.test(sy)){st=true;sy=sy.replace(/^['ˈ’]+/,"")}
+    else if(sy.length>1&&sy===sy.toUpperCase()&&/[A-Z]/.test(sy)){st=true;sy=sy.toLowerCase()}
+    return{t:sy,st}}));
+}
+/* rough English syllable splitter — a suggestion for the teacher to correct */
+function syllabify(word){
+  const w=word.toLowerCase().replace(/[^a-z]/g,"");if(w.length<=3)return[w];
+  const isV=(c,i)=>"aeiou".includes(c)||(c==="y"&&i>0&&!"aeiou".includes(w[i-1]));
+  const nuc=[];for(let i=0;i<w.length;){if(isV(w[i],i)){let j=i;while(j<w.length&&isV(w[j],j))j++;nuc.push([i,j]);i=j}else i++}
+  const last=()=>nuc[nuc.length-1];
+  if(w.endsWith("e")&&nuc.length>1&&!/[^aeiouy]le$/.test(w)&&last()[1]===w.length&&last()[1]-last()[0]===1)nuc.pop();
+  else if(w.endsWith("ed")&&nuc.length>1&&!/[td]ed$/.test(w)&&last()[0]===w.length-2)nuc.pop();
+  if(nuc.length<2)return[w];
+  const ON=["bl","br","cl","cr","dr","fl","fr","gl","gr","pl","pr","sc","sk","sl","sm","sn","sp","st","sw","tr","tw","ch","sh","th","ph","wh","kn","wr","str","spr","spl","scr","thr","shr"];
+  const cuts=[];
+  for(let k=0;k<nuc.length-1;k++){
+    const a=nuc[k][1],b=nuc[k+1][0],cons=w.slice(a,b);
+    if(cons.length<=1){cuts.push(a);continue}
+    let on=1;for(let n=Math.min(3,cons.length-1);n>=2;n--){if(ON.includes(cons.slice(-n))){on=n;break}}
+    cuts.push(b-on);
+  }
+  const out=[];let prev=0;cuts.forEach(c=>{out.push(w.slice(prev,c));prev=c});out.push(w.slice(prev));return out.filter(Boolean);
+}
+const autoSyl=text=>(text||"").trim().split(/\s+/).filter(Boolean).map(t=>syllabify(t).join("-")).join(" ");
+function focusInfo(x){
+  const {plain,ranges}=resolveHL(x);
+  const text=(x.word||"").trim()||ranges.map(([a,b])=>plain.slice(a,b)).join(" ");
+  if((x.syl||"").trim())return{words:sylParse(x.syl),plain:false,text};
+  return{words:text.split(/\s+/).filter(Boolean).map(t=>[{t,st:false}]),plain:true,text};
+}
+function focusHTML(x){
+  const f=focusInfo(x);let i=0;
+  return`<div class="fword${f.plain?" plain":""}">${f.words.map(w=>`<span class="fw">${w.map(sy=>`<span class="syl${sy.st?" st":""}" style="--i:${i++}">${esc(sy.t)}</span>`).join("")}</span>`).join("")}</div>`;
+}
+function renderSent(){
+  const x=sentAt(sIdx),el=$("#sent");if(!x)return;
+  const {plain,ranges}=resolveHL(x),t=typeOf(x);
+  el.className="t-"+t+(anim.cards?" enter":"")+(sStage?" focus-on":"");anim.cards=false;
+  el.innerHTML=`${PAL[t]?`<span class="stag">${PAL[t]}</span>`:""}<div class="sbody">${rangesHTML(plain,ranges)}</div>
+    <div class="focus">${focusHTML(x)}${x.note?`<div class="fnote${t==="synonym"?" syn":""}">${t==="synonym"?"≈ ":""}${esc(x.note)}</div>`:""}</div>`;
+  const sb=el.querySelector(".sbody");let fs=96;sb.style.setProperty("--sf",fs+"px");
+  while(sb.offsetHeight>430&&fs>40){fs-=4;sb.style.setProperty("--sf",fs+"px")}
+  const fw=el.querySelector(".fword");let ff=150;fw.style.setProperty("--ff",ff+"px");
+  while(fw.scrollWidth>fw.clientWidth+1&&ff>54){ff-=6;fw.style.setProperty("--ff",ff+"px")}
+  $("#roundInfo").textContent=`Sentence ${sIdx+1} of ${sOrder.length}`;
+}
+function setStage(n){
+  sStage=n;$("#sent").classList.toggle("focus-on",n===1);
+  if(n===1){const x=sentAt(sIdx);if(x)speak(focusInfo(x).text)}
 }
 function goS(d){
-  const rounds=Math.ceil(sOrder.length/PER),r=sRound+d;
-  if(r<0||r>=rounds)return flash(r<0?"This is the first set":"That was the last set — S shuffles, W returns to matching");
-  sRound=r;sFresh=sShow;anim.cards=true;renderSents();
+  const n=sIdx+d;
+  if(n<0||n>=sOrder.length)return flash(n<0?"This is the first sentence":"That was the last sentence — S shuffles, W returns to matching");
+  sIdx=n;sStage=0;anim.cards=true;renderSent();
 }
 function toggleSent(){
   if(!sents().length){flash("No sentences yet — add some in the editor (E, then Edit units)",3200);return}
-  mode=mode==="sent"?"match":"sent";sRound=0;sShow=true;sFresh=false;anim.cards=true;
+  mode=mode==="sent"?"match":"sent";sIdx=0;sStage=0;anim.cards=true;
   try{speechSynthesis.cancel()}catch(e){}
-  render();flash(mode==="sent"?"Sentences — Space hides / shows the highlights":"Matching",2200);
+  render();flash(mode==="sent"?"Sentences — Space focuses the word, then moves on":"Matching",2400);
 }
+$("#sent").addEventListener("click",()=>reveal(false));
 const toggleBlank=()=>document.body.classList.toggle("blank");
 
 /* ---------- quick quiz ---------- */
@@ -420,7 +536,7 @@ function toggleMode(){
   render();flash(mode==="quiz"?"Quick quiz — Space reveals, → next card":"Matching",2000);
 }
 function reveal(hide){
-  if(mode==="sent"){sShow=hide?false:!sShow;sFresh=sShow;renderSents();return}
+  if(mode==="sent"){if(hide)setStage(0);else if(sStage===0)setStage(1);else goS(1);return}
   if(mode==="quiz"){if(!qRev){qRev=true;renderQuiz(true);hearItem(qItem())}else nextQ(1);return}
   const n=roundItems().length;
   if(db.settings.reveal==="one"){
@@ -455,7 +571,6 @@ function tryMatch(fromRect){
     setTimeout(()=>{document.querySelectorAll(".chip.wrong,.card.wrong").forEach(x=>x.classList.remove("wrong"))},450)}
 }
 $("#grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;
-  if(mode==="sent"){const x=sents().find(y=>y.id===c.dataset.id);if(x)speakSeq([plainText(x.text)]);return}
   const id=c.dataset.id;if(matched.has(id)){hearItem(roundItems().find(i=>i.id===id));return}
   if(!selWord){flash(shown<1?"Press Space to show the words":db.settings.reveal==="one"?"Press Space for the next word":"All the words are matched");return}
   selPic=id;tryMatch()});
@@ -523,30 +638,47 @@ $("#items").addEventListener("click",e=>{const b=e.target.closest("button");if(!
   else{const j=b.dataset.a==="l"?i-1:i+1;if(j<0||j>=u.items.length)return;[u.items[i],u.items[j]]=[u.items[j],u.items[i]];order=[]}
   store.save();renderEditor();resetRound()});
 /* ---- sentence list in the editor (separate from pictures) ---- */
-const TYPES=["prefix","suffix","spelling","collocation","word"];
+const TYPE_OPTS=[["","— concept —"],["prefix","Prefix"],["suffix","Suffix"],["synonym","Synonym"],["collocation","Collocation"],["spelling","Spelling rule"]];
+function previewHTML(x){
+  const {plain,ranges}=resolveHL(x);let h=ranges.length?rangesHTML(plain,ranges):esc(plain||"");
+  if(x.syl||x.word){const syl=focusInfo(x).words.map(w=>w.map(sy=>(sy.st?"ˈ":"")+sy.t).join("·")).join(" ");h+=`<span class="pf">${esc(syl)}</span>`}
+  if(!ranges.length&&(x.text||"").trim())h+=`<span class="warn">${x.word?`“${esc(x.word)}” isn’t in the sentence — check the spelling, or select the part and press ★.`:"Nothing highlighted yet — type the word / collocation, or select the part and press ★."}</span>`;
+  return h;
+}
+function sblockHTML(x,i){
+  return`<div class="sblock" data-id="${x.id}" data-type="${PAL[x.type]?x.type:""}">
+    <div class="sh"><span class="n">${i+1}</span><input type="text" data-k="text" value="${esc(x.text||"")}" placeholder="Type the sentence, e.g. She felt unhappy when she lost her keys.">
+      <span class="sacts"><button data-a="hl" title="Select part of the sentence, then press ★ to highlight it">★</button><button data-a="up" title="Move up">↑</button><button data-a="down" title="Move down">↓</button><button data-a="del" title="Delete">✕</button></span></div>
+    <div class="sf2">
+      <label>Concept<select data-k="type">${TYPE_OPTS.map(([v,l])=>`<option value="${v}"${(x.type||"")===v?" selected":""}>${l}</option>`).join("")}</select></label>
+      <label>Word / collocation<input type="text" data-k="word" value="${esc(x.word||"")}" placeholder="as written, e.g. unhappy"></label>
+      <label class="part">Part to highlight<input type="text" data-k="part" value="${esc(x.part||"")}" placeholder="e.g. un"></label>
+      <label>Syllables &amp; stress<span class="syln"><input type="text" data-k="syl" value="${esc(x.syl||"")}" placeholder="un-'hap-py"><button data-a="auto" title="Suggest syllables — please check them">Auto</button></span></label>
+      <label>Note / synonym<input type="text" data-k="note" value="${esc(x.note||"")}" placeholder="e.g. not happy"></label>
+    </div><div class="sprev">${previewHTML(x)}</div></div>`;
+}
 function renderSentEditor(){
   const u=unit();if(!u){$("#sents").innerHTML="";return}
   if(!u.sentences)u.sentences=[];
-  $("#sents").innerHTML=u.sentences.map((x,i)=>`<div class="srow" data-id="${x.id}"><span class="n">${i+1}</span>
-    <input type="text" data-k="text" value="${esc(x.text||"")}" placeholder="She felt *un*happy today.">
-    <select data-k="type"><option value="">type…</option>${TYPES.map(t=>`<option value="${t}"${x.type===t?" selected":""}>${t}</option>`).join("")}</select>
-    <input type="text" data-k="note" value="${esc(x.note||"")}" placeholder="Note (optional): un- = not">
-    <span class="sacts"><button data-a="hl" title="Highlight the selected text">★</button><button data-a="up" title="Move up">↑</button><button data-a="down" title="Move down">↓</button><button data-a="del" title="Delete">✕</button></span></div>`).join("");
+  $("#sents").innerHTML=u.sentences.map(sblockHTML).join("");
 }
 const sentSave=()=>{store.save();resetSents()};
-$("#sAdd").onclick=()=>{const u=unit();if(!u)return;(u.sentences=u.sentences||[]).push({id:uid(),text:"",type:"",note:""});sentSave();renderSentEditor();
+const sentById=r=>unit().sentences.find(y=>y.id===r.dataset.id);
+const refreshPrev=(r,x)=>{r.querySelector(".sprev").innerHTML=previewHTML(x)};
+$("#sAdd").onclick=()=>{const u=unit();if(!u)return;(u.sentences=u.sentences||[]).push({id:uid(),text:"",type:"",word:"",part:"",syl:"",note:""});sentSave();renderSentEditor();
   const ins=$("#sents").querySelectorAll('input[data-k="text"]');if(ins.length)ins[ins.length-1].focus()};
 $("#sBulkOk").onclick=()=>{const u=unit();if(!u)return;const lines=$("#sBulkTxt").value.split("\n").map(t=>t.trim()).filter(Boolean);
-  lines.forEach(t=>(u.sentences=u.sentences||[]).push({id:uid(),text:t,type:"",note:""}));$("#sBulkTxt").value="";sentSave();renderSentEditor()};
-$("#sents").addEventListener("input",e=>{const r=e.target.closest(".srow"),k=e.target.dataset.k;if(!r||!k)return;
-  const x=unit().sentences.find(y=>y.id===r.dataset.id);if(x){x[k]=e.target.value;sentSave()}});
-$("#sents").addEventListener("change",e=>{const r=e.target.closest(".srow"),k=e.target.dataset.k;if(!r||k!=="type")return;
-  const x=unit().sentences.find(y=>y.id===r.dataset.id);if(x){x.type=e.target.value;sentSave()}});
-$("#sents").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=b.closest(".srow"),u=unit(),i=u.sentences.findIndex(y=>y.id===r.dataset.id),x=u.sentences[i];
+  lines.forEach(t=>(u.sentences=u.sentences||[]).push({id:uid(),text:t,type:"",word:"",part:"",syl:"",note:""}));$("#sBulkTxt").value="";sentSave();renderSentEditor()};
+$("#sents").addEventListener("input",e=>{const r=e.target.closest(".sblock"),k=e.target.dataset.k;if(!r||!k)return;
+  const x=sentById(r);if(!x)return;x[k]=e.target.value;if(k==="type")r.dataset.type=PAL[x.type]?x.type:"";refreshPrev(r,x);sentSave()});
+$("#sents").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=b.closest(".sblock"),u=unit(),i=u.sentences.findIndex(y=>y.id===r.dataset.id),x=u.sentences[i];
+  if(b.dataset.a==="auto"){const src=(x.word||"").trim()||(resolveHL(x).ranges.map(([a,z])=>resolveHL(x).plain.slice(a,z)).join(" "));
+    if(!src){alert("Type the word or collocation first, then press Auto.");return}
+    x.syl=autoSyl(src);r.querySelector('input[data-k="syl"]').value=x.syl;refreshPrev(r,x);sentSave();return}
   if(b.dataset.a==="hl"){const inp=r.querySelector('input[data-k="text"]'),a=inp.selectionStart,z=inp.selectionEnd;
-    if(a==null||a===z){alert("First select the part of the sentence to highlight (e.g. the prefix), then press ★.");return}
-    x.text=inp.value.slice(0,a)+"*"+inp.value.slice(a,z)+"*"+inp.value.slice(z)}
-  else if(b.dataset.a==="del")u.sentences.splice(i,1);
+    if(a==null||a===z){alert("First select the part of the sentence to highlight, then press ★.");return}
+    x.text=inp.value.slice(0,a)+"*"+inp.value.slice(a,z)+"*"+inp.value.slice(z);inp.value=x.text;refreshPrev(r,x);sentSave();return}
+  if(b.dataset.a==="del")u.sentences.splice(i,1);
   else{const j=b.dataset.a==="up"?i-1:i+1;if(j<0||j>=u.sentences.length)return;[u.sentences[i],u.sentences[j]]=[u.sentences[j],u.sentences[i]];sOrder=[]}
   sentSave();renderSentEditor()});
 $("#pick").onclick=()=>$("#file").click();
@@ -596,13 +728,13 @@ addEventListener("keydown",e=>{
     case " ":case "Enter":e.preventDefault();if(mode==="sent"||(unit()&&unit().items.length))reveal(e.shiftKey);break;
     case "ArrowRight":case "PageDown":mode==="quiz"?nextQ(1):mode==="sent"?goS(1):go(1);break;
     case "ArrowLeft":case "PageUp":mode==="quiz"?nextQ(-1):mode==="sent"?goS(-1):go(-1);break;
-    case "s":case "S":{const u=unit();if(!u)break;order=shuffle(u.items.map(i=>i.id));sOrder=shuffle(sents().map(x=>x.id));round=0;qi=0;qRev=false;sRound=0;
+    case "s":case "S":{const u=unit();if(!u)break;order=shuffle(u.items.map(i=>i.id));sOrder=shuffle(sents().map(x=>x.id));round=0;qi=0;qRev=false;sIdx=0;sStage=0;
       if(mode==="quiz"||mode==="sent"){anim.cards=true;render()}else startRound(false);flash("Shuffled — starting again");break}
-    case "r":case "R":if(mode==="quiz"){qi=0;qRev=false;anim.cards=true;render()}else if(mode==="sent"){sRound=0;sShow=true;anim.cards=true;render()}else startRound(false);break;
+    case "r":case "R":if(mode==="quiz"){qi=0;qRev=false;anim.cards=true;render()}else if(mode==="sent"){sIdx=0;sStage=0;anim.cards=true;render()}else startRound(false);break;
     case "w":case "W":toggleSent();break;
     case "b":case "B":toggleBlank();break;
     case "q":case "Q":toggleMode();break;
-    case "h":case "H":if(mode==="quiz")hearItem(qItem());break;
+    case "h":case "H":if(mode==="quiz")hearItem(qItem());else if(mode==="sent"){const x=sentAt(sIdx);if(x)speakSeq([resolveHL(x).plain])}break;
     case "t":case "T":toggleTimer();break;
     case "m":case "M":db.settings.sound=!db.settings.sound;store.save();flash(db.settings.sound?"Sound on":"Sound off");break;
     case "f":case "F":toggleFull();break;
@@ -624,7 +756,7 @@ let idleT;addEventListener("mousemove",()=>{document.body.classList.remove("idle
   if(saved&&Array.isArray(saved.units)&&saved.units.length){db=Object.assign(db,saved);db.settings=Object.assign({timerMin:2,sound:true,speak:true,per:6,reveal:"all"},saved.settings)}
   else{db.units=[{id:uid(),name:"My first unit",items:[],sentences:[]}];db.cur=db.units[0].id}
   if(!unit())db.cur=db.units[0].id;
-  window.__pm={db:()=>db,addFiles,render};
+  window.__pm={db:()=>db,addFiles,render,syllabify,autoSyl,resolveHL};
   PER=db.settings.per||6;resetRound();
   if(!unit().items.length)openEditor();
 })();
