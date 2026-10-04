@@ -43,7 +43,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip.pending{visibility:hidden}
 .chip.just{animation:chipin .35s ease-out}
 .chip.used{opacity:.28;box-shadow:none;pointer-events:none}
-.chip.wrong{animation:shake .4s ease-in-out;border-color:var(--warn);background:var(--warn-soft)}
+.chip.wrong{animation:shake .4s ease-in-out;border-color:var(--warn);background:var(--warn-soft);color:var(--ink)}
+:root[data-theme="dark"] .chip.wrong{color:var(--ink)}
 @keyframes chipin{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.04)}100%{transform:scale(1)}}
@@ -54,7 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   }
 .enter .card{animation:cardin .3s ease-out backwards}
 @keyframes cardin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
-.card.sel{border-color:var(--accent)}
+.card.wrong{animation:shake .4s ease-in-out;border-color:var(--warn)}
 .card.done{border-color:var(--ok)}
 .card.pop{animation:pop .3s ease-out .38s}
 .pic{position:relative;flex:1;min-height:0;background:#ECE8DD;overflow:hidden}
@@ -186,7 +187,7 @@ body.idle{cursor:none}
       <span style="color:var(--muted);font-size:14px">Pictures live in this browser only — export a backup now and then.</span>
     </div>
     <div class="keys">
-      <span><kbd>Space</kbd> show the words (or reveal / next in quiz)</span><span>Drag a word onto a picture, or click both</span><span><kbd>Q</kbd> quick quiz on / off</span><span><kbd>H</kbd> hear word + sentence again</span><span><kbd>Shift</kbd>+<kbd>Space</kbd> hide words again</span><span><kbd>→</kbd> <kbd>←</kbd> next / previous round</span>
+      <span><kbd>Space</kbd> show the words (or reveal / next in quiz)</span><span>The highlighted word is the one to match — just click its picture (or drag any word onto a picture)</span><span><kbd>Q</kbd> quick quiz on / off</span><span><kbd>H</kbd> hear word + sentence again</span><span><kbd>Shift</kbd>+<kbd>Space</kbd> hide words again</span><span><kbd>→</kbd> <kbd>←</kbd> next / previous round</span>
       <span><kbd>S</kbd> shuffle &amp; restart</span><span><kbd>R</kbd> restart this round</span>
       <span><kbd>T</kbd> start / stop a visible timer</span><span><kbd>M</kbd> mute</span>
       <span><kbd>F</kbd> fullscreen</span><span><kbd>D</kbd> dark / light</span>
@@ -298,6 +299,7 @@ function render(){
       <div class="pic"><img class="bg" alt="" src="${it.img}"><img class="fg" alt="" src="${it.img}"></div>
       ${done?`<div class="cap">${esc(it.word)}</div>`:""}</button>`}).join("");
   const wm=Object.fromEntries(items.map(i=>[i.id,i]));
+  if(shown>0){const vis=wordOrder.slice(0,shown);if(!selWord||used.has(selWord)||!vis.includes(selWord))selWord=vis.find(id=>!used.has(id))||null}else selWord=null;
   if(shown<1)w.innerHTML=`<span class="hint">Look and guess… <b>press Space</b> to show the words</span>`;
   else w.innerHTML=wordOrder.map((id,i)=>`<button class="chip${i>=shown?" pending":""}${i===justShown?" just":""}${used.has(id)?" used":""}${selWord===id?" sel":""}" data-id="${id}" style="animation-delay:${i*40}ms">${esc(wm[id].word||"?")}</button>`).join("");
   if(shown>0){let fs=46;w.style.setProperty("--cf",fs+"px");while(w.scrollHeight>w.clientHeight+1&&fs>26){fs-=2;w.style.setProperty("--cf",fs+"px")}}
@@ -364,15 +366,19 @@ function tryMatch(fromRect){
   if(!selPic||!selWord)return;
   const items=roundItems(),m=Object.fromEntries(items.map(i=>[i.id,i]));
   const p=m[selPic],w=m[selWord];
+  if(!p||!w){selPic=null;return}
   const ok=p&&w&&(p.id===w.id||p.word.trim().toLowerCase()===w.word.trim().toLowerCase());
   if(ok){const from=fromRect||rectOf(document.querySelector(`.chip[data-id="${w.id}"]`)),card=document.querySelector(`.card[data-id="${p.id}"]`);
     matched.add(p.id);used.add(w.id);justMatched=p.id;selPic=selWord=null;render();justMatched=null;flyWord(from,card);sOk();speak(p.word)}
-  else{selWord=null;render();const c=document.querySelector(`.chip[data-id="${w.id}"]`);if(c)c.classList.add("wrong");sNo();
-    setTimeout(()=>{const c2=document.querySelector(`.chip[data-id="${w.id}"]`);if(c2)c2.classList.remove("wrong")},450)}
+  else{selPic=null;render();
+    const wid=w.id,pid=p.id,c=document.querySelector(`.chip[data-id="${wid}"]`),k=document.querySelector(`.card[data-id="${pid}"]`);
+    if(c)c.classList.add("wrong");if(k)k.classList.add("wrong");sNo();
+    setTimeout(()=>{document.querySelectorAll(".chip.wrong,.card.wrong").forEach(x=>x.classList.remove("wrong"))},450)}
 }
 $("#grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;
   const id=c.dataset.id;if(matched.has(id)){hearItem(roundItems().find(i=>i.id===id));return}
-  selPic=selPic===id?null:id;render();tryMatch()});
+  if(!selWord){flash(shown<1?"Press Space to show the words":db.settings.reveal==="one"?"Press Space for the next word":"All the words are matched");return}
+  selPic=id;tryMatch()});
 /* ---------- drag a word onto a picture (mouse or touch); a plain click still works ---------- */
 let drag=null,justDragged=false;
 const stageScale=()=>Math.min(innerWidth/1920,innerHeight/1080);
@@ -396,7 +402,7 @@ addEventListener("pointerup",e=>{if(!drag)return;
   if(hit){selPic=hit.dataset.id;selWord=id;tryMatch(gr)}});
 addEventListener("pointercancel",endDrag);
 $("#words").addEventListener("click",e=>{if(justDragged)return;const c=e.target.closest(".chip");if(!c)return;
-  const id=c.dataset.id;selWord=selWord===id?null:id;render();tryMatch()});
+  selWord=c.dataset.id;render()});
 
 /* ---------- timer: off until you press T; small, in minutes, always visible ---------- */
 function paintTimer(left){
