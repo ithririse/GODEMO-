@@ -27,15 +27,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- 16:9 stage, scaled to fit any screen ---------- */
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;
-  display:flex;flex-direction:column;padding:44px 64px 40px}
+  display:flex;flex-direction:column;padding:24px 36px 24px}
 #timer{position:absolute;left:0;top:0;height:10px;width:100%;background:var(--accent);
   transform-origin:left;transform:scaleX(0);opacity:0;transition:opacity .3s}
 #timer.on{opacity:1}#timer.low{background:var(--warn)}
-#top{display:flex;justify-content:space-between;align-items:center;height:44px;color:var(--muted);font-size:26px;font-weight:600;letter-spacing:.02em}
-#words{height:236px;flex:none;margin:8px 0 22px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px 20px;
-  background:var(--accent-soft);border-radius:28px;padding:16px 28px}
+#top{position:absolute;left:36px;right:36px;top:24px;height:226px;display:flex;justify-content:space-between;align-items:flex-start;padding:12px 26px;color:var(--muted);font-size:22px;font-weight:600;letter-spacing:.02em;pointer-events:none;z-index:1}
+#words{height:226px;flex:none;margin:0 0 18px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px 20px;
+  background:var(--accent-soft);border-radius:28px;padding:36px 28px 10px}
 #words .hint{font-size:36px;color:var(--muted);font-weight:500}
-.chip{font-size:52px;font-weight:700;line-height:1;padding:12px 28px;border-radius:20px;background:var(--card);
+.chip{font-size:50px;font-weight:700;line-height:1;padding:12px 28px;border-radius:20px;background:var(--card);
   border:3px solid transparent;box-shadow:var(--shadow);animation:chipin .3s ease-out backwards}
 .chip:hover{border-color:var(--accent)}
 .chip.sel{border-color:var(--accent);background:var(--accent);color:#fff}
@@ -46,8 +46,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.04)}100%{transform:scale(1)}}
 
-#grid{flex:1;width:100%;align-self:center;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:28px 36px;min-height:0}
-.card{position:relative;width:560px;height:324px;background:var(--card);border-radius:28px;box-shadow:var(--shadow);
+#grid{flex:1;min-height:0;display:grid;justify-content:center;align-content:center;gap:24px}
+.card{position:relative;width:100%;height:100%;background:var(--card);border-radius:26px;box-shadow:var(--shadow);
   overflow:hidden;display:flex;flex-direction:column;border:6px solid transparent;cursor:pointer;padding:0;text-align:left;
   animation:cardin .3s ease-out backwards}
 @keyframes cardin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
@@ -58,8 +58,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card .pic .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain} /* contain = never stretched or cropped */
 .badge{position:absolute;left:14px;top:14px;z-index:2;min-width:64px;height:64px;border-radius:32px;padding:0 18px;
   background:var(--ink);color:var(--bg);font-size:40px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.cap{height:76px;flex:none;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:700;border-top:2px solid var(--line);color:var(--ink)}
-.cap.empty{color:var(--line);font-weight:400}
+.cap{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:700;color:var(--ink)}
+.cap.empty{display:none}
 .card.done .cap{background:var(--ok-soft);color:var(--ok)}
 .card.done .cap::before{content:"✓";margin-right:14px;font-size:44px}
 #msg{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:30px;font-weight:600;
@@ -70,8 +70,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 :root[data-theme="dark"] #empty button{color:#0E1626}
 
 /* ---------- controls (outside the stage, shown on mouse move) ---------- */
-#bar{position:fixed;right:14px;bottom:14px;display:flex;gap:6px;opacity:0;transition:opacity .3s;z-index:5}
-body.show #bar{opacity:1}
+#bar{position:fixed;right:14px;bottom:14px;display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:5}
+body.menu #bar{pointer-events:auto}
+body.menu #bar{opacity:1}
 #bar button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
 #bar button:hover{border-color:var(--accent)}
 body.idle{cursor:none}
@@ -119,7 +120,7 @@ body.idle{cursor:none}
 
 <div id="bar">
   <button id="bUnit">Unit ▾</button>
-  <button id="bEdit">Edit units (E)</button>
+  <button id="bEdit">Edit units</button>
   <button id="bTheme">Dark (D)</button>
   <button id="bFull">Fullscreen (F)</button>
 </div>
@@ -156,7 +157,7 @@ body.idle{cursor:none}
       <span><kbd>S</kbd> shuffle &amp; restart</span><span><kbd>R</kbd> restart this round</span>
       <span><kbd>T</kbd> timer start / stop</span><span><kbd>M</kbd> mute</span>
       <span><kbd>F</kbd> fullscreen</span><span><kbd>D</kbd> dark / light</span>
-      <span><kbd>E</kbd> editor</span><span><kbd>Esc</kbd> close editor</span>
+      <span><kbd>E</kbd> show / hide the menu (units, editor…)</span><span><kbd>Esc</kbd> close editor</span>
     </div>
   </div>
 </div></div>
@@ -245,8 +246,9 @@ function render(){
   w.style.display="";
   const items=roundItems(),n=items.length,rounds=Math.ceil(order.length/PER);
   $("#roundInfo").textContent=`Round ${round+1} of ${rounds}`;
-  const cols=n<=3?n:n===4?2:3;
-  g.style.maxWidth=n===4?"1220px":"none";
+  const cols=n<=3?n:n===4?2:3,rows=Math.ceil(n/cols);
+  g.style.gridTemplateColumns=`repeat(${cols},minmax(0,${cols===3?600:620}px))`;
+  g.style.gridTemplateRows=`repeat(${rows},${rows===1?"min(540px,100%)":"1fr"})`;
   g.innerHTML=items.map((it,i)=>{const done=matched.has(it.id);
     return `<button class="card${done?" done":""}${selPic===it.id?" sel":""}" data-id="${it.id}" style="animation-delay:${i*50}ms" aria-label="Picture ${i+1}">
       <span class="badge">${i+1}</span>
@@ -353,15 +355,15 @@ addEventListener("keydown",e=>{
     case "m":case "M":db.settings.sound=!db.settings.sound;store.save();flash(db.settings.sound?"Sound on":"Sound off");break;
     case "f":case "F":toggleFull();break;
     case "d":case "D":toggleTheme();break;
-    case "e":case "E":openEditor();break;
+    case "e":case "E":document.body.classList.toggle("menu");break;
   }
 });
 
 /* ---------- scale the 1920×1080 stage to any screen ---------- */
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$("#stage").style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener("resize",fit);fit();
-let idleT;addEventListener("mousemove",()=>{document.body.classList.add("show");document.body.classList.remove("idle");clearTimeout(idleT);
-  idleT=setTimeout(()=>{document.body.classList.remove("show");document.body.classList.add("idle")},2500)});
+let idleT;addEventListener("mousemove",()=>{document.body.classList.remove("idle");clearTimeout(idleT);
+  idleT=setTimeout(()=>document.body.classList.add("idle"),2500)});
 
 /* ---------- boot ---------- */
 (async()=>{
