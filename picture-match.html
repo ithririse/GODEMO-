@@ -28,10 +28,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ---------- 16:9 stage, scaled to fit any screen ---------- */
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;
   display:flex;flex-direction:column;padding:20px 36px 20px}
-#timer{position:absolute;left:0;top:0;height:10px;width:100%;background:var(--accent);
-  transform-origin:left;transform:scaleX(0);opacity:0;transition:opacity .3s}
-#timer.on{opacity:1}#timer.low{background:var(--warn)}
-#top{position:absolute;left:36px;top:20px;width:190px;height:108px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 0 0 26px;color:var(--muted);font-size:21px;font-weight:600;line-height:1.2;pointer-events:none;z-index:1;overflow:hidden}
+#timerTxt{display:none;font-size:30px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.1}
+#timerTxt.on{display:block}#timerTxt.low{color:var(--warn)}
+#top{position:absolute;left:36px;top:20px;width:190px;height:108px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 0 0 26px;color:var(--muted);font-size:21px;font-weight:600;line-height:1.2;pointer-events:none;z-index:1;overflow:hidden}
 #words{height:108px;flex:none;margin:0 0 14px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 16px;
   background:var(--accent-soft);border-radius:26px;padding:10px 24px 10px 210px}
 #words .hint{font-size:34px;color:var(--muted);font-weight:500}
@@ -41,6 +40,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip:hover{border-color:var(--accent)}
 .chip.sel{border-color:var(--accent);background:var(--accent);color:#fff}
 :root[data-theme="dark"] .chip.sel{color:#0E1626}
+.chip.pending{visibility:hidden}
+.chip.just{animation:chipin .35s ease-out}
 .chip.used{opacity:.28;box-shadow:none;pointer-events:none}
 .chip.wrong{animation:shake .4s ease-in-out;border-color:var(--warn);background:var(--warn-soft)}
 @keyframes chipin{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
@@ -56,9 +57,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card.sel{border-color:var(--accent)}
 .card.done{border-color:var(--ok)}
 .card.pop{animation:pop .3s ease-out .38s}
-.card .pic{position:relative;flex:1;min-height:0;background:#ECE8DD;overflow:hidden}
-.card .pic .bg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(22px) saturate(1.1) brightness(1.02);opacity:.55}
-.card .pic .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain} /* contain = never stretched or cropped */
+.pic{position:relative;flex:1;min-height:0;background:#ECE8DD;overflow:hidden}
+.pic .bg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(22px) saturate(1.1) brightness(1.02);opacity:.55}
+.pic .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain} /* contain = never stretched or cropped */
 .badge{position:absolute;left:14px;top:14px;z-index:2;min-width:64px;height:64px;border-radius:32px;padding:0 18px;
   background:var(--ink);color:var(--bg);font-size:40px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .cap{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:700;color:var(--ink)}
@@ -77,6 +78,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 #empty{margin:auto;text-align:center;font-size:44px;color:var(--muted);line-height:1.5}
 #empty button{margin-top:20px;font-size:34px;padding:16px 36px;border-radius:20px;border:0;background:var(--accent);color:#fff;font-weight:700}
 :root[data-theme="dark"] #empty button{color:#0E1626}
+
+/* ---------- quick quiz: only the picture and the sentence ---------- */
+#quiz{display:none;flex:1;min-height:0;gap:56px;align-items:stretch;padding:8px 16px 54px}
+body.quiz #quiz{display:flex}
+body.quiz #words,body.quiz #grid{display:none}
+body.quiz #top{top:auto;bottom:16px;left:52px;width:auto;height:auto;flex-direction:row;align-items:baseline;gap:30px;padding:0}
+#quiz .qpic{flex:0 0 1000px;position:relative;background:var(--card);border-radius:32px;box-shadow:var(--shadow);overflow:hidden}
+#quiz .qpic .pic{position:absolute;inset:0}
+#quiz.enter .qpic{animation:cardin .3s ease-out}
+#quiz .qtext{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;font-size:var(--qf,76px);line-height:1.3;font-weight:600;color:var(--ink)}
+#quiz .qtext p{margin:0}
+.qtext mark{background:var(--accent-soft);color:var(--accent);font-weight:800;border-radius:.2em;padding:0 .16em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.qtext mark.in{animation:hl .45s ease-out}
+@keyframes hl{from{background:transparent;color:var(--ink)}}
+.qtext .gap{display:inline-block;height:.9em;border-bottom:.09em solid var(--accent);margin:0 .14em;opacity:.85}
+.qtext .solo-word{font-size:1.2em;font-weight:800;color:var(--accent);animation:hl .45s ease-out}
+#quiz.solo{flex-direction:column;align-items:center;gap:26px}
+#quiz.solo .qpic{flex:1;width:1500px;max-width:100%}
+#quiz.solo .qtext{flex:none;height:128px;align-items:center;text-align:center;font-size:96px;justify-content:center}
 
 /* ---------- controls (outside the stage, shown on mouse move) ---------- */
 #bar{position:fixed;right:14px;bottom:14px;display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:5}
@@ -103,12 +123,13 @@ body.idle{cursor:none}
 #drop{border:3px dashed var(--line);border-radius:18px;padding:30px;text-align:center;color:var(--muted);margin:10px 0 20px;background:var(--card);transition:.2s}
 #drop.over{border-color:var(--accent);background:var(--accent-soft)}
 #drop b{color:var(--ink);font-size:18px}
-#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .item .th{position:relative;height:130px;border-radius:8px;background:#ECE8DD;overflow:hidden}
 .item .th img{width:100%;height:100%;object-fit:contain}
 .item .n{position:absolute;left:6px;top:6px;background:var(--ink);color:var(--bg);border-radius:12px;font-weight:800;font-size:13px;padding:2px 9px}
 .item input{width:100%;font-size:18px;font-weight:600}
+.item input.sen{font-size:14px;font-weight:400}
 .item .acts{display:flex;gap:6px}.item .acts button{flex:1;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
 .item .acts button:hover{border-color:var(--accent)}
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 18px;margin-top:26px;color:var(--muted);font-size:14px}
@@ -120,14 +141,15 @@ body.idle{cursor:none}
 <body>
 
 <div id="stage">
-  <div id="timer"></div>
-  <div id="top"><span id="unitName"></span><span id="roundInfo"></span></div>
+  <div id="top"><span id="unitName"></span><span id="roundInfo"></span><span id="timerTxt"></span></div>
   <div id="words"></div>
   <div id="grid"></div>
+  <div id="quiz"></div>
   <div id="msg"></div>
 </div>
 
 <div id="bar">
+  <button id="bMode">Quick quiz (Q)</button>
   <button id="bUnit">Unit ▾</button>
   <button id="bEdit">Edit units</button>
   <button id="bTheme">Dark (D)</button>
@@ -146,15 +168,16 @@ body.idle{cursor:none}
     <button class="btn danger" id="unitDel">Delete unit</button>
   </div>
   <div id="drop"><b>Drop pictures here</b> (many at once) · or <button class="btn" id="pick">choose files</button> · or paste an image (⌘V)
-    <div style="margin-top:6px;font-size:14px">Any size or format. Pictures are never stretched. File names become the word (apple-pie.jpg → “apple pie”) — you can edit it.</div>
+    <div style="margin-top:6px;font-size:14px">Any size or format. Pictures are never stretched. File names become the word (apple-pie.jpg → “apple pie”) — you can edit it. Add an example sentence for Quick quiz; put *stars* around the part to highlight (e.g. She *took a break*), or the word itself is highlighted.</div>
     <input type="file" id="file" accept="image/*" multiple hidden></div>
   <div id="items"></div>
   <div class="set">
     <div class="row">
       <label>Pictures per round <select id="oPer" style="min-width:0"><option value="4">4</option><option value="5">5</option><option value="6">6 (recommended)</option></select></label>
-      <label>Timer seconds <input type="number" id="tSec" min="10" max="600" step="5" style="width:90px"></label>
+      <label>Show words <select id="oReveal" style="min-width:0"><option value="all">all at once</option><option value="one">one at a time</option></select></label>
+      <label>Timer (when you press T) <select id="oTimer" style="min-width:0"><option value="1">1 min</option><option value="2">2 min</option><option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option></select></label>
       <label><input type="checkbox" id="oSound"> Sound effects</label>
-      <label><input type="checkbox" id="oSpeak"> Speak the word when matched</label>
+      <label><input type="checkbox" id="oSpeak"> Speak the word &amp; sentence</label>
     </div>
     <div class="row">
       <button class="btn" id="exp">Export backup</button>
@@ -163,9 +186,9 @@ body.idle{cursor:none}
       <span style="color:var(--muted);font-size:14px">Pictures live in this browser only — export a backup now and then.</span>
     </div>
     <div class="keys">
-      <span><kbd>Space</kbd> show / hide word list</span><span>Drag a word onto a picture, or click both</span><span><kbd>→</kbd> <kbd>←</kbd> next / previous round</span>
+      <span><kbd>Space</kbd> show the words (or reveal / next in quiz)</span><span>Drag a word onto a picture, or click both</span><span><kbd>Q</kbd> quick quiz on / off</span><span><kbd>H</kbd> hear word + sentence again</span><span><kbd>Shift</kbd>+<kbd>Space</kbd> hide words again</span><span><kbd>→</kbd> <kbd>←</kbd> next / previous round</span>
       <span><kbd>S</kbd> shuffle &amp; restart</span><span><kbd>R</kbd> restart this round</span>
-      <span><kbd>T</kbd> timer start / stop</span><span><kbd>M</kbd> mute</span>
+      <span><kbd>T</kbd> start / stop a visible timer</span><span><kbd>M</kbd> mute</span>
       <span><kbd>F</kbd> fullscreen</span><span><kbd>D</kbd> dark / light</span>
       <span><kbd>E</kbd> show / hide the menu (units, editor…)</span><span><kbd>Esc</kbd> close editor</span>
     </div>
@@ -177,10 +200,11 @@ body.idle{cursor:none}
 "use strict";
 const $=s=>document.querySelector(s);
 let PER=6;
-let db={units:[],cur:null,settings:{timer:60,sound:true,speak:true,per:6}};
+let db={units:[],cur:null,settings:{timerMin:2,sound:true,speak:true,per:6,reveal:"all"}};
 let anim={cards:false,chips:false},justMatched=null;
-let order=[],round=0,showWords=false,matched=new Set(),used=new Set(),selPic=null,selWord=null,wordOrder=[];
-let timer={raf:0,start:0,dur:0,running:false};
+let mode="match",qi=0,qRev=false,shown=0,justShown=-1;
+let order=[],round=0,matched=new Set(),used=new Set(),selPic=null,selWord=null,wordOrder=[];
+let tm={end:0,run:false,iv:0,shown:false};
 
 /* ---------- storage (IndexedDB, falls back to memory) ---------- */
 const store={
@@ -225,10 +249,13 @@ function tone(freqs,dur,type="sine",vol=.12){
       g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05);t+=dur*.6})}catch(e){}
 }
 const sOk=()=>tone([660,880],.35),sNo=()=>tone([200],.28,"triangle",.1);
-function speak(w){
+function speakSeq(parts){
   if(!db.settings.sound||!db.settings.speak||!window.speechSynthesis)return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)}catch(e){}
+  try{speechSynthesis.cancel();parts.filter(Boolean).forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=i?.85:.9;speechSynthesis.speak(u)})}catch(e){}
 }
+const speak=w=>speakSeq([w]);
+const plainSentence=it=>(it.sentence||"").replace(/\*/g,"").trim();
+const hearItem=it=>it&&speakSeq([it.word,plainSentence(it)]);
 
 /* ---------- rounds ---------- */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -236,13 +263,14 @@ function resetRound(){
   const u=unit();if(!u)return;
   const ids=u.items.map(i=>i.id);
   order=order.filter(id=>ids.includes(id)).concat(ids.filter(id=>!order.includes(id)));
+  if(qi>=order.length)qi=0;
   const rounds=Math.max(1,Math.ceil(order.length/PER));if(round>=rounds)round=rounds-1;
   startRound(false);
 }
 function roundItems(){const u=unit();const m=Object.fromEntries(u.items.map(i=>[i.id,i]));
   return order.slice(round*PER,round*PER+PER).map(id=>m[id]).filter(Boolean)}
 function startRound(keepWords){
-  matched=new Set();used=new Set();selPic=selWord=null;anim.cards=anim.chips=true;if(!keepWords)showWords=false;
+  matched=new Set();used=new Set();selPic=selWord=null;anim.cards=anim.chips=true;if(!keepWords)shown=0;
   wordOrder=shuffle(roundItems().map(i=>i.id));stopTimer();render();
 }
 function go(d){const n=Math.ceil(order.length/PER);const r=round+d;if(r<0||r>=n)return flash(r<0?"This is the first round":"That was the last round — press S to shuffle and start again");round=r;startRound(false)}
@@ -251,9 +279,13 @@ function go(d){const n=Math.ceil(order.length/PER);const r=round+d;if(r<0||r>=n)
 function render(){
   const u=unit(),g=$("#grid"),w=$("#words");
   $("#unitName").textContent=u?u.name:"";
+  if(!u||!u.items.length)mode="match";
+  document.body.classList.toggle("quiz",mode==="quiz");
+  $("#bMode").textContent=mode==="quiz"?"Back to matching (Q)":"Quick quiz (Q)";
   if(!u||!u.items.length){$("#roundInfo").textContent="";w.style.display="none";
     g.innerHTML=`<div id="empty">${u?"This unit has no pictures yet.":"No unit yet."}<br><button id="goEdit">Add pictures</button></div>`;
     $("#goEdit").onclick=openEditor;return}
+  if(mode==="quiz"){renderQuiz();return}
   w.style.display="";g.classList.toggle("enter",anim.cards);w.classList.toggle("enter",anim.chips);anim.cards=anim.chips=false;
   const items=roundItems(),n=items.length,rounds=Math.ceil(order.length/PER);
   $("#roundInfo").textContent=`Round ${round+1} of ${rounds}`;
@@ -266,12 +298,57 @@ function render(){
       <div class="pic"><img class="bg" alt="" src="${it.img}"><img class="fg" alt="" src="${it.img}"></div>
       ${done?`<div class="cap">${esc(it.word)}</div>`:""}</button>`}).join("");
   const wm=Object.fromEntries(items.map(i=>[i.id,i]));
-  if(!showWords)w.innerHTML=`<span class="hint">Look and guess… <b>press Space</b> to show the words</span>`;
-  else w.innerHTML=wordOrder.map((id,i)=>`<button class="chip${used.has(id)?" used":""}${selWord===id?" sel":""}" data-id="${id}" style="animation-delay:${i*40}ms">${esc(wm[id].word||"?")}</button>`).join("");
-  if(showWords){let fs=46;w.style.setProperty("--cf",fs+"px");while(w.scrollHeight>w.clientHeight+1&&fs>26){fs-=2;w.style.setProperty("--cf",fs+"px")}}
-  if(showWords&&matched.size===n&&n>0)flash(round<rounds-1?"All matched! Press → for the next round":"All matched! Press S to shuffle and play again",4000);
+  if(shown<1)w.innerHTML=`<span class="hint">Look and guess… <b>press Space</b> to show the words</span>`;
+  else w.innerHTML=wordOrder.map((id,i)=>`<button class="chip${i>=shown?" pending":""}${i===justShown?" just":""}${used.has(id)?" used":""}${selWord===id?" sel":""}" data-id="${id}" style="animation-delay:${i*40}ms">${esc(wm[id].word||"?")}</button>`).join("");
+  if(shown>0){let fs=46;w.style.setProperty("--cf",fs+"px");while(w.scrollHeight>w.clientHeight+1&&fs>26){fs-=2;w.style.setProperty("--cf",fs+"px")}}
+  if(shown>0&&matched.size===n&&n>0)flash(round<rounds-1?"All matched! Press → for the next round":"All matched! Press S to shuffle and play again",4000);
 }
 let flashT;function flash(t,ms=2200){const m=$("#msg");m.textContent=t;m.classList.add("on");clearTimeout(flashT);flashT=setTimeout(()=>m.classList.remove("on"),ms)}
+
+/* ---------- quick quiz ---------- */
+function qItem(){const u=unit();return u.items.find(i=>i.id===order[qi])}
+function sentenceParts(it){
+  const t=(it.sentence||"").trim();if(!t)return null;
+  const m=t.match(/\*([^*]+)\*/);
+  if(m)return{pre:t.slice(0,m.index),hit:m[1],post:t.slice(m.index+m[0].length).replace(/\*/g,"")};
+  const w=(it.word||"").trim(),i=w?t.toLowerCase().indexOf(w.toLowerCase()):-1;
+  return i>=0?{pre:t.slice(0,i),hit:t.slice(i,i+w.length),post:t.slice(i+w.length)}:{pre:t,hit:"",post:""};
+}
+function renderQuiz(fresh){
+  const q=$("#quiz"),it=qItem();if(!it)return;
+  const parts=sentenceParts(it),solo=!parts;
+  q.className=(solo?"solo ":"")+(anim.cards?"enter":"");anim.cards=false;
+  let text="";
+  if(solo)text=qRev?`<span class="solo-word">${esc(it.word)}</span>`:"";
+  else{
+    const hit=parts.hit?(qRev?`<mark${fresh?' class="in"':""}>${esc(parts.hit)}</mark>`:`<span class="gap" style="width:${Math.max(2.4,parts.hit.length*.52)}em"></span>`):"";
+    text=`<p>${esc(parts.pre)}${hit}${esc(parts.post)}</p>`+(!parts.hit&&qRev?`<p class="solo-word" style="margin-top:.5em">${esc(it.word)}</p>`:"");
+  }
+  q.innerHTML=`<div class="qpic"><div class="pic"><img class="bg" alt="" src="${it.img}"><img class="fg" alt="" src="${it.img}"></div></div><div class="qtext">${text}</div>`;
+  const qt=q.querySelector(".qtext");let fs=solo?96:76;qt.style.setProperty("--qf",fs+"px");
+  while(qt.scrollHeight>qt.clientHeight+1&&fs>34){fs-=4;qt.style.setProperty("--qf",fs+"px")}
+  $("#roundInfo").textContent=`Card ${qi+1} of ${order.length}`;
+}
+function nextQ(d){
+  const n=qi+d;if(n<0||n>=order.length)return flash(n<0?"This is the first card":"That was the last card — S shuffles, Q returns to matching");
+  qi=n;qRev=false;anim.cards=true;renderQuiz();
+}
+function toggleMode(){
+  if(!unit()||!unit().items.length)return;
+  mode=mode==="quiz"?"match":"quiz";qi=0;qRev=false;anim.cards=true;
+  try{speechSynthesis.cancel()}catch(e){}
+  render();flash(mode==="quiz"?"Quick quiz — Space reveals, → next card":"Matching",2000);
+}
+function reveal(hide){
+  if(mode==="quiz"){if(!qRev){qRev=true;renderQuiz(true);hearItem(qItem())}else nextQ(1);return}
+  const n=roundItems().length;
+  if(db.settings.reveal==="one"){
+    if(hide){shown=0;render();return}
+    if(shown<n){shown++;justShown=shown-1;render();justShown=-1;
+      const it=roundItems().find(i=>i.id===wordOrder[shown-1]);if(it)speak(it.word)}
+    else flash("All the words are showing");
+  }else{shown=hide||shown>0?0:n;selWord=null;anim.chips=true;render()}
+}
 
 /* ---------- matching: click picture + click word (either order) ---------- */
 function flyWord(from,card){
@@ -294,7 +371,8 @@ function tryMatch(fromRect){
     setTimeout(()=>{const c2=document.querySelector(`.chip[data-id="${w.id}"]`);if(c2)c2.classList.remove("wrong")},450)}
 }
 $("#grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;
-  const id=c.dataset.id;if(matched.has(id))return;selPic=selPic===id?null:id;render();tryMatch()});
+  const id=c.dataset.id;if(matched.has(id)){hearItem(roundItems().find(i=>i.id===id));return}
+  selPic=selPic===id?null:id;render();tryMatch()});
 /* ---------- drag a word onto a picture (mouse or touch); a plain click still works ---------- */
 let drag=null,justDragged=false;
 const stageScale=()=>Math.min(innerWidth/1920,innerHeight/1080);
@@ -320,15 +398,18 @@ addEventListener("pointercancel",endDrag);
 $("#words").addEventListener("click",e=>{if(justDragged)return;const c=e.target.closest(".chip");if(!c)return;
   const id=c.dataset.id;selWord=selWord===id?null:id;render();tryMatch()});
 
-/* ---------- timer ---------- */
-function stopTimer(){cancelAnimationFrame(timer.raf);timer.running=false;const t=$("#timer");t.classList.remove("on","low");t.style.transform="scaleX(0)"}
+/* ---------- timer: off until you press T; small, in minutes, always visible ---------- */
+function paintTimer(left){
+  const t=$("#timerTxt");if(!tm.shown){t.classList.remove("on","low");return}
+  const sec=Math.ceil(left/1000);t.textContent="⏱ "+Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+  t.classList.add("on");t.classList.toggle("low",sec<=10);
+}
+function stopTimer(){clearInterval(tm.iv);tm.run=false;tm.shown=false;paintTimer(0)}
+function tickTimer(){const left=Math.max(0,tm.end-Date.now());paintTimer(left);
+  if(left<=0){clearInterval(tm.iv);tm.run=false;flash("Time’s up!");tone([520,390],.4,"sine",.1)}}
 function toggleTimer(){
-  if(timer.running)return stopTimer();
-  timer.dur=(db.settings.timer||60)*1000;timer.start=performance.now();timer.running=true;$("#timer").classList.add("on");
-  const tick=()=>{if(!timer.running)return;const f=Math.min(1,(performance.now()-timer.start)/timer.dur);
-    $("#timer").style.transform=`scaleX(${1-f})`;$("#timer").classList.toggle("low",f>.8);
-    if(f<1)timer.raf=requestAnimationFrame(tick);else{timer.running=false;flash("Time’s up — press Space to show the words")}};
-  tick();
+  if(tm.shown)return stopTimer();
+  tm.end=Date.now()+(db.settings.timerMin||2)*60000;tm.run=tm.shown=true;tm.iv=setInterval(tickTimer,250);tickTimer();
 }
 
 /* ---------- editor ---------- */
@@ -339,16 +420,17 @@ function renderEditor(){
   const u=unit();$("#items").innerHTML=u?u.items.map((it,i)=>`<div class="item" data-id="${it.id}">
     <div class="th"><span class="n">${i+1}</span><img alt="" src="${it.img}"></div>
     <input type="text" value="${esc(it.word)}" placeholder="Type the word" data-k="word">
+    <input type="text" class="sen" value="${esc(it.sentence||"")}" placeholder="Example sentence (optional)" data-k="sentence">
     <div class="acts"><button data-a="l" title="Move earlier">←</button><button data-a="r" title="Move later">→</button><button data-a="d" title="Delete">✕</button></div></div>`).join(""):"";
-  $("#tSec").value=db.settings.timer;$("#oPer").value=db.settings.per||6;$("#oSound").checked=db.settings.sound;$("#oSpeak").checked=db.settings.speak;
+  $("#oTimer").value=db.settings.timerMin||2;$("#oReveal").value=db.settings.reveal||"all";$("#oPer").value=db.settings.per||6;$("#oSound").checked=db.settings.sound;$("#oSpeak").checked=db.settings.speak;
 }
 $("#unitSel").onchange=e=>{db.cur=e.target.value;order=[];round=0;store.save();renderEditor();resetRound()};
 $("#unitNew").onclick=()=>{const n=prompt("Unit name (e.g. Unit 3 – Food):");if(!n)return;const u={id:uid(),name:n.trim(),items:[]};db.units.push(u);db.cur=u.id;order=[];round=0;store.save();renderEditor();resetRound()};
 $("#unitRen").onclick=()=>{const u=unit();if(!u)return;const n=prompt("Rename unit:",u.name);if(!n)return;u.name=n.trim();store.save();renderEditor()};
 $("#unitDel").onclick=()=>{const u=unit();if(!u||!confirm(`Delete “${u.name}” and all its pictures?`))return;
   db.units=db.units.filter(x=>x!==u);if(!db.units.length)db.units.push({id:uid(),name:"My first unit",items:[]});db.cur=db.units[0].id;order=[];round=0;store.save();renderEditor();resetRound()};
-$("#items").addEventListener("input",e=>{const it=e.target.closest(".item");if(!it||e.target.dataset.k!=="word")return;
-  const x=unit().items.find(i=>i.id===it.dataset.id);x.word=e.target.value;store.save()});
+$("#items").addEventListener("input",e=>{const it=e.target.closest(".item"),k=e.target.dataset.k;if(!it||!k)return;
+  const x=unit().items.find(i=>i.id===it.dataset.id);x[k]=e.target.value;store.save()});
 $("#items").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const id=b.closest(".item").dataset.id,u=unit(),i=u.items.findIndex(x=>x.id===id);
   if(b.dataset.a==="d")u.items.splice(i,1);
   else{const j=b.dataset.a==="l"?i-1:i+1;if(j<0||j>=u.items.length)return;[u.items[i],u.items[j]]=[u.items[j],u.items[i]];order=[]}
@@ -363,7 +445,8 @@ addEventListener("dragover",e=>e.preventDefault());addEventListener("drop",e=>{e
 addEventListener("paste",e=>{if(!$("#editor").classList.contains("open"))return;
   const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith("image/"));if(fs.length){e.preventDefault();addFiles(fs)}});
 $("#edDone").onclick=closeEditor;
-$("#tSec").onchange=e=>{db.settings.timer=Math.min(600,Math.max(10,+e.target.value||60));store.save()};
+$("#oTimer").onchange=e=>{db.settings.timerMin=+e.target.value;store.save()};
+$("#oReveal").onchange=e=>{db.settings.reveal=e.target.value;store.save()};
 $("#oPer").onchange=e=>{db.settings.per=PER=+e.target.value;round=0;store.save();resetRound()};
 $("#oSound").onchange=e=>{db.settings.sound=e.target.checked;store.save()};
 $("#oSpeak").onchange=e=>{db.settings.speak=e.target.checked;store.save()};
@@ -379,6 +462,7 @@ $("#impFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(
 $("#bUnit").onclick=()=>{const u=unit();const names=db.units.map((x,i)=>`${i+1}. ${x.name}`).join("\n");
   const a=prompt("Choose a unit by number:\n"+names);const i=parseInt(a)-1;if(db.units[i]){db.cur=db.units[i].id;order=[];round=0;store.save();resetRound()}};
 $("#bEdit").onclick=openEditor;
+$("#bMode").onclick=toggleMode;
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("pm-theme",t)}catch(e){}$("#bTheme").textContent=t==="dark"?"Light (D)":"Dark (D)"}
 const toggleTheme=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 $("#bTheme").onclick=toggleTheme;
@@ -391,11 +475,14 @@ addEventListener("keydown",e=>{
   if(ed){if(e.key==="Escape")closeEditor();return}
   if(e.target.tagName==="INPUT")return;
   switch(e.key){
-    case " ":case "Enter":e.preventDefault();showWords=!showWords;selWord=null;anim.chips=true;render();break;
-    case "ArrowRight":case "PageDown":go(1);break;
-    case "ArrowLeft":case "PageUp":go(-1);break;
-    case "s":case "S":{const u=unit();if(!u)break;order=shuffle(u.items.map(i=>i.id));round=0;startRound(false);flash("Shuffled — starting again");break}
-    case "r":case "R":startRound(false);break;
+    case " ":case "Enter":e.preventDefault();if(unit()&&unit().items.length)reveal(e.shiftKey);break;
+    case "ArrowRight":case "PageDown":mode==="quiz"?nextQ(1):go(1);break;
+    case "ArrowLeft":case "PageUp":mode==="quiz"?nextQ(-1):go(-1);break;
+    case "s":case "S":{const u=unit();if(!u)break;order=shuffle(u.items.map(i=>i.id));round=0;qi=0;qRev=false;
+      if(mode==="quiz"){anim.cards=true;render()}else startRound(false);flash("Shuffled — starting again");break}
+    case "r":case "R":if(mode==="quiz"){qi=0;qRev=false;anim.cards=true;render()}else startRound(false);break;
+    case "q":case "Q":toggleMode();break;
+    case "h":case "H":if(mode==="quiz")hearItem(qItem());break;
     case "t":case "T":toggleTimer();break;
     case "m":case "M":db.settings.sound=!db.settings.sound;store.save();flash(db.settings.sound?"Sound on":"Sound off");break;
     case "f":case "F":toggleFull();break;
@@ -414,7 +501,7 @@ let idleT;addEventListener("mousemove",()=>{document.body.classList.remove("idle
 (async()=>{
   let th="light";try{th=localStorage.getItem("pm-theme")||"light"}catch(e){}setTheme(th);
   const saved=await store.load();
-  if(saved&&Array.isArray(saved.units)&&saved.units.length){db=Object.assign(db,saved);db.settings=Object.assign({timer:60,sound:true,speak:true,per:6},saved.settings)}
+  if(saved&&Array.isArray(saved.units)&&saved.units.length){db=Object.assign(db,saved);db.settings=Object.assign({timerMin:2,sound:true,speak:true,per:6,reveal:"all"},saved.settings)}
   else{db.units=[{id:uid(),name:"My first unit",items:[]}];db.cur=db.units[0].id}
   if(!unit())db.cur=db.units[0].id;
   window.__pm={db:()=>db,addFiles};
