@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading lesson: Past forms</title>
+<style>
+  :root{
+    --bg:#FAF6EC;      /* warm off-white */
+    --ink:#14110F;     /* near-black, 17:1 on bg */
+    --accent:#0B3FA8;  /* deep blue, 8.5:1 on bg */
+    --mute:#857F73;    /* counter and list numbers only */
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Arial,Helvetica,sans-serif}
+  body{display:flex;align-items:center;justify-content:center;overflow:hidden;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+
+  /* Fixed 16:9 stage; 1u = 1% of stage width. Scales to any window. */
+  .stage{
+    --u:min(1vw,1.77778vh);
+    position:relative;overflow:hidden;
+    width:calc(var(--u)*100);height:calc(var(--u)*56.25);
+    font-size:calc(var(--u)*3.6);line-height:1.25;
+    background:var(--bg);
+  }
+  .stage:focus{outline:none}
+  .stage:focus-visible{outline:calc(var(--u)*.4) solid var(--accent);outline-offset:calc(var(--u)*-.7)}
+
+  .slide{
+    position:absolute;inset:0;
+    padding:calc(var(--u)*4) calc(var(--u)*5) calc(var(--u)*4);
+    opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s;
+  }
+  .slide.active{opacity:1;visibility:visible}
+
+  h1{margin:0;font-size:calc(var(--u)*5.2);line-height:1.1;font-weight:700}
+  .sub{margin:calc(var(--u)*1.2) 0 0}
+  .head{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:calc(var(--u)*4)}
+  .head .sub{margin:0}
+
+  .a{color:var(--accent)}
+  b,strong{font-weight:700}
+
+  /* Reveal steps */
+  .reveal{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+  .reveal.on{opacity:1;visibility:visible}
+
+  /* Slide 1 */
+  ol.lines{margin:calc(var(--u)*2.2) 0 0;padding:0 0 0 1.5em}
+  ol.lines li{margin:.14em 0}
+  ol.lines li::marker{color:var(--mute)}
+  .slot{display:inline-grid}
+  .slot>*{grid-area:1/1}
+  .slot .ans{color:var(--accent);font-weight:700}
+  .slot.done .gap{visibility:hidden}
+  .labels{margin-top:calc(var(--u)*1.6)}
+  .labels p{margin:.1em 0}
+  .labels .a{font-weight:700}
+
+  /* Slide 2 */
+  ul.rows{list-style:none;margin:calc(var(--u)*2.6) 0 0;padding:0}
+  ul.rows li{display:grid;grid-template-columns:calc(var(--u)*28) 1fr;column-gap:calc(var(--u)*2);margin:.3em 0}
+  ul.rows .w{color:var(--accent);font-weight:700}
+
+  /* Slide 3 */
+  table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:calc(var(--u)*4)}
+  th,td{text-align:left;vertical-align:top;padding:.3em calc(var(--u)*1.6) .3em 0}
+  th{border-bottom:calc(var(--u)*.3) solid var(--ink);font-weight:700}
+  td{color:var(--accent);font-weight:700;padding-top:.6em}
+
+  /* Slide 4 */
+  .qa{margin-top:calc(var(--u)*1.8)}
+  .qa div{margin:0 0 .4em}
+  .qa p{margin:0}
+  .qa .q{color:var(--accent);font-weight:700}
+  .qa .ans{padding-left:1.1em}
+
+  /* Slide 5 */
+  .big{font-size:calc(var(--u)*4.4);line-height:1.3;margin:0}
+  .frame{margin-top:calc(var(--u)*7);color:var(--accent);font-weight:700}
+  .example{margin-top:calc(var(--u)*4)}
+
+  .counter{position:absolute;right:calc(var(--u)*2);bottom:calc(var(--u)*1.2);
+    font-size:calc(var(--u)*1.6);color:var(--mute);pointer-events:none}
+
+  /* Invisible edge click zones for touch screens */
+  .zone{position:absolute;top:0;bottom:0;width:14%;z-index:5}
+  .zone.left{left:0;cursor:w-resize}
+  .zone.right{right:0}
+
+  @media (prefers-reduced-motion:reduce){
+    .slide,.reveal{transition:none}
+  }
+
+  @media print{
+    @page{size:297mm 167mm;margin:0}
+    html,body{height:auto;overflow:visible;display:block;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .stage{--u:calc(297mm/100);width:297mm;height:auto;overflow:visible}
+    .slide{position:relative;inset:auto;height:167mm;overflow:hidden;
+      opacity:1;visibility:visible;transition:none;
+      break-after:page;page-break-after:always}
+    .slide:last-of-type{break-after:auto;page-break-after:auto}
+    .reveal{opacity:1!important;visibility:visible!important}
+    .slot .gap{visibility:hidden}
+    .zone,.counter{display:none}
+  }
+</style>
+</head>
+<body>
+<main class="stage" id="stage" tabindex="0" aria-label="Classroom slides">
+
+  <section class="slide" aria-label="Slide 1">
+    <div class="head">
+      <h1>Past forms</h1>
+      <p class="sub">Write the past form.</p>
+    </div>
+    <ol class="lines">
+      <li>A farmer <span class="slot"><span class="gap">___</span><span class="ans reveal" data-swap>discovered</span></span> (discover) an old city.</li>
+      <li>Tourists <span class="slot"><span class="gap">___</span><span class="ans reveal" data-swap>visited</span></span> (visit) the temple.</li>
+      <li>The government <span class="slot"><span class="gap">___</span><span class="ans reveal" data-swap>wanted</span></span> (want) to protect it.</li>
+      <li>People <span class="slot"><span class="gap">___</span><span class="ans reveal" data-swap>built</span></span> (build) temples long ago.</li>
+      <li>An archaeologist <span class="slot"><span class="gap">___</span><span class="ans reveal" data-swap>found</span></span> (find) old coins.</li>
+      <li>Many tourists <span class="slot"><span class="gap">___</span><span class="ans reveal" data-swap>came</span></span> (come) to Fez.</li>
+    </ol>
+    <div class="labels reveal">
+      <p>regular: <span class="a">discovered, visited, wanted</span></p>
+      <p>irregular: <span class="a">built, found, came</span></p>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Slide 2">
+    <h1>Six words</h1>
+    <ul class="rows">
+      <li><span class="w">altitude</span><span class="reveal">how high above the sea</span></li>
+      <li><span class="w">monument</span><span class="reveal">an old, important building</span></li>
+      <li><span class="w">shrine</span><span class="reveal">a small holy place</span></li>
+      <li><span class="w">ruins</span><span class="reveal">what is left of an old city</span></li>
+      <li><span class="w">archaeologist</span><span class="reveal">studies old things in the ground</span></li>
+      <li><span class="w">pollution</span><span class="reveal">dirt in air, water or land</span></li>
+    </ul>
+  </section>
+
+  <section class="slide" aria-label="Slide 3">
+    <h1>Model: take notes</h1>
+    <p class="sub">Notes only. No sentences.</p>
+    <table>
+      <colgroup>
+        <col style="width:20%"><col style="width:19%"><col style="width:14%"><col style="width:19%"><col style="width:28%">
+      </colgroup>
+      <thead>
+        <tr><th>Name</th><th>Country</th><th>Type</th><th>Age</th><th>Why important</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="reveal">Volubilis</td>
+          <td class="reveal">Morocco</td>
+          <td class="reveal">ruins</td>
+          <td class="reveal">2,000+ years</td>
+          <td class="reveal">Roman ruins, mosaics</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide" aria-label="Slide 4">
+    <h1>Model: ask your partner</h1>
+    <div class="qa">
+      <div><p class="q">What is the name of your place?</p><p class="ans reveal">Volubilis.</p></div>
+      <div><p class="q">Where is it?</p><p class="ans reveal">It is in Morocco.</p></div>
+      <div><p class="q">How old is it?</p><p class="ans reveal">More than 2,000 years.</p></div>
+      <div><p class="q">Why is it important?</p><p class="ans reveal">It is important because it has Roman ruins.</p></div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Slide 5">
+    <h1>Compare with Morocco</h1>
+    <p class="big frame">___ is like ___ because both are ___.</p>
+    <p class="big example reveal"><b class="a">Machu Picchu</b> is like <b class="a">Volubilis</b> because both are <b class="a">ancient ruins</b>.</p>
+  </section>
+
+  <div class="zone left" aria-hidden="true"></div>
+  <div class="zone right" aria-hidden="true"></div>
+  <div class="counter" id="counter" aria-hidden="true"></div>
+</main>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter = document.getElementById('counter');
+  var stage = document.getElementById('stage');
+  var steps = slides.map(function(s){ return Array.prototype.slice.call(s.querySelectorAll('.reveal')); });
+  var shown = slides.map(function(){ return 0; });
+  var cur = 0;
+
+  function setReveal(el, on){
+    el.classList.toggle('on', on);
+    if (el.hasAttribute('data-swap')) el.parentNode.classList.toggle('done', on);
+  }
+  function render(i, count){
+    steps[i].forEach(function(el, k){ setReveal(el, k < count); });
+    shown[i] = count;
+  }
+  function go(i, all){
+    slides[cur].classList.remove('active');
+    cur = i;
+    render(cur, all ? steps[cur].length : 0);
+    slides[cur].classList.add('active');
+    counter.textContent = (cur + 1) + ' / ' + slides.length;
+  }
+  function next(){
+    if (shown[cur] < steps[cur].length){ render(cur, shown[cur] + 1); }
+    else if (cur < slides.length - 1){ go(cur + 1, false); }
+  }
+  function prev(){
+    if (shown[cur] > 0){ render(cur, shown[cur] - 1); }
+    else if (cur > 0){ go(cur - 1, true); }
+  }
+  function fullscreen(){
+    if (document.fullscreenElement){ document.exitFullscreen(); }
+    else if (document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  }
+
+  document.addEventListener('click', function(e){
+    if (e.target.closest && e.target.closest('.zone.left')) prev(); else next();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key, handled = true;
+    if (k === 'ArrowRight' || k === ' ' || k === 'Spacebar' || k === 'PageDown') next();
+    else if (k === 'ArrowLeft' || k === 'PageUp') prev();
+    else if (k === 'f' || k === 'F') fullscreen();
+    else if (k === 'Home') go(0, false);
+    else if (k === 'End') go(slides.length - 1, false);
+    else handled = false;
+    if (handled) e.preventDefault();
+  });
+
+  go(0, false);
+})();
+</script>
+</body>
+</html>
