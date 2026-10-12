@@ -20,6 +20,7 @@
   }
   body[data-deck="education"]{ --accent:#6B2FA0; }
   body[data-deck="unit1"]{ --accent:#9C2F6B; }
+  body[data-deck="values"]{ --accent:#556B00; }
 
   *{ box-sizing:border-box; }
   html,body{ height:100%; margin:0; }
@@ -36,19 +37,19 @@
     position:absolute; inset:0; display:flex; flex-direction:column;
     align-items:center; justify-content:center; gap:5vh; padding:4vh 5vw;
   }
-  #menu h1{ margin:0; font-size:clamp(36px,6vw,84px); font-weight:800; text-align:center; }
-  .cards{ display:flex; gap:3vw; width:100%; max-width:1300px; }
+  #menu h1{ margin:0; font-size:clamp(34px,5vw,72px); font-weight:800; text-align:center; }
+  .cards{ display:grid; grid-template-columns:1fr 1fr; gap:2.2vh 2.5vw; width:100%; max-width:1300px; }
   .card{
     flex:1; background:var(--panel); border:3px solid var(--line); color:var(--ink);
-    border-radius:28px; padding:4vh 2.5vw; text-align:left;
+    border-radius:24px; padding:2.4vh 2.2vw; text-align:left;
     display:flex; flex-direction:column; gap:1.5vh;
   }
   .card:hover,.card:focus-visible{ border-color:var(--c); outline:none; transform:translateY(-4px); }
   .card small{ color:var(--c); }
   .card small{ font-size:clamp(16px,1.8vw,26px); font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--c); }
-  .card b{ font-size:clamp(28px,4vw,60px); line-height:1.1; }
+  .card b{ font-size:clamp(24px,3.2vw,50px); line-height:1.1; }
   .card.first{ border-color:var(--c); }
-  @media (max-width:700px){ .cards{ flex-direction:column; } }
+  @media (max-width:700px){ .cards{ grid-template-columns:1fr; } }
 
   /* ---------- deck ---------- */
   #deck{ position:absolute; inset:0; display:none; flex-direction:column; }
@@ -297,6 +298,26 @@
     { word:'reliable',    syll:['re','li','a','ble'],          st:1, snd:'aɪ',  colloc:'a reliable friend',   ex:'Nadia is <b>a reliable friend</b>.' }
   ];
 
+  /* 2nd Bac · Unit 6 "Cultural Issues and Values". Altruism, citizenship, initiative, tolerance, intolerance,
+     coexistence, cooperation, equity, stereotype, multiculturalism come from Moroccan 2 Bac unit glossaries;
+     value, belief, respect, prejudice were added to round out the unit. */
+  const VALUES = [
+    { word:'value',            syll:['val','ue'],                           st:0, snd:'v',   colloc:'core values',               ex:'Honesty is one of our <b>core values</b>.' },
+    { word:'belief',           syll:['be','lief'],                          st:1, snd:'iː',  colloc:'religious beliefs',         ex:'We respect everyone\'s <b>religious beliefs</b>.' },
+    { word:'respect',          syll:['re','spect'],                         st:1, snd:'ɪ',   colloc:'show respect',              ex:'Students <b>show respect</b> to their teachers.' },
+    { word:'tolerance',        syll:['tol','er','ance'],                    st:0, snd:'ɒ',   colloc:'religious tolerance',       ex:'Morocco is known for <b>religious tolerance</b>.' },
+    { word:'intolerance',      syll:['in','tol','er','ance'],               st:1, snd:'ɒ',   colloc:'fight intolerance',         ex:'Schools help <b>fight intolerance</b>.' },
+    { word:'prejudice',        syll:['prej','u','dice'],                    st:0, snd:'dʒ',  colloc:'overcome prejudice',        ex:'We must <b>overcome prejudice</b>.' },
+    { word:'stereotype',       syll:['ster','e','o','type'],                st:0, snd:'aɪ',  colloc:'challenge stereotypes',     ex:'Travel helps us <b>challenge stereotypes</b>.' },
+    { word:'multiculturalism', syll:['mul','ti','cul','tur','al','ism'],    st:2, snd:'tʃ',  colloc:'promote multiculturalism',  ex:'The city aims to <b>promote multiculturalism</b>.' },
+    { word:'coexistence',      syll:['co','ex','is','tence'],               st:2, snd:'z',   colloc:'peaceful coexistence',      ex:'Different faiths live in <b>peaceful coexistence</b>.' },
+    { word:'cooperation',      syll:['co','op','er','a','tion'],            st:3, snd:'eɪ',  colloc:'international cooperation', ex:'Climate change needs <b>international cooperation</b>.' },
+    { word:'altruism',         syll:['al','tru','ism'],                     st:0, snd:'æ',   colloc:'an act of altruism',        ex:'Giving blood is <b>an act of altruism</b>.' },
+    { word:'citizenship',      syll:['cit','i','zen','ship'],               st:0, snd:'ʃ',   colloc:'active citizenship',        ex:'Volunteering shows <b>active citizenship</b>.' },
+    { word:'initiative',       syll:['i','ni','tia','tive'],                st:1, snd:'ʃ',   colloc:'take the initiative',       ex:'She decided to <b>take the initiative</b>.' },
+    { word:'equity',           syll:['eq','ui','ty'],                       st:0, snd:'kw',  colloc:'social equity',             ex:'We need <b>social equity</b> in every school.' }
+  ];
+
   const EDUCATION = [
     { word:'skill',         syll:['skill'],                      st:0, snd:'ɪ',   colloc:'practical skills',        ex:'Teamwork builds <b>practical skills</b>.' },
     { word:'education',     syll:['ed','u','ca','tion'],         st:2, snd:'dʒ',  colloc:'higher education',        ex:'She dreams of <b>higher education</b>.' },
@@ -349,6 +370,7 @@
   const DECKS = [
     { id:'heritage',  grade:'1st Bac', name:'Cultural Heritage', words:HERITAGE,  color:'#0B4FB3' },
     { id:'education', grade:'2nd Bac', name:'Education',         words:EDUCATION, color:'#6B2FA0' },
+    { id:'values',    grade:'2nd Bac · Unit 6', name:'Cultural Issues and Values', words:VALUES, color:'#556B00' },
     { id:'unit1',     grade:'CCSF 1', name:'Unit 1', sub:'Myself and Others', words:MYSELF, exprs:EXPRS, color:'#9C2F6B' },
     { id:'verbs',     grade:'Game',    name:'Irregular Verbs',   words:VERBS,     color:'#006D77', kind:'game' }
   ];
