@@ -21,6 +21,7 @@
   body[data-deck="education"]{ --accent:#6B2FA0; }
   body[data-deck="unit1"]{ --accent:#9C2F6B; }
   body[data-deck="values"]{ --accent:#556B00; }
+  body[data-deck="edu1"]{ --accent:#8A5A00; }
 
   *{ box-sizing:border-box; }
   html,body{ height:100%; margin:0; }
@@ -141,6 +142,7 @@
   }
   .sent p{ margin:0; font-size:clamp(28px,4.4vw,70px); line-height:1.4; font-weight:400; }
   .sent b{ color:var(--accent); font-weight:700; }
+  .sent mark{ background:color-mix(in srgb, var(--accent) 16%, #fff); color:var(--ink); padding:.02em .22em; border-radius:.25em; }
 
   .say{
     position:absolute; top:2vh; right:2vw; width:clamp(48px,5vw,80px); height:clamp(48px,5vw,80px);
@@ -303,19 +305,40 @@
      value, belief, respect, prejudice were added to round out the unit. */
   const VALUES = [
     { word:'value',            syll:['val','ue'],                           st:0, snd:'v',   colloc:'core values',               ex:'Honesty is one of our <b>core values</b>.' },
-    { word:'belief',           syll:['be','lief'],                          st:1, snd:'iː',  colloc:'religious beliefs',         ex:'We respect everyone\'s <b>religious beliefs</b>.' },
-    { word:'respect',          syll:['re','spect'],                         st:1, snd:'ɪ',   colloc:'show respect',              ex:'Students <b>show respect</b> to their teachers.' },
-    { word:'tolerance',        syll:['tol','er','ance'],                    st:0, snd:'ɒ',   colloc:'religious tolerance',       ex:'Morocco is known for <b>religious tolerance</b>.' },
-    { word:'intolerance',      syll:['in','tol','er','ance'],               st:1, snd:'ɒ',   colloc:'fight intolerance',         ex:'Schools help <b>fight intolerance</b>.' },
-    { word:'prejudice',        syll:['prej','u','dice'],                    st:0, snd:'dʒ',  colloc:'overcome prejudice',        ex:'We must <b>overcome prejudice</b>.' },
-    { word:'stereotype',       syll:['ster','e','o','type'],                st:0, snd:'aɪ',  colloc:'challenge stereotypes',     ex:'Travel helps us <b>challenge stereotypes</b>.' },
-    { word:'multiculturalism', syll:['mul','ti','cul','tur','al','ism'],    st:2, snd:'tʃ',  colloc:'promote multiculturalism',  ex:'The city aims to <b>promote multiculturalism</b>.' },
-    { word:'coexistence',      syll:['co','ex','is','tence'],               st:2, snd:'z',   colloc:'peaceful coexistence',      ex:'Different faiths live in <b>peaceful coexistence</b>.' },
-    { word:'cooperation',      syll:['co','op','er','a','tion'],            st:3, snd:'eɪ',  colloc:'international cooperation', ex:'Climate change needs <b>international cooperation</b>.' },
-    { word:'altruism',         syll:['al','tru','ism'],                     st:0, snd:'æ',   colloc:'an act of altruism',        ex:'Giving blood is <b>an act of altruism</b>.' },
-    { word:'citizenship',      syll:['cit','i','zen','ship'],               st:0, snd:'ʃ',   colloc:'active citizenship',        ex:'Volunteering shows <b>active citizenship</b>.' },
-    { word:'initiative',       syll:['i','ni','tia','tive'],                st:1, snd:'ʃ',   colloc:'take the initiative',       ex:'She decided to <b>take the initiative</b>.' },
-    { word:'equity',           syll:['eq','ui','ty'],                       st:0, snd:'kw',  colloc:'social equity',             ex:'We need <b>social equity</b> in every school.' }
+    { word:'belief',           syll:['be','lief'],                          st:1, snd:'iː',  colloc:'religious beliefs',         ex:'Our <mark>core values</mark> include respect for <b>religious beliefs</b>.' },
+    { word:'respect',          syll:['re','spect'],                         st:1, snd:'ɪ',   colloc:'show respect',              ex:'We <b>show respect</b> for <mark>religious beliefs</mark>.' },
+    { word:'tolerance',        syll:['tol','er','ance'],                    st:0, snd:'ɒ',   colloc:'religious tolerance',       ex:'<b>Religious tolerance</b> means we <mark>show respect</mark>.' },
+    { word:'intolerance',      syll:['in','tol','er','ance'],               st:1, snd:'ɒ',   colloc:'fight intolerance',         ex:'We <b>fight intolerance</b> by teaching <mark>religious tolerance</mark>.' },
+    { word:'prejudice',        syll:['prej','u','dice'],                    st:0, snd:'dʒ',  colloc:'overcome prejudice',        ex:'To <b>overcome prejudice</b>, we must <mark>fight intolerance</mark>.' },
+    { word:'stereotype',       syll:['ster','e','o','type'],                st:0, snd:'aɪ',  colloc:'challenge stereotypes',     ex:'Travel helps us <b>challenge stereotypes</b> and <mark>overcome prejudice</mark>.' },
+    { word:'multiculturalism', syll:['mul','ti','cul','tur','al','ism'],    st:2, snd:'tʃ',  colloc:'promote multiculturalism',  ex:'We <b>promote multiculturalism</b> when we <mark>challenge stereotypes</mark>.' },
+    { word:'coexistence',      syll:['co','ex','is','tence'],               st:2, snd:'z',   colloc:'peaceful coexistence',      ex:'<b>Peaceful coexistence</b> needs <mark>religious tolerance</mark>.' },
+    { word:'cooperation',      syll:['co','op','er','a','tion'],            st:3, snd:'eɪ',  colloc:'international cooperation', ex:'<b>International cooperation</b> supports <mark>peaceful coexistence</mark>.' },
+    { word:'altruism',         syll:['al','tru','ism'],                     st:0, snd:'æ',   colloc:'an act of altruism',        ex:'Kindness, one of our <mark>core values</mark>, leads to <b>an act of altruism</b>.' },
+    { word:'citizenship',      syll:['cit','i','zen','ship'],               st:0, snd:'ʃ',   colloc:'active citizenship',        ex:'<b>Active citizenship</b> includes <mark>an act of altruism</mark>.' },
+    { word:'initiative',       syll:['i','ni','tia','tive'],                st:1, snd:'ʃ',   colloc:'take the initiative',       ex:'Young people <b>take the initiative</b> to show <mark>active citizenship</mark>.' },
+    { word:'equity',           syll:['eq','ui','ty'],                       st:0, snd:'kw',  colloc:'social equity',             ex:'<b>Social equity</b> helps us <mark>promote multiculturalism</mark>.' }
+  ];
+
+  /* 1st Bac · Unit 2 "Education". Words from Gateway 1 Unit 2 (school buildings, subjects, activities, equipment)
+     and English File education vocabulary (pupil, university, exam verbs, school types). Each sentence recycles
+     collocations taught earlier (<mark>). */
+  const EDU1 = [
+    { word:'subject',     syll:['sub','ject'],                 st:0, snd:'ʌ',  colloc:'favourite subject',        ex:'Biology is my <b>favourite subject</b>.' },
+    { word:'exam',        syll:['ex','am'],                    st:1, snd:'z',  colloc:'pass an exam',             ex:'I want to <b>pass an exam</b> in my <mark>favourite subject</mark>.' },
+    { word:'fail',        syll:['fail'],                       st:0, snd:'eɪ', colloc:'fail an exam',             ex:'You can <b>fail an exam</b> even in your <mark>favourite subject</mark>.' },
+    { word:'revise',      syll:['re','vise'],                  st:1, snd:'aɪ', colloc:'revise for an exam',       ex:'I <b>revise for an exam</b> so I don\'t <mark>fail an exam</mark>.' },
+    { word:'homework',    syll:['home','work'],                st:0, snd:'əʊ', colloc:'do your homework',         ex:'Always <b>do your homework</b> and <mark>revise for an exam</mark>.' },
+    { word:'pupil',       syll:['pu','pil'],                   st:0, snd:'juː',colloc:'a primary school pupil',   ex:'Teach each <b>primary school pupil</b> to <mark>revise for an exam</mark>.' },
+    { word:'classroom',   syll:['class','room'],               st:0, snd:'ɑː', colloc:'a crowded classroom',      ex:'It is hard to <mark>revise for an exam</mark> in <b>a crowded classroom</b>.' },
+    { word:'library',     syll:['li','brar','y'],              st:0, snd:'aɪ', colloc:'the school library',       ex:'You can <mark>do your homework</mark> in <b>the school library</b>.' },
+    { word:'laboratory',  syll:['la','bor','a','to','ry'],     st:1, snd:'ɒ',  colloc:'a science laboratory',     ex:'We study our <mark>favourite subject</mark> in <b>a science laboratory</b>.' },
+    { word:'cafeteria',   syll:['caf','e','te','ri','a'],      st:2, snd:'ɪə', colloc:'the school cafeteria',     ex:'After studying in <mark>the school library</mark>, we eat in <b>the school cafeteria</b>.' },
+    { word:'secondary',   syll:['sec','ond','ar','y'],         st:0, snd:'ə',  colloc:'secondary school',         ex:'A <mark>primary school pupil</mark> moves to <b>secondary school</b> at twelve.' },
+    { word:'university',  syll:['u','ni','ver','si','ty'],     st:2, snd:'ɜː', colloc:'go to university',         ex:'After <mark>secondary school</mark>, he wants to <b>go to university</b>.' },
+    { word:'boarding school', syll:['board','ing','school'],   st:0, snd:'ɔː', colloc:'attend a boarding school', ex:'A <mark>primary school pupil</mark> can also <b>attend a boarding school</b>.' },
+    { word:'field trip',  syll:['field','trip'],               st:0, snd:'iː', colloc:'go on a field trip',       ex:'Our class will <b>go on a field trip</b> to <mark>a science laboratory</mark>.' },
+    { word:'equipment',   syll:['e','quip','ment'],            st:1, snd:'kw', colloc:'classroom equipment',      ex:'Good <b>classroom equipment</b> helps us <mark>pass an exam</mark>.' }
   ];
 
   const EDUCATION = [
@@ -369,6 +392,7 @@
   // Cultural heritage first.
   const DECKS = [
     { id:'heritage',  grade:'1st Bac', name:'Cultural Heritage', words:HERITAGE,  color:'#0B4FB3' },
+    { id:'edu1',      grade:'1st Bac · Unit 2', name:'Education', words:EDU1, color:'#8A5A00' },
     { id:'education', grade:'2nd Bac', name:'Education',         words:EDUCATION, color:'#6B2FA0' },
     { id:'values',    grade:'2nd Bac · Unit 6', name:'Cultural Issues and Values', words:VALUES, color:'#556B00' },
     { id:'unit1',     grade:'CCSF 1', name:'Unit 1', sub:'Myself and Others', words:MYSELF, exprs:EXPRS, color:'#9C2F6B' },
