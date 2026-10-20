@@ -23,6 +23,7 @@
   body[data-deck="values"]{ --accent:#556B00; }
   body[data-deck="edu1"]{ --accent:#8A5A00; }
   body[data-deck="gw"]{ --accent:#6B4423; }
+  body[data-deck="women"]{ --accent:#4A4A8A; }
 
   *{ box-sizing:border-box; }
   html,body{ height:100%; margin:0; }
@@ -40,7 +41,7 @@
     align-items:center; justify-content:center; gap:5vh; padding:4vh 5vw;
   }
   #menu h1{ margin:0; font-size:clamp(34px,5vw,72px); font-weight:800; text-align:center; }
-  .cards{ display:grid; grid-template-columns:1fr 1fr; gap:2.2vh 2.5vw; width:100%; max-width:1300px; }
+  .cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:2.2vh 2vw; width:100%; max-width:1500px; }
   .card{
     flex:1; background:var(--panel); border:3px solid var(--line); color:var(--ink);
     border-radius:24px; padding:2.4vh 2.2vw; text-align:left;
@@ -49,7 +50,7 @@
   .card:hover,.card:focus-visible{ border-color:var(--c); outline:none; transform:translateY(-4px); }
   .card small{ color:var(--c); }
   .card small{ font-size:clamp(16px,1.8vw,26px); font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--c); }
-  .card b{ font-size:clamp(24px,3.2vw,50px); line-height:1.1; }
+  .card b{ font-size:clamp(22px,2.6vw,42px); line-height:1.1; }
   .card.first{ border-color:var(--c); }
   @media (max-width:700px){ .cards{ grid-template-columns:1fr; } }
 
@@ -143,6 +144,7 @@
   }
   .sent p{ margin:0; font-size:clamp(28px,4.4vw,70px); line-height:1.4; font-weight:400; }
   .sent b{ color:var(--accent); font-weight:700; }
+  .fam{ margin-top:1vh; font-size:clamp(18px,2.2vw,34px); color:var(--soft); letter-spacing:.03em; }
   .sent mark{ background:#e9e1cc; background:color-mix(in srgb, var(--accent) 16%, #fff); color:var(--ink); padding:.02em .22em; border-radius:.25em; }
 
   .say{
@@ -1422,6 +1424,197 @@
  }
 ]));
 
+  /* Women Power: the 15 hub words (power, rights, equal, gender, participate, lead, political, decision, educate,
+     develop, economy, employ, role, society, achieve). fam = word family; sentences recycle earlier collocations (<mark>). */
+  const WOMEN = [
+ {
+  "word": "power",
+  "syll": [
+   "pow",
+   "er"
+  ],
+  "st": 0,
+  "snd": "aʊ",
+  "colloc": "economic power",
+  "ex": "Work gives women <b>economic power</b>.",
+  "fam": "powerful · powerless · empower · empowerment"
+ },
+ {
+  "word": "rights",
+  "syll": [
+   "rights"
+  ],
+  "st": 0,
+  "snd": "aɪ",
+  "colloc": "women's rights",
+  "ex": "<b>Women's rights</b> include <mark>economic power</mark>.",
+  "fam": "human rights · women's rights"
+ },
+ {
+  "word": "equal",
+  "syll": [
+   "e",
+   "qual"
+  ],
+  "st": 0,
+  "snd": "iː",
+  "colloc": "equal opportunities",
+  "ex": "<mark>Women's rights</mark> mean <b>equal opportunities</b>.",
+  "fam": "equally · equality · inequality · unequal"
+ },
+ {
+  "word": "gender",
+  "syll": [
+   "gen",
+   "der"
+  ],
+  "st": 0,
+  "snd": "dʒ",
+  "colloc": "the gender gap",
+  "ex": "We must close <b>the gender gap</b> to give <mark>equal opportunities</mark>."
+ },
+ {
+  "word": "participate",
+  "syll": [
+   "par",
+   "tic",
+   "i",
+   "pate"
+  ],
+  "st": 1,
+  "snd": "ɪ",
+  "colloc": "participate in development",
+  "ex": "Women <b>participate in development</b> when they have <mark>equal opportunities</mark>.",
+  "fam": "participation · participant"
+ },
+ {
+  "word": "lead",
+  "syll": [
+   "lead"
+  ],
+  "st": 0,
+  "snd": "iː",
+  "colloc": "women leaders",
+  "ex": "<b>Women leaders</b> help to close <mark>the gender gap</mark>.",
+  "fam": "leader · leadership · leading"
+ },
+ {
+  "word": "political",
+  "syll": [
+   "po",
+   "lit",
+   "i",
+   "cal"
+  ],
+  "st": 1,
+  "snd": "ɪ",
+  "colloc": "a political voice",
+  "ex": "Women need <b>a political voice</b> to protect <mark>women's rights</mark>.",
+  "fam": "politics · politician · politically"
+ },
+ {
+  "word": "decision",
+  "syll": [
+   "de",
+   "ci",
+   "sion"
+  ],
+  "st": 1,
+  "snd": "ʒ",
+  "colloc": "make the right decision",
+  "ex": "<mark>Women leaders</mark> <b>make the right decision</b> for their country.",
+  "fam": "decide · decision-making"
+ },
+ {
+  "word": "educate",
+  "syll": [
+   "ed",
+   "u",
+   "cate"
+  ],
+  "st": 0,
+  "snd": "dʒ",
+  "colloc": "girls' education",
+  "ex": "<b>Girls' education</b> gives women <mark>a political voice</mark>.",
+  "fam": "education · educated · educational · uneducated"
+ },
+ {
+  "word": "develop",
+  "syll": [
+   "de",
+   "vel",
+   "op"
+  ],
+  "st": 1,
+  "snd": "e",
+  "colloc": "human development",
+  "ex": "<b>Human development</b> needs <mark>girls' education</mark>.",
+  "fam": "development · developed · developing"
+ },
+ {
+  "word": "economy",
+  "syll": [
+   "e",
+   "con",
+   "o",
+   "my"
+  ],
+  "st": 1,
+  "snd": "ɒ",
+  "colloc": "at the economic level",
+  "ex": "Women help <b>at the economic level</b> when they <mark>participate in development</mark>.",
+  "fam": "economic · economist · economically"
+ },
+ {
+  "word": "employ",
+  "syll": [
+   "em",
+   "ploy"
+  ],
+  "st": 1,
+  "snd": "ɔɪ",
+  "colloc": "full-time employment",
+  "ex": "<b>Full-time employment</b> gives women <mark>economic power</mark>.",
+  "fam": "employment · unemployment · employer · employee · unemployed"
+ },
+ {
+  "word": "role",
+  "syll": [
+   "role"
+  ],
+  "st": 0,
+  "snd": "əʊ",
+  "colloc": "a greater role",
+  "ex": "Women now play <b>a greater role</b> in <mark>human development</mark>."
+ },
+ {
+  "word": "society",
+  "syll": [
+   "so",
+   "ci",
+   "e",
+   "ty"
+  ],
+  "st": 1,
+  "snd": "aɪ",
+  "colloc": "at the social level",
+  "ex": "Women act <b>at the social level</b> by taking <mark>a greater role</mark>.",
+  "fam": "social · socially"
+ },
+ {
+  "word": "achieve",
+  "syll": [
+   "a",
+   "chieve"
+  ],
+  "st": 1,
+  "snd": "tʃ",
+  "colloc": "achieve success",
+  "ex": "Women <b>achieve success</b> with <mark>girls' education</mark> and <mark>full-time employment</mark>.",
+  "fam": "achievement"
+ }
+];
+
   const EDUCATION = [
     { word:'skill',         syll:['skill'],                      st:0, snd:'ɪ',   colloc:'practical skills',        ex:'Teamwork builds <b>practical skills</b>.' },
     { word:'education',     syll:['ed','u','ca','tion'],         st:2, snd:'dʒ',  colloc:'higher education',        ex:'She dreams of <b>higher education</b>.' },
@@ -1473,10 +1666,11 @@
   // Cultural heritage first.
   const DECKS = [
     { id:'heritage',  grade:'1st Bac', name:'Cultural Heritage', words:HERITAGE,  color:'#0B4FB3' },
-    { id:'gw',        grade:'2nd Bac', name:'Unit Vocabulary', sub:'Gateway pp. 37–45', items:UNIT_ITEMS, words:[], color:'#6B4423' },
     { id:'edu1',      grade:'1st Bac · Unit 2', name:'Education', words:EDU1, color:'#8A5A00' },
     { id:'education', grade:'2nd Bac', name:'Education',         words:EDUCATION, color:'#6B2FA0' },
     { id:'values',    grade:'2nd Bac · Unit 6', name:'Cultural Issues and Values', words:VALUES, color:'#556B00' },
+    { id:'gw',        grade:'2nd Bac', name:'Unit Vocabulary', sub:'Gateway pp. 37–45', items:UNIT_ITEMS, words:[], color:'#6B4423' },
+    { id:'women',    grade:'15 key words', name:'Women Power', words:WOMEN, color:'#4A4A8A' },
     { id:'unit1',     grade:'CCSF 1', name:'Unit 1', sub:'Myself and Others', words:MYSELF, exprs:EXPRS, color:'#9C2F6B' },
     { id:'verbs',     grade:'Game',    name:'Irregular Verbs',   words:VERBS,     color:'#006D77', kind:'game' }
   ];
@@ -1533,7 +1727,7 @@
         <div class="hw" style="--n:${w.word.length}">${syl}</div>
         <div class="mid">
           <div class="sound">/${w.snd}/</div>
-          <div class="sent"><div class="colloc">${w.colloc}</div><p>${w.ex}</p></div>
+          <div class="sent"><div class="colloc">${w.colloc}</div><p>${w.ex}</p>${w.fam ? `<div class="fam">${w.fam}</div>` : ''}</div>
         </div>`;
     }
     if(s.type==='q'){
