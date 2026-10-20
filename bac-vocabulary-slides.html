@@ -22,6 +22,7 @@
   body[data-deck="unit1"]{ --accent:#9C2F6B; }
   body[data-deck="values"]{ --accent:#556B00; }
   body[data-deck="edu1"]{ --accent:#8A5A00; }
+  body[data-deck="gw"]{ --accent:#6B4423; }
 
   *{ box-sizing:border-box; }
   html,body{ height:100%; margin:0; }
@@ -341,6 +342,735 @@
     { word:'equipment',   syll:['e','quip','ment'],            st:1, snd:'kw', colloc:'classroom equipment',      ex:'Good <b>classroom equipment</b> helps us <mark>pass an exam</mark>.' }
   ];
 
+  /* 2nd Bac · Gateway pp. 37–45: vocabulary supplied by the teacher (idioms, gifted teens, complaining, youth and
+     political life, phrasal verbs with in / out, cause and effect, SQ4R, action plan). k:'w' = single word (syllable
+     stress), k:'x' = phrase (stressed word). Stress, hard sounds and sentences are ours. */
+  const UNIT_ITEMS = [
+ {
+  "k": "x",
+  "t": "a piece of cake",
+  "st": 3,
+  "snd": "eɪ",
+  "ex": "The exam was <b>a piece of cake</b>.",
+  "g": "Idioms",
+  "r": "very easy",
+  "em": "🍰"
+ },
+ {
+  "k": "x",
+  "t": "a dead loss",
+  "st": 1,
+  "snd": "e",
+  "ex": "The old printer is <b>a dead loss</b>.",
+  "g": "Idioms",
+  "r": "completely useless",
+  "em": "📉"
+ },
+ {
+  "k": "x",
+  "t": "with flying colours",
+  "st": 1,
+  "snd": "aɪ",
+  "ex": "She passed <b>with flying colours</b>.",
+  "g": "Idioms",
+  "r": "with great success",
+  "em": "🏆"
+ },
+ {
+  "k": "x",
+  "t": "let opportunities slip through your fingers",
+  "st": 2,
+  "snd": "θ",
+  "ex": "Don't <b>let opportunities slip through your fingers</b>.",
+  "g": "Idioms",
+  "r": "miss good chances",
+  "em": "🖐️"
+ },
+ {
+  "k": "x",
+  "t": "go cold turkey",
+  "st": 2,
+  "snd": "ɜː",
+  "ex": "He decided to <b>go cold turkey</b>.",
+  "g": "Idioms",
+  "r": "stop a habit suddenly",
+  "em": "🦃"
+ },
+ {
+  "k": "w",
+  "word": "gifted",
+  "syll": [
+   "gift",
+   "ed"
+  ],
+  "st": 0,
+  "snd": "ɪ",
+  "colloc": "a gifted student",
+  "ex": "Mona is <b>a gifted student</b>.",
+  "g": "Gifted teens"
+ },
+ {
+  "k": "x",
+  "t": "area of interest",
+  "st": 0,
+  "snd": "eə",
+  "ex": "Science is my <b>area of interest</b>.",
+  "g": "Gifted teens"
+ },
+ {
+  "k": "x",
+  "t": "leisure activities",
+  "st": 0,
+  "snd": "ʒ",
+  "ex": "Teens enjoy <b>leisure activities</b> like football.",
+  "g": "Gifted teens"
+ },
+ {
+  "k": "w",
+  "word": "motive",
+  "syll": [
+   "mo",
+   "tive"
+  ],
+  "st": 0,
+  "snd": "əʊ",
+  "colloc": "the main motive",
+  "ex": "Her <b>main motive</b> was to help others.",
+  "g": "Gifted teens"
+ },
+ {
+  "k": "x",
+  "t": "dedicated volunteer",
+  "st": 1,
+  "snd": "ɪə",
+  "ex": "Sara is <b>a dedicated volunteer</b>.",
+  "g": "Gifted teens"
+ },
+ {
+  "k": "x",
+  "t": "address a challenge",
+  "st": 2,
+  "snd": "tʃ",
+  "ex": "We must <b>address a challenge</b> together.",
+  "g": "Gifted teens"
+ },
+ {
+  "k": "x",
+  "t": "lead a committee",
+  "st": 0,
+  "snd": "iː",
+  "ex": "Omar will <b>lead a committee</b> at school.",
+  "g": "Gifted teens"
+ },
+ {
+  "k": "w",
+  "word": "budget",
+  "syll": [
+   "bud",
+   "get"
+  ],
+  "st": 0,
+  "snd": "dʒ",
+  "colloc": "a tight budget",
+  "ex": "The club has <b>a tight budget</b>.",
+  "g": "Gifted teens"
+ },
+ {
+  "k": "w",
+  "word": "fundraise",
+  "syll": [
+   "fund",
+   "raise"
+  ],
+  "st": 0,
+  "snd": "z",
+  "colloc": "fundraise for charity",
+  "ex": "Students <b>fundraise for charity</b> every year.",
+  "g": "Gifted teens"
+ },
+ {
+  "k": "x",
+  "t": "make a complaint",
+  "st": 2,
+  "snd": "eɪ",
+  "ex": "I want to <b>make a complaint</b> about the service.",
+  "g": "Complaining"
+ },
+ {
+  "k": "x",
+  "t": "accept a complaint",
+  "st": 2,
+  "snd": "æ",
+  "ex": "The manager will <b>accept a complaint</b> politely.",
+  "g": "Complaining"
+ },
+ {
+  "k": "x",
+  "t": "reject a complaint",
+  "st": 2,
+  "snd": "dʒ",
+  "ex": "The shop may <b>reject a complaint</b> without proof.",
+  "g": "Complaining"
+ },
+ {
+  "k": "x",
+  "t": "get stuck",
+  "st": 1,
+  "snd": "ʌ",
+  "ex": "The bus <b>got stuck</b> in the snow.",
+  "g": "Complaining"
+ },
+ {
+  "k": "x",
+  "t": "turn up",
+  "st": 1,
+  "snd": "ɜː",
+  "ex": "He didn't <b>turn up</b> for the meeting.",
+  "g": "Complaining"
+ },
+ {
+  "k": "x",
+  "t": "turn out all right",
+  "st": 3,
+  "snd": "aʊ",
+  "ex": "Don't worry, it will <b>turn out all right</b>.",
+  "g": "Complaining"
+ },
+ {
+  "k": "x",
+  "t": "That's not good enough",
+  "st": 3,
+  "snd": "ʌ",
+  "ex": "\"<b>That's not good enough</b>,\" said the customer.",
+  "g": "Complaining"
+ },
+ {
+  "k": "x",
+  "t": "I can't tell you how sorry I am",
+  "st": 5,
+  "snd": "ɒ",
+  "ex": "\"<b>I can't tell you how sorry I am</b>,\" he said.",
+  "g": "Complaining"
+ },
+ {
+  "k": "w",
+  "word": "engaged",
+  "syll": [
+   "en",
+   "gaged"
+  ],
+  "st": 1,
+  "snd": "dʒ",
+  "colloc": "politically engaged",
+  "ex": "Young people are <b>politically engaged</b>.",
+  "g": "Youth and politics"
+ },
+ {
+  "k": "w",
+  "word": "involvement",
+  "syll": [
+   "in",
+   "volve",
+   "ment"
+  ],
+  "st": 1,
+  "snd": "ɒ",
+  "colloc": "active involvement",
+  "ex": "<b>Active involvement</b> builds confidence.",
+  "g": "Youth and politics"
+ },
+ {
+  "k": "w",
+  "word": "alliances",
+  "syll": [
+   "al",
+   "li",
+   "anc",
+   "es"
+  ],
+  "st": 1,
+  "snd": "aɪ",
+  "colloc": "form alliances",
+  "ex": "Teens <b>form alliances</b> to solve problems.",
+  "g": "Youth and politics"
+ },
+ {
+  "k": "w",
+  "word": "activism",
+  "syll": [
+   "ac",
+   "tiv",
+   "ism"
+  ],
+  "st": 0,
+  "snd": "æ",
+  "colloc": "youth activism",
+  "ex": "<b>Youth activism</b> is growing worldwide.",
+  "g": "Youth and politics"
+ },
+ {
+  "k": "w",
+  "word": "aspirations",
+  "syll": [
+   "as",
+   "pi",
+   "ra",
+   "tions"
+  ],
+  "st": 2,
+  "snd": "eɪ",
+  "colloc": "high aspirations",
+  "ex": "She has <b>high aspirations</b> for her future.",
+  "g": "Youth and politics"
+ },
+ {
+  "k": "x",
+  "t": "make a difference",
+  "st": 3,
+  "snd": "ɪ",
+  "ex": "Volunteers <b>make a difference</b> in their community.",
+  "g": "Youth and politics"
+ },
+ {
+  "k": "w",
+  "word": "purposeful",
+  "syll": [
+   "pur",
+   "pose",
+   "ful"
+  ],
+  "st": 0,
+  "snd": "ɜː",
+  "colloc": "a purposeful life",
+  "ex": "He leads <b>a purposeful life</b>.",
+  "g": "Youth and politics"
+ },
+ {
+  "k": "w",
+  "word": "outlook",
+  "syll": [
+   "out",
+   "look"
+  ],
+  "st": 0,
+  "snd": "aʊ",
+  "colloc": "a positive outlook",
+  "ex": "She has <b>a positive outlook</b> on life.",
+  "g": "Youth and politics"
+ },
+ {
+  "k": "x",
+  "t": "global generation",
+  "st": 1,
+  "snd": "dʒ",
+  "ex": "We are <b>a global generation</b>.",
+  "g": "Youth and politics"
+ },
+ {
+  "k": "w",
+  "word": "cosmopolitan",
+  "syll": [
+   "cos",
+   "mo",
+   "pol",
+   "i",
+   "tan"
+  ],
+  "st": 2,
+  "snd": "ɒ",
+  "colloc": "a cosmopolitan city",
+  "ex": "Casablanca is <b>a cosmopolitan city</b>.",
+  "g": "Youth and politics"
+ },
+ {
+  "k": "w",
+  "word": "egalitarian",
+  "syll": [
+   "e",
+   "gal",
+   "i",
+   "tar",
+   "i",
+   "an"
+  ],
+  "st": 3,
+  "snd": "eə",
+  "colloc": "an egalitarian society",
+  "ex": "They dream of <b>an egalitarian society</b>.",
+  "g": "Youth and politics"
+ },
+ {
+  "k": "x",
+  "t": "digital divide",
+  "st": 1,
+  "snd": "dʒ",
+  "ex": "Many villages face <b>the digital divide</b>.",
+  "g": "Youth and politics"
+ },
+ {
+  "k": "x",
+  "t": "lock out",
+  "st": 1,
+  "snd": "ɒ",
+  "ex": "He lost his key and got <b>locked out</b>.",
+  "g": "Phrasal verbs: in / out",
+  "em": "🔒"
+ },
+ {
+  "k": "x",
+  "t": "let in",
+  "st": 1,
+  "snd": "e",
+  "ex": "Please <b>let in</b> the guests.",
+  "g": "Phrasal verbs: in / out",
+  "em": "🚪"
+ },
+ {
+  "k": "x",
+  "t": "log out",
+  "st": 1,
+  "snd": "ɒ",
+  "ex": "Always <b>log out</b> of your account.",
+  "g": "Phrasal verbs: in / out",
+  "em": "💻"
+ },
+ {
+  "k": "x",
+  "t": "fill in",
+  "st": 1,
+  "snd": "ɪ",
+  "ex": "Please <b>fill in</b> the form.",
+  "g": "Phrasal verbs: in / out",
+  "em": "📝"
+ },
+ {
+  "k": "x",
+  "t": "hand in",
+  "st": 1,
+  "snd": "æ",
+  "ex": "Students <b>hand in</b> their homework on Monday.",
+  "g": "Phrasal verbs: in / out",
+  "em": "📥"
+ },
+ {
+  "k": "x",
+  "t": "put out",
+  "st": 1,
+  "snd": "ʊ",
+  "ex": "Firefighters <b>put out</b> the fire.",
+  "g": "Phrasal verbs: in / out",
+  "em": "🧯"
+ },
+ {
+  "k": "x",
+  "t": "pull out",
+  "st": 1,
+  "snd": "ʊ",
+  "ex": "He <b>pulled out</b> his phone.",
+  "g": "Phrasal verbs: in / out",
+  "em": "📱"
+ },
+ {
+  "k": "x",
+  "t": "take out",
+  "st": 1,
+  "snd": "eɪ",
+  "ex": "Please <b>take out</b> your books.",
+  "g": "Phrasal verbs: in / out",
+  "em": "📚"
+ },
+ {
+  "k": "x",
+  "t": "ask in",
+  "st": 1,
+  "snd": "ɑː",
+  "ex": "She <b>asked</b> us <b>in</b> for tea.",
+  "g": "Phrasal verbs: in / out",
+  "em": "🫖"
+ },
+ {
+  "k": "x",
+  "t": "pass out",
+  "st": 1,
+  "snd": "ɑː",
+  "ex": "He was so tired that he nearly <b>passed out</b>.",
+  "g": "Phrasal verbs: in / out",
+  "em": "😵"
+ },
+ {
+  "k": "x",
+  "t": "check in",
+  "st": 1,
+  "snd": "tʃ",
+  "ex": "We <b>check in</b> at the hotel at noon.",
+  "g": "Phrasal verbs: in / out",
+  "em": "🏨"
+ },
+ {
+  "k": "x",
+  "t": "let out",
+  "st": 1,
+  "snd": "e",
+  "ex": "The teacher <b>let</b> us <b>out</b> early.",
+  "g": "Phrasal verbs: in / out",
+  "em": "🔔"
+ },
+ {
+  "k": "x",
+  "t": "come out",
+  "st": 1,
+  "snd": "ʌ",
+  "ex": "Her new book will <b>come out</b> in May.",
+  "g": "Phrasal verbs: in / out",
+  "em": "📖"
+ },
+ {
+  "k": "x",
+  "t": "knock out",
+  "st": 1,
+  "snd": "ɒ",
+  "ex": "The storm <b>knocked out</b> the power.",
+  "g": "Phrasal verbs: in / out",
+  "em": "⛈️"
+ },
+ {
+  "k": "w",
+  "word": "cause",
+  "syll": [
+   "cause"
+  ],
+  "st": 0,
+  "snd": "ɔː",
+  "colloc": "the main cause",
+  "ex": "Pollution is <b>the main cause</b> of illness.",
+  "g": "Cause and effect"
+ },
+ {
+  "k": "w",
+  "word": "effect",
+  "syll": [
+   "ef",
+   "fect"
+  ],
+  "st": 1,
+  "snd": "ɪ",
+  "colloc": "a harmful effect",
+  "ex": "Smoking has <b>a harmful effect</b> on health.",
+  "g": "Cause and effect"
+ },
+ {
+  "k": "w",
+  "word": "therefore",
+  "syll": [
+   "there",
+   "fore"
+  ],
+  "st": 0,
+  "snd": "eə",
+  "colloc": "and therefore",
+  "ex": "It rained, <b>and therefore</b> we stayed in.",
+  "g": "Cause and effect"
+ },
+ {
+  "k": "w",
+  "word": "consequently",
+  "syll": [
+   "con",
+   "se",
+   "quent",
+   "ly"
+  ],
+  "st": 0,
+  "snd": "kw",
+  "colloc": "consequently,",
+  "ex": "<b>Consequently</b>, many students failed the test.",
+  "g": "Cause and effect"
+ },
+ {
+  "k": "x",
+  "t": "for this reason",
+  "st": 2,
+  "snd": "iː",
+  "ex": "<b>For this reason</b>, many people recycle.",
+  "g": "Cause and effect"
+ },
+ {
+  "k": "x",
+  "t": "as a result",
+  "st": 3,
+  "snd": "ʌ",
+  "ex": "It rained all day. <b>As a result</b>, the match stopped.",
+  "g": "Cause and effect"
+ },
+ {
+  "k": "x",
+  "t": "due to",
+  "st": 0,
+  "snd": "juː",
+  "ex": "The match stopped <b>due to</b> heavy rain.",
+  "g": "Cause and effect"
+ },
+ {
+  "k": "x",
+  "t": "because of",
+  "st": 0,
+  "snd": "ɒ",
+  "ex": "We stayed in <b>because of</b> the rain.",
+  "g": "Cause and effect"
+ },
+ {
+  "k": "x",
+  "t": "thanks to",
+  "st": 0,
+  "snd": "θ",
+  "ex": "<b>Thanks to</b> her effort, she passed.",
+  "g": "Cause and effect"
+ },
+ {
+  "k": "w",
+  "word": "since",
+  "syll": [
+   "since"
+  ],
+  "st": 0,
+  "snd": "s",
+  "colloc": "since + reason",
+  "ex": "We stayed home <b>since</b> it was raining.",
+  "g": "Cause and effect"
+ },
+ {
+  "k": "x",
+  "t": "take up smoking",
+  "st": 2,
+  "snd": "əʊ",
+  "ex": "Many teenagers <b>take up smoking</b> because of friends.",
+  "g": "Cause and effect"
+ },
+ {
+  "k": "w",
+  "word": "survey",
+  "syll": [
+   "sur",
+   "vey"
+  ],
+  "st": 1,
+  "snd": "eɪ",
+  "colloc": "survey the text",
+  "ex": "First, <b>survey the text</b> and look at the titles.",
+  "g": "SQ4R"
+ },
+ {
+  "k": "w",
+  "word": "question",
+  "syll": [
+   "ques",
+   "tion"
+  ],
+  "st": 0,
+  "snd": "tʃ",
+  "colloc": "ask questions",
+  "ex": "Good readers <b>ask questions</b> as they read.",
+  "g": "SQ4R"
+ },
+ {
+  "k": "w",
+  "word": "read",
+  "syll": [
+   "read"
+  ],
+  "st": 0,
+  "snd": "iː",
+  "colloc": "read carefully",
+  "ex": "Then <b>read carefully</b>, one section at a time.",
+  "g": "SQ4R"
+ },
+ {
+  "k": "w",
+  "word": "recall",
+  "syll": [
+   "re",
+   "call"
+  ],
+  "st": 1,
+  "snd": "ɔː",
+  "colloc": "recall the main ideas",
+  "ex": "Close the book and <b>recall the main ideas</b>.",
+  "g": "SQ4R"
+ },
+ {
+  "k": "w",
+  "word": "review",
+  "syll": [
+   "re",
+   "view"
+  ],
+  "st": 1,
+  "snd": "juː",
+  "colloc": "review your notes",
+  "ex": "Always <b>review your notes</b> before an exam.",
+  "g": "SQ4R"
+ },
+ {
+  "k": "w",
+  "word": "reflect",
+  "syll": [
+   "re",
+   "flect"
+  ],
+  "st": 1,
+  "snd": "e",
+  "colloc": "reflect on",
+  "ex": "<b>Reflect on</b> what you have learned.",
+  "g": "SQ4R"
+ },
+ {
+  "k": "w",
+  "word": "objectives",
+  "syll": [
+   "ob",
+   "jec",
+   "tives"
+  ],
+  "st": 1,
+  "snd": "dʒ",
+  "colloc": "set objectives",
+  "ex": "First, <b>set objectives</b> for the project.",
+  "g": "Action plan"
+ },
+ {
+  "k": "x",
+  "t": "action plan",
+  "st": 0,
+  "snd": "æ",
+  "ex": "Our group wrote <b>an action plan</b>.",
+  "g": "Action plan"
+ },
+ {
+  "k": "x",
+  "t": "sensitise people",
+  "st": 0,
+  "snd": "aɪ",
+  "ex": "We want to <b>sensitise people</b> about recycling.",
+  "g": "Action plan"
+ },
+ {
+  "k": "x",
+  "t": "materials needed",
+  "st": 1,
+  "snd": "ɪə",
+  "ex": "List the <b>materials needed</b> for the project.",
+  "g": "Action plan"
+ },
+ {
+  "k": "x",
+  "t": "time limit",
+  "st": 0,
+  "snd": "aɪ",
+  "ex": "Each task has <b>a time limit</b>.",
+  "g": "Action plan"
+ }
+];
+
   const EDUCATION = [
     { word:'skill',         syll:['skill'],                      st:0, snd:'ɪ',   colloc:'practical skills',        ex:'Teamwork builds <b>practical skills</b>.' },
     { word:'education',     syll:['ed','u','ca','tion'],         st:2, snd:'dʒ',  colloc:'higher education',        ex:'She dreams of <b>higher education</b>.' },
@@ -392,6 +1122,7 @@
   // Cultural heritage first.
   const DECKS = [
     { id:'heritage',  grade:'1st Bac', name:'Cultural Heritage', words:HERITAGE,  color:'#0B4FB3' },
+    { id:'gw',        grade:'2nd Bac', name:'Unit Vocabulary', sub:'Gateway pp. 37–45', items:UNIT_ITEMS, words:[], color:'#6B4423' },
     { id:'edu1',      grade:'1st Bac · Unit 2', name:'Education', words:EDU1, color:'#8A5A00' },
     { id:'education', grade:'2nd Bac', name:'Education',         words:EDUCATION, color:'#6B2FA0' },
     { id:'values',    grade:'2nd Bac · Unit 6', name:'Cultural Issues and Values', words:VALUES, color:'#556B00' },
@@ -435,7 +1166,7 @@
         <div class="hw xp" style="--n:${x.t.length}">${words}</div>
         <div class="mid">
           <div class="sound">/${x.snd}/</div>
-          <div class="sent">${x.em ? `<div class="emo" aria-hidden="true">${x.em}</div>` : ''}<div class="colloc xr">&rarr; ${x.r}</div>${x.ex ? `<p>${x.ex}</p>` : ''}</div>
+          <div class="sent">${x.em ? `<div class="emo" aria-hidden="true">${x.em}</div>` : ''}${x.r ? `<div class="colloc xr">&rarr; ${x.r}</div>` : ''}${x.ex ? `<p>${x.ex}</p>` : ''}</div>
         </div>`;
     }
     if(s.type==='word'){
@@ -444,6 +1175,7 @@
         `<span class="syl ${k===w.st?'st':''}">${t}</span>` + (k<w.syll.length-1?'<span class="dot"></span>':'')
       ).join('');
       return `
+        ${w.g ? `<div class="tag">${w.g}</div>` : ''}
         <button class="say" data-say="${w.word}" aria-label="Say ${w.word}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 5V4L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.3 6a9 9 0 0 1 0 12"/></svg>
         </button>
@@ -483,7 +1215,7 @@
     return `
       <div class="badge">Done</div>
       <div class="title">Well done!</div>
-      <div class="list">${state.deck.words.map(w=>`<div><span>${w.word}</span> <em>${w.colloc}</em></div>`).join('')}</div>
+      ${state.deck.items ? '' : `<div class="list">${state.deck.words.map(w=>`<div><span>${w.word}</span> <em>${w.colloc}</em></div>`).join('')}</div>`}
       <div class="actions">
         <button class="btn" data-act="restart">Restart</button>
         <button class="btn pri" data-act="menu">Menu</button>
@@ -496,6 +1228,8 @@
     state.answers = {};
     state.slides = d.kind==='game'
       ? [{type:'intro'}, ...d.words.map((w,n)=>({type:'q', w, n})), {type:'pattern'}, {type:'end'}]
+      : d.items
+      ? [{type:'intro'}, ...d.items.map(it=> it.k==='x' ? {type:'x', x:it} : {type:'word', w:it}), {type:'end'}]
       : [{type:'intro'}, ...(d.exprs||[]).map(x=>({type:'x', x})), ...d.words.map(w=>({type:'word', w})), {type:'end'}];
     state.total = state.slides.filter(q=>q.type==='word' || q.type==='x' || q.type==='q').length;
     document.body.dataset.deck = d.id;
