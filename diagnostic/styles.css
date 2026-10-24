@@ -132,3 +132,71 @@ ul.tips { padding-left: 1.2em; } ul.tips li { margin: 4px 0; }
   .breakable { break-before: auto; }
   section.admin { break-inside: avoid; }
 }
+
+/* ---------- tabs, report additions ---------- */
+.tabs { display: flex; gap: 8px; }
+.btn.tab.on { background: var(--sel); border-color: var(--brand); font-weight: 600; }
+#screen-report[data-tab="report"] #paperBody { display: none; }
+#screen-report[data-tab="paper"] #reportBody { display: none; }
+.school { font-size: 1.15rem; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+
+/* ---------- test paper (2BAC exam style) ---------- */
+.paper { background: #fff; color: #000; border: 1px solid var(--line); border-radius: 6px; padding: 18px; font-family: "Times New Roman", Times, serif; font-size: 10.5pt; line-height: 1.3; }
+.ph { border: 1.5px solid #000; padding: 6px 10px; margin-bottom: 8px; }
+.ph-school { text-align: center; font-weight: 700; font-size: 13pt; text-transform: uppercase; letter-spacing: .03em; }
+.ph-title { text-align: center; font-weight: 700; font-size: 9.5pt; border-bottom: 1px solid #000; padding-bottom: 4px; margin-bottom: 4px; }
+.ph-t { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.ph-t td { padding: 2px 4px; } .ph-t td.w2 { width: 48%; }
+.dots { border-bottom: 1px dotted #000; padding: 0 6px; min-width: 60px; display: inline-block; font-style: italic; }
+.ps { display: flex; justify-content: space-between; background: #000; color: #fff; font-weight: 700; font-size: 9.5pt; padding: 2px 8px; margin: 8px 0 4px; }
+.psub { font-weight: 700; font-size: 9.5pt; margin: 5px 0 2px; text-decoration: underline; }
+.cols { column-count: 2; column-gap: 8mm; column-rule: 1px solid #ccc; }
+.pt-block { break-inside: avoid; margin-bottom: 5px; }
+.pt { border: 1px solid #000; padding: 3px 6px; margin-bottom: 3px; font-size: 9.5pt; }
+.pq { break-inside: avoid; margin-bottom: 4px; }
+.pq-t { font-size: 9.5pt; }
+.pq-o { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 9pt; padding-left: 14px; }
+.po { display: inline-flex; align-items: baseline; gap: 3px; }
+.po.ch { font-weight: 700; }
+.bx { display: inline-block; width: 8px; height: 8px; border: 1px solid #000; position: relative; top: 0; flex: none; }
+.po.ch .bx::after { content: "✕"; position: absolute; left: -1px; top: -6px; font-size: 11px; font-weight: 900; font-style: normal; }
+.gap { display: inline-block; min-width: 38px; border-bottom: 1px solid #000; }
+.mk { font-weight: 700; font-size: 8.5pt; margin-left: 4px; } .mk.ok { color: #0a7a3d; } .mk.no { color: #b42318; }
+.pw-prompt { font-style: italic; font-size: 9.5pt; margin-bottom: 3px; }
+.pw-text { border: 1px solid #000; min-height: 28mm; padding: 3px 8px; font-size: 9.5pt; line-height: 5.2mm; background-image: repeating-linear-gradient(transparent 0, transparent calc(5.2mm - 1px), #bbb calc(5.2mm - 1px), #bbb 5.2mm); background-position: 0 3px; }
+.pw-crit { font-size: 9pt; margin-top: 3px; }
+.pfoot { font-size: 8pt; color: #444; margin-top: 4px; border-top: 1px solid #999; padding-top: 2px; }
+
+@media print {
+  #screen-report #reportBody, #screen-report #paperBody { display: block !important; }
+  body.print-report #screen-report #paperBody, body.print-paper #screen-report #reportBody { display: none !important; }
+  body.print-both #screen-report #paperBody { break-after: page; }
+  .screen-only { display: none !important; }
+  .tip-x { display: none; }
+  .paper { border: 0; padding: 0; }
+  .ps, .mk, .pw-text, .bx { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* one-page report */
+  .report { font-size: 9.5pt; line-height: 1.3; }
+  .report h1 { font-size: 15pt; margin: 2px 0; } .report h2 { font-size: 11pt; margin: 8px 0 3px; }
+  .report-head { padding-bottom: 6px; } .school { font-size: 12pt; }
+  .overall { margin: 8px 0; padding: 8px 12px; gap: 14px; } .band-big { min-width: 90px; } .band-val { font-size: 26pt; }
+  .skill { padding: 2px 0; } .bar { height: 7px; }
+  table.ladder th, table.ladder td { padding: 2px 6px; }
+  .focus-card { padding: 6px 10px; margin: 5px 0; gap: 10px; } .focus-card .num { width: 24px; height: 24px; }
+  .focus-card p { margin: 1px 0; font-size: 9pt; } .focus-card h3 { font-size: 10pt; }
+  .crit-row { padding: 1px 0; } .tips { margin: 3px 0; font-size: 9pt; } ul.tips li { margin: 1px 0; }
+  .admin h2 { margin-top: 6px; } .line { height: 20px; }
+}
+
+@media print {
+  .report { font-size: 9pt; line-height: 1.25; }
+  .report .writing-sec .muted.small { display: none; }
+  .report section { margin: 0; }
+  .report h2 { margin: 6px 0 2px; }
+  .overall { margin: 6px 0; padding: 6px 10px; }
+  .overall p { margin: 2px 0; }
+  .focus-card { margin: 4px 0; padding: 5px 9px; }
+  .admin .muted { margin: 2px 0; } .line { height: 16px; }
+  .strengths p { margin: 2px 0; } .tag { font-size: 7.5pt; padding: 0 7px; }
+}

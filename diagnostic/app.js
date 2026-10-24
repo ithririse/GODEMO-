@@ -65,6 +65,8 @@
   function startTest(info) {
     student = info; answers = {}; plan = { side: "", r1: "", r2: "" }; writing = ""; shuffled = {};
     seq = buildSequence(); pos = 0; startedAt = Date.now();
+    $("brand").textContent = info.school + " · " + info.name;
+    try { localStorage.setItem("diag2bac_school", info.school); } catch (e) {}
     $("timer").hidden = false; tickTimer(); clearInterval(timerId); timerId = setInterval(tickTimer, 1000);
     show("test"); renderStep();
   }
@@ -148,7 +150,7 @@
       '<div class="hint"><strong>Your plan:</strong> ' + esc(plan.side === "disagree" ? "I disagree" : "I agree") +
       (plan.r1 ? " · " + esc(plan.r1) : "") + (plan.r2 ? " · " + esc(plan.r2) : "") + "</div>" +
       '<div class="chips"><span>' + esc(opener) + "</span><span>First, …</span><span>Second, …</span><span>For example, …</span><span>In conclusion, …</span></div>" +
-      '<textarea id="wText" rows="9" placeholder="Write here…" spellcheck="false" autocapitalize="off" autocorrect="off">' + esc(writing) + "</textarea>" +
+      '<textarea id="wText" rows="9" maxlength="900" placeholder="Write here…" spellcheck="false" autocapitalize="off" autocorrect="off">' + esc(writing) + "</textarea>" +
       '<div class="counter"><span id="wCount">0 words</span><span class="muted">Target: 60–90 words</span></div></div>';
     const ta = $("wText");
     const upd = () => { writing = ta.value; const n = countWords(writing); $("wCount").textContent = n + " word" + (n === 1 ? "" : "s"); $("wCount").className = n >= 60 && n <= 90 ? "ok" : ""; };
@@ -170,7 +172,7 @@
       id: "r" + Date.now() + Math.floor(Math.random() * 1000),
       name: student.name, cls: student.cls, school: student.school,
       date: new Date().toISOString(), minutes: Math.max(1, Math.round((Date.now() - startedAt) / 60000)),
-      answers: answers, plan: plan, writing: writing, wOverride: null
+      answers: answers, order: shuffled, plan: plan, writing: writing, wOverride: null
     };
     const list = loadResults(); list.push(r);
     r.saved = saveResults(list);
@@ -308,9 +310,8 @@
     const ev = evaluate(r);
     const R = ev.skills.reading, L = ev.skills.language, W = ev.writing;
     let h = '<article class="report">';
-    h += '<div class="report-head"><div><div class="kicker">English Diagnostic Test · 2nd Year Baccalaureate</div><h1>Diagnostic Report</h1></div>' +
-      '<table class="meta"><tr><th>Name</th><td>' + esc(r.name) + "</td></tr><tr><th>Class</th><td>" + esc(r.cls) + "</td></tr>" +
-      (r.school ? "<tr><th>School</th><td>" + esc(r.school) + "</td></tr>" : "") +
+    h += '<div class="report-head"><div><div class="school">' + esc(r.school) + '</div><div class="kicker">English Diagnostic Test · 2nd Year Baccalaureate · ' + academicYear(r.date) + '</div><h1>Diagnostic Report</h1></div>' +
+      '<table class="meta"><tr><th>Student name</th><td>' + esc(r.name) + "</td></tr><tr><th>Class</th><td>" + esc(r.cls) + "</td></tr>" +
       "<tr><th>Date</th><td>" + fmtDate(r.date) + " · " + r.minutes + " min</td></tr></table></div>";
 
     h += '<section class="overall"><div class="band-big"><div class="band-label">Estimated level</div><div class="band-val">' + esc(ev.band.name) + "</div></div>" +
@@ -338,12 +339,12 @@
     h += "</section>";
 
     if (ev.strengths.length) {
-      h += '<section><h2>Your strengths</h2><p>' + ev.strengths.slice(0, 6).map((t) => '<span class="tag good">' + esc(FOCUS[t].title) + "</span>").join(" ") + "</p></section>";
+      h += '<section class="strengths"><h2>Your strengths</h2><p>' + ev.strengths.slice(0, 6).map((t) => '<span class="tag good">' + esc(FOCUS[t].title) + "</span>").join(" ") + "</p></section>";
     }
 
     // writing
     const wa = W.analysis;
-    h += '<section class="breakable"><h2>Your writing</h2>';
+    h += '<section class="writing-sec"><h2>Your writing</h2>';
     if (wa.tooShort) {
       h += '<p class="warn">Not enough text to judge (' + wa.words + " words). Writing was scored 0.</p>";
     } else {
@@ -360,14 +361,14 @@
       if (!wa.hasConclusion) tips.push("Finish with a conclusion: “In conclusion, …”.");
       wa.issues.forEach((x) => tips.push(x.msg + (x.ex ? " (you wrote: “" + x.ex + "”)" : "")));
       if (wa.longWords != null && wa.longWords < 3) tips.push("Try more precise words (harmful, distract, improve, important, concentrate).");
-      if (tips.length) h += "<ul class=\"tips\">" + tips.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul>";
+      if (tips.length) h += "<ul class=\"tips\">" + tips.map((t, i) => '<li class="' + (i >= 3 ? "tip-x" : "") + '">' + esc(t) + "</li>").join("") + "</ul>";
       else h += "<p>Well done! No common errors were found by the automatic check.</p>";
       h += '<p class="muted small">The writing score comes from an automatic check of length, organisation, punctuation and common grammar errors. The teacher can confirm or change it.</p>';
     }
-    h += '<blockquote class="student-text">' + esc(r.writing).replace(/\n/g, "<br>") + "</blockquote></section>";
+    h += '<blockquote class="student-text screen-only">' + esc(r.writing).replace(/\n/g, "<br>") + "</blockquote></section>";
 
     // mistakes
-    h += '<section class="breakable"><h2>Your mistakes explained</h2>';
+    h += '<section class="screen-only"><h2>Your mistakes explained</h2>';
     if (!ev.wrong.length && !ev.unknown) h += "<p>No mistakes in Parts 1 and 2. Excellent!</p>";
     else {
       if (ev.unknown) h += '<p class="muted">You answered “I don\'t know” (or skipped) ' + ev.unknown + " question" + (ev.unknown > 1 ? "s" : "") + ": revise " + "these topics in the focus list.</p>";
@@ -385,6 +386,8 @@
     h += "</article>";
 
     $("reportBody").innerHTML = h;
+    $("paperBody").innerHTML = renderPaper(r, ev);
+    setTab("report");
     $("reportBack").hidden = !fromTeacher;
     if (opts.teacher) {
       const save = document.createElement("button");
@@ -403,6 +406,65 @@
   }
   function ladderRow(label, s) {
     return "<tr><th>" + label + "</th>" + [1, 2, 3].map((l) => "<td>" + s.lv[l].R + " / " + s.lv[l].N + "</td>").join("") + "</tr>";
+  }
+
+
+  /* ---------- printable test paper (2BAC exam style, with the student's answers) ---------- */
+  function academicYear(iso) { const d = new Date(iso), y = d.getFullYear(); return d.getMonth() >= 7 ? y + "/" + (y + 1) : (y - 1) + "/" + y; }
+  const gap = (s) => esc(s).replace(/___/g, '<span class="gap">&nbsp;</span>');
+
+  function paperQ(r, it, num) {
+    const ord = (r.order && r.order[it.id]) || it.o.map((_, i) => i);
+    const a = r.answers[it.id];
+    const key = "abcd"[ord.indexOf(0)];
+    const mark = a === 0 ? '<span class="mk ok">✓</span>'
+      : a === undefined || a === -1 ? '<span class="mk no">no answer · key: ' + key + ")</span>"
+      : '<span class="mk no">✗ key: ' + key + ")</span>";
+    return '<div class="pq"><div class="pq-t"><b>' + num + ".</b> " + gap(it.q) + " " + mark + '</div><div class="pq-o">' +
+      ord.map((oi, k) => '<span class="po' + (a === oi ? " ch" : "") + '"><i class="bx"></i>' + "abcd"[k] + ") " + esc(it.o[oi][0]) + "</span>").join("") + "</div></div>";
+  }
+
+  function renderPaper(r, ev) {
+    const R = ev.skills.reading, L = ev.skills.language, W = ev.writing;
+    const half = (x) => Math.round(x * 2) / 2;
+    const sR = half((R.correct / R.total) * 15), sL = half((L.correct / L.total) * 15), sW = half((W.total / 20) * 10);
+    let n = 0, h = '<article class="paper">';
+    h += '<header class="ph"><div class="ph-school">' + esc(r.school) + '</div>' +
+      '<div class="ph-title">ENGLISH DIAGNOSTIC TEST · 2nd YEAR BACCALAUREATE · ' + academicYear(r.date) + '</div>' +
+      '<table class="ph-t"><tr><td class="w2">Student name: <span class="dots">' + esc(r.name) + '</span></td><td>Class: <span class="dots">' + esc(r.cls) + '</span></td><td>Date: <span class="dots">' + new Date(r.date).toLocaleDateString("en-GB") + "</span></td></tr>" +
+      '<tr><td>Duration: ' + r.minutes + " min (about 40)</td><td>Level: <b>" + esc(ev.band.name) + "</b></td><td>Score: <b>" + ev.est40 + " / 40</b> (estimate)</td></tr></table></header>";
+
+    h += '<div class="ps"><span>PART ONE: READING COMPREHENSION</span><span>' + sR + ' / 15</span></div><div class="cols">';
+    const texts = {};
+    ITEMS.filter((i) => i.skill === "reading").forEach((it) => { (texts[it.text] = texts[it.text] || []).push(it); });
+    Object.keys(texts).forEach((tid, ti) => {
+      h += '<div class="pt-block"><div class="pt"><b>Text ' + (ti + 1) + " · " + esc(TEXTS[tid].title) + "</b><br>" + esc(TEXTS[tid].body) + "</div>" + texts[tid].map((it) => paperQ(r, it, ++n)).join("") + "</div>";
+    });
+    h += "</div>";
+
+    h += '<div class="ps"><span>PART TWO: LANGUAGE</span><span>' + sL + ' / 15</span></div>';
+    [["A. Grammar", "G"], ["B. Vocabulary", "V"], ["C. Language functions", "F"]].forEach(([title, pre]) => {
+      h += '<div class="psub">' + title + '</div><div class="cols">' + ITEMS.filter((i) => i.skill === "language" && i.id[0] === pre).map((it) => paperQ(r, it, ++n)).join("") + "</div>";
+    });
+
+    h += '<div class="ps"><span>PART THREE: WRITING</span><span>' + sW + ' / 10</span></div>';
+    h += '<div class="pw-prompt">' + esc(WRITING_PROMPT) + "</div>";
+    h += '<div class="pw-text">' + esc(r.writing).replace(/\n/g, "<br>") + "</div>";
+    h += '<div class="pw-crit">' + CRITERIA.map(([k, label]) => label.split(" ")[0] + ": <b>" + W.scores[k] + "/4</b>").join(" · ") + " · <b>" + W.total + " / 20</b></div>";
+    h += '<div class="pfoot">✓ correct · ✗ incorrect (key = correct answer) · ✕ in a box = the student\'s choice. Scores are estimates for diagnosis, not a school mark.</div>';
+    return h + "</article>";
+  }
+
+  function setTab(t) {
+    $("screen-report").dataset.tab = t;
+    $("tabReport").classList.toggle("on", t === "report");
+    $("tabPaper").classList.toggle("on", t === "paper");
+  }
+  function printMode(mode) {
+    document.body.classList.add("print-" + mode);
+    const done = () => { document.body.classList.remove("print-" + mode); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    window.print();
   }
 
   /* ---------- teacher view ---------- */
@@ -466,14 +528,20 @@
   }
 
   /* ---------- wiring ---------- */
+  function prefillSchool() { try { $("f-school").value = localStorage.getItem("diag2bac_school") || ""; } catch (e) {} }
+  prefillSchool();
   $("startForm").addEventListener("submit", (e) => {
     e.preventDefault();
     startTest({ name: $("f-name").value.trim(), cls: $("f-class").value.trim(), school: $("f-school").value.trim() });
   });
   $("nextBtn").addEventListener("click", next);
-  $("printReport").addEventListener("click", () => window.print());
-  $("printClass").addEventListener("click", () => window.print());
-  $("newStudent").addEventListener("click", () => { $("startForm").reset(); show("welcome"); });
+  $("printReport").addEventListener("click", () => printMode("report"));
+  $("printPaper").addEventListener("click", () => printMode("paper"));
+  $("printBoth").addEventListener("click", () => printMode("both"));
+  $("tabReport").addEventListener("click", () => setTab("report"));
+  $("tabPaper").addEventListener("click", () => setTab("paper"));
+  $("printClass").addEventListener("click", () => printMode("class"));
+  $("newStudent").addEventListener("click", () => { $("startForm").reset(); prefillSchool(); $("brand").textContent = "2BAC English · Diagnostic Test"; show("welcome"); });
   $("reportBack").addEventListener("click", () => { renderTeacher(); show("teacher"); });
   $("teacherLink").addEventListener("click", () => { if (seq.length && !$("screen-test").hidden && !confirm("Leave the test? Answers will be lost.")) return; renderTeacher(); show("teacher"); });
   $("teacherClose").addEventListener("click", () => show("welcome"));

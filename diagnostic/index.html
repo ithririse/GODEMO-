@@ -9,7 +9,7 @@
 <body>
 
 <header class="topbar no-print">
-  <div class="brand">2BAC English · Diagnostic Test</div>
+  <div class="brand" id="brand">2BAC English · Diagnostic Test</div>
   <div class="topbar-right">
     <span id="timer" class="timer" hidden>00:00</span>
     <button class="link" id="teacherLink" type="button">Teacher / Administration</button>
@@ -38,8 +38,8 @@
           <label>Class
             <input id="f-class" required maxlength="20" placeholder="e.g. 2BAC SVT 3">
           </label>
-          <label>School <span class="opt">(optional)</span>
-            <input id="f-school" maxlength="60" placeholder="School name">
+          <label>School name <span class="opt">(printed in the header)</span>
+            <input id="f-school" required maxlength="60" placeholder="School name">
           </label>
         </div>
         <button class="btn primary big" type="submit">Start the test</button>
@@ -62,11 +62,20 @@
   <!-- REPORT -->
   <section id="screen-report" class="screen" hidden>
     <div class="toolbar no-print">
-      <button class="btn primary" id="printReport" type="button">Print this report</button>
+      <div class="tabs">
+        <button class="btn tab on" id="tabReport" type="button">Report</button>
+        <button class="btn tab" id="tabPaper" type="button">Test paper with answers</button>
+      </div>
+    </div>
+    <div class="toolbar no-print">
+      <button class="btn primary" id="printBoth" type="button">Print all (3 pages)</button>
+      <button class="btn" id="printReport" type="button">Report only (1 page)</button>
+      <button class="btn" id="printPaper" type="button">Test paper only (2 pages)</button>
       <button class="btn" id="reportBack" type="button" hidden>← Back to teacher view</button>
       <button class="btn" id="newStudent" type="button">New student</button>
     </div>
     <div id="reportBody"></div>
+    <div id="paperBody"></div>
   </section>
 
   <!-- TEACHER -->
