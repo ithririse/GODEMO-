@@ -32,10 +32,11 @@
       <p class="lead">This test shows what you know now. It is <strong>not</strong> for a school mark.</p>
       <ul class="plain">
         <li><strong>Part 1 – Reading:</strong> 5 short texts, 11 questions.</li>
-        <li><strong>Part 2 – Language:</strong> 26 questions, then 6 sentences to build with word cards.</li>
-        <li><strong>Part 3 – Writing:</strong> one short paragraph.</li>
+        <li><strong>Part 2 – Language:</strong> grammar from 1st Bac, then 6 sentences to build with word cards.</li>
+        <li><strong>Part 3 – Vocabulary:</strong> 15 words, easy to difficult.</li>
+        <li><strong>Part 4 – Writing:</strong> one short paragraph.</li>
       </ul>
-      <p>Time: about 45 minutes. One question at a time, easy ones first. Work alone. Do not use a dictionary or a phone.</p>
+      <p>Time: about 50 minutes. One question at a time, easy ones first. Work alone. Do not use a dictionary or a phone.</p>
       <p>If you really do not know an answer, press “I don't know”. That is fine. At the end you will get your level, your mistakes explained, and <strong>3 things to work on</strong>.</p>
       <form id="startForm" autocomplete="off">
         <label>Full name
@@ -46,11 +47,12 @@
             <input id="f-class" required maxlength="20" placeholder="e.g. 2BAC SVT 3">
           </label>
           <label>School name <span class="opt">(printed in the header)</span>
-            <input id="f-school" required maxlength="60" value="Tizi Ousli High School" placeholder="School name">
+            <input id="f-school" required maxlength="60" placeholder="School name">
           </label>
         </div>
         <button class="btn primary big" type="submit">Start the test</button>
       </form>
+      <p class="paper-link">Prefer to work on paper? <button class="link" id="openSheet" type="button">Print the test sheet</button></p>
     </div>
   </section>
 
@@ -71,18 +73,41 @@
     <div class="toolbar no-print">
       <div class="tabs">
         <button class="btn tab on" id="tabReport" type="button">Report</button>
-        <button class="btn tab" id="tabPaper" type="button">Test paper with answers</button>
+        <button class="btn tab" id="tabRecord" type="button">Answer record</button>
       </div>
     </div>
     <div class="toolbar no-print">
-      <button class="btn primary" id="printBoth" type="button">Print all (3 pages)</button>
-      <button class="btn" id="printReport" type="button">Report only (1 page)</button>
-      <button class="btn" id="printPaper" type="button">Test paper only (2 pages)</button>
+      <button class="btn primary" id="printBoth" type="button">Print report + answer record (2 pages)</button>
+      <button class="btn" id="printReport" type="button">Report only</button>
+      <button class="btn" id="printRecord" type="button">Answer record only</button>
       <button class="btn" id="reportBack" type="button" hidden>← Back to teacher view</button>
       <button class="btn" id="newStudent" type="button">New student</button>
     </div>
     <div id="reportBody"></div>
-    <div id="paperBody"></div>
+    <div id="recordBody"></div>
+  </section>
+
+  <!-- TEST SHEET AND ANSWER KEY (for printing) -->
+  <section id="screen-sheet" class="screen" hidden data-tab="sheet">
+    <div class="toolbar no-print">
+      <div class="tabs">
+        <button class="btn tab on" id="tabSheet" type="button">Test sheet (students)</button>
+        <button class="btn tab" id="tabKey" type="button">Answer key (teacher)</button>
+      </div>
+    </div>
+    <div class="toolbar no-print">
+      <button class="btn primary" id="printSheet" type="button">Print test sheet</button>
+      <button class="btn" id="printKey" type="button">Print answer key</button>
+      <button class="btn" id="sheetBack" type="button">← Back</button>
+    </div>
+    <p class="muted small no-print">Tip: in the print dialog choose A4, margins “Default”, and turn on “Background graphics”.</p>
+    <div id="sheetBody"></div>
+    <div id="keyBody"></div>
+  </section>
+
+  <!-- ENTER PAPER ANSWERS -->
+  <section id="screen-entry" class="screen" hidden>
+    <div id="entryBody"></div>
   </section>
 
   <!-- TEACHER -->
@@ -93,12 +118,18 @@
       <button class="btn danger" id="clearAll" type="button">Delete all results</button>
       <button class="btn" id="teacherClose" type="button">← Back to test</button>
     </div>
+    <div class="toolbar no-print">
+      <button class="btn" id="tSheet" type="button">Print test sheet</button>
+      <button class="btn" id="tKey" type="button">Print answer key</button>
+      <button class="btn" id="tEntry" type="button">Enter paper answers</button>
+    </div>
     <div id="teacherBody"></div>
   </section>
 
 </main>
 
 <script src="items.js"></script>
+<script src="print.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,8 +1,12 @@
 /* Test content for the 2BAC English Diagnostic Test.
-   Built from the Moroccan "General Guidelines for Diagnostic Tests" (Level 3: 2nd year Bac)
-   and the Level 2 (1st Bac) content students should already control.
-   level: 1 = A2 (1st Bac core), 2 = B1 (2nd Bac core), 3 = B1+ (2nd Bac exam-level)
-   The first option is the correct one; the app shuffles the options for every student. */
+   Purpose: find out what students bring from 1st Bac (Level 2 of the Moroccan "General Guidelines for
+   Diagnostic Tests") and how well they can read and write for 2nd Bac.
+   Grammar and sentence building target 1st Bac / Common Core structures. Reading and writing use 2nd Bac topics.
+   level: 1 = Basic (Common Core), 2 = Core (1st Bac), 3 = Challenge (upper 1st Bac / entry to 2nd Bac)
+   For multiple-choice items the first option is the correct one; the app shuffles the options. */
+
+const SCHOOL_NAME = "Tizi Ousli High School";
+const TEACHER_NAME = "Mohamed Br.";
 
 const TEXTS = {
   T1: {
@@ -36,9 +40,21 @@ const TEXTS = {
 function Q(id, skill, level, tag, text, q, right, wrongs) {
   return { id, skill, level, tag, text, q, o: [[right, null]].concat(wrongs) };
 }
+/* VQ(id, level, word, sentence, right, [wrong, ...], definition): vocabulary-range item */
+function VQ(id, level, word, sentence, right, wrongs, def) {
+  const it = Q(id, "vocab", level, "v-range", null, "What does “" + word + "” mean here?", right, wrongs.map((w) => [w, def]));
+  it.ctx = sentence; it.word = word; it.def = def;
+  return it;
+}
+/* B(id, level, tag, correctSentence, otherAcceptedSentences, rule): sentence-building item */
+function B(id, level, tag, sentence, alt, rule) {
+  return { id, skill: "sentences", type: "build", level, tag, q: "Put the words in the correct order.",
+    tokens: sentence.replace(/[.?!]$/, "").split(" "), final: sentence.slice(-1), ok: [sentence].concat(alt), rule };
+}
+const normSentence = (t) => String(t).toLowerCase().replace(/[.,?!;:]/g, "").replace(/\s+/g, " ").trim();
 
 const ITEMS = [
-  /* ---------- READING ---------- */
+  /* ---------- READING (2nd Bac topics, short texts) ---------- */
   Q("R1", "reading", 1, "read-detail", "T1", "Who founded the university?",
     "A woman called Fatima al-Fihri",
     [["A king of Morocco", "The text names the founder: Fatima al-Fihri."],
@@ -89,138 +105,117 @@ const ITEMS = [
      ["children dislike school", "The reasons given are poverty, conflict and discrimination."],
      ["UNESCO ignores the problem", "UNESCO is the source of the information."]]),
 
-  /* ---------- LANGUAGE: GRAMMAR ---------- */
-  Q("G1", "language", 1, "g-tenses", null, "My sister ___ to school by bus every day.",
-    "goes", [["go", "Use -es with he/she/it in the present simple."],
-             ["going", "“Going” needs “is” before it."],
+  /* ---------- GRAMMAR (Common Core and 1st Bac) ---------- */
+  Q("G1", "language", 1, "g-present", null, "My sister ___ to school by bus every day.",
+    "goes", [["go", "With he/she/it add -s or -es in the present simple."],
+             ["going", "“Going” needs “is” before it (she is going)."],
              ["is go", "Do not use “is” with a simple verb."]]),
-  Q("G2", "language", 1, "g-tenses", null, "Last summer, we ___ Chefchaouen for the first time.",
+  Q("G2", "language", 1, "g-pcont", null, "Look! The children ___ football in the yard.",
+    "are playing", [["play", "“Look!” shows the action is happening now: use the present continuous."],
+                    ["plays", "“The children” is plural, and the action is happening now."],
+                    ["is playing", "“The children” is plural, so use “are”."]]),
+  Q("G3", "language", 1, "g-pronouns", null, "Sara and ___ brother are in the same class.",
+    "her", [["she", "Before a noun we need a possessive adjective: her brother."],
+            ["hers", "“Hers” stands alone (It is hers). Before a noun use “her”."],
+            ["their", "“Their” is for more than one owner. Sara is one person."]]),
+  Q("G4", "language", 1, "g-future", null, "Look at those dark clouds. It ___ rain.",
+    "is going to", [["goes to", "For the future we use am/is/are + going to."],
+                    ["is go to", "After “going to” we need the base verb, and “going” must be complete."],
+                    ["going to", "Do not forget “is”: it is going to rain."]]),
+  Q("G5", "language", 2, "g-past", null, "Last summer, we ___ Chefchaouen for the first time.",
     "visited", [["visit", "“Last summer” is finished time: use the past simple."],
                 ["have visited", "Do not use the present perfect with “last summer”."],
                 ["visiting", "A full verb form is needed (visited)."]]),
-  Q("G3", "language", 2, "g-tenses", null, "When I called him, he ___ TV.",
+  Q("G6", "language", 2, "g-past", null, "I ___ my homework yesterday because I was ill.",
+    "didn't do", [["don't do", "“Yesterday” needs the past: didn't."],
+                  ["didn't did", "After didn't use the base verb: didn't do."],
+                  ["not did", "Make the past negative with didn't + base verb."]]),
+  Q("G7", "language", 2, "g-comp", null, "Travelling by plane is ___ than going by train.",
+    "faster", [["more fast", "Short adjectives take -er: faster."],
+               ["fastest", "“Than” needs the comparative, not the superlative."],
+               ["fast", "Use the comparative form before “than”."]]),
+  Q("G8", "language", 2, "g-comp", null, "Mount Toubkal is ___ mountain in North Africa.",
+    "the highest", [["higher", "For the top of a group use the superlative with “the”: the highest."],
+                    ["the most high", "Short adjectives take -est: the highest."],
+                    ["highest", "Add “the” before a superlative."]]),
+  Q("G9", "language", 2, "g-prep", null, "We have English lessons ___ Monday morning.",
+    "on", [["in", "Use “on” with days of the week."],
+           ["at", "Use “at” with clock times (at nine o'clock)."],
+           ["by", "“By” does not show the day here."]]),
+  Q("G10", "language", 2, "g-quant", null, "There isn't ___ milk left. Can you buy some?",
+    "any", [["some", "In negative sentences we use “any”."],
+            ["many", "“Milk” is uncountable: use much or any, not many."],
+            ["a few", "“A few” is for countable nouns."]]),
+  Q("G11", "language", 2, "g-quant", null, "How ___ students are there in your class?",
+    "many", [["much", "“Students” is countable: use many."],
+             ["any", "“How any” is not used to ask about quantity."],
+             ["little", "“Little” is for uncountable nouns."]]),
+  Q("G12", "language", 3, "g-past", null, "When I called him, he ___ TV.",
     "was watching", [["watched", "The action was in progress when I called: use the past continuous."],
                      ["watches", "This is the present tense. The sentence is about the past."],
                      ["has watched", "The present perfect does not fit “when I called”."]]),
-  Q("G4", "language", 2, "g-perfect", null, "I ___ English for six years, and I still enjoy it.",
-    "have studied", [["studied", "The action continues until now (“for six years”, “still”): use the present perfect."],
-                     ["study", "Present simple cannot be used with “for six years”."],
-                     ["am studying", "“For + period” needs the present perfect, not the present continuous."]]),
-  Q("G5", "language", 2, "g-passive", null, "Mint tea ___ at weddings and other celebrations in Morocco.",
-    "is served", [["serves", "Tea does not serve. It is served (passive)."],
-                  ["is serving", "Use the passive: be + past participle."],
-                  ["served", "The sentence describes a general fact, so use the present passive: is served."]]),
-  Q("G6", "language", 2, "g-relative", null, "The girl ___ won the debate competition is my cousin.",
-    "who", [["which", "Use “who” for people."],
-            ["whose", "“Whose” shows possession (whose book)."],
-            ["whom", "“Whom” is an object. Here we need a subject: who won."]]),
-  Q("G7", "language", 2, "g-modals", null, "You ___ wear a seatbelt. It is the law.",
-    "must", [["might", "“Might” shows possibility. A law is an obligation."],
-             ["needn't", "“Needn't” means it is not necessary, the opposite of the law."],
-             ["would", "“Would” does not express obligation here."]]),
-  Q("G8", "language", 2, "g-quant", null, "The tea was ___ hot to drink, so I waited.",
-    "too", [["enough", "“Enough” goes after the adjective and means sufficient."],
-            ["very", "“Very hot” does not explain why I waited. “Too hot” means more than possible."],
-            ["so", "“So hot” needs “that” after it."]]),
-  Q("G9", "language", 2, "g-cond", null, "If it rains tomorrow, we ___ the trip.",
-    "will cancel", [["cancel", "Type 1: if + present simple, will + verb."],
-                    ["would cancel", "“Would” is for imaginary situations (type 2)."],
-                    ["cancelled", "Do not use the past in the main clause here."]]),
-  Q("G10", "language", 3, "g-cond", null, "If I had more free time, I ___ volunteer at the shelter.",
-    "would", [["will", "“If + past” asks for “would” (imaginary situation)."],
-              ["would have", "“Would have” belongs to the past (type 3)."],
-              ["am", "A modal is needed here: would + verb."]]),
-  Q("G11", "language", 3, "g-reported", null, "“I am tired,” said Samir. → Samir said that he ___ tired.",
-    "was", [["is", "In reported speech move one tense back: am → was."],
-            ["were", "“He” takes “was”, not “were”."],
-            ["has been", "Present perfect is not the back-shift of “am”."]]),
-  Q("G12", "language", 3, "g-perfect", null, "She ___ in Agadir since 2019.",
-    "has lived", [["lived", "“Since 2019” shows she still lives there: present perfect."],
-                  ["lives", "“Since” asks for the present perfect, not the present simple."],
-                  ["is living", "“Since + date” needs the present perfect."]]),
-  Q("G14", "language", 2, "g-misc", null, "When I was a child, I ___ play football in the street until dark.",
+  Q("G13", "language", 3, "g-past", null, "When I was a child, I ___ play football in the street until dark.",
     "used to", [["use to", "Use the past form: used to."],
                 ["was used to", "“Was used to” means “was accustomed to”."],
-                ["am used to", "That means “I am accustomed to”, and the verb is not in the past."]]),
-  Q("G15", "language", 3, "g-passive", null, "Projects must ___ to the teacher before Friday.",
-    "be handed in", [["handed in", "After a modal use the base form: must be handed in."],
-                     ["hand in", "Projects do not hand in. They are handed in (passive)."],
-                     ["being handed in", "After “must” use the base form “be”."]]),
-  Q("G16", "language", 1, "g-misc", null, "She is interested ___ photography.",
-    "in", [["on", "The correct preposition is “interested in”."],
-           ["at", "We say “good at”, but “interested in”."],
-           ["for", "The correct preposition is “interested in”."]]),
+                ["am used to", "That means “I am accustomed to”, and it is not in the past."]]),
+  Q("G14", "language", 3, "g-quant", null, "I have very ___ free time this month, so I can't join the club.",
+    "little", [["few", "“Time” is uncountable: use little, not few."],
+               ["many", "“Many” is for countable nouns."],
+               ["a few", "“A few” means some. Here the meaning is “not much”."]]),
+  Q("G15", "language", 3, "g-comp", null, "This book is as interesting ___ the one I read last month.",
+    "as", [["than", "With “as … as” the second word is “as”, not “than”."],
+           ["that", "The structure is as + adjective + as."],
+           ["like", "The structure is as + adjective + as."]]),
 
-  /* ---------- LANGUAGE: VOCABULARY ---------- */
-  Q("V1", "language", 1, "v-meaning", null, "A word with the same meaning as “enormous” is …",
-    "huge", [["tiny", "“Tiny” is the opposite of enormous."],
-             ["ancient", "“Ancient” means very old."],
-             ["rare", "“Rare” means not common."]]),
-  Q("V2", "language", 2, "v-form", null, "Pollution is a serious ___ problem. (environment)",
-    "environmental", [["environment", "A noun cannot describe another noun here: you need an adjective."],
-                      ["environmentally", "“Environmentally” is an adverb, but the gap needs an adjective."],
-                      ["environments", "The plural noun does not fit before “problem”."]]),
-  Q("V4", "language", 2, "v-collo", null, "Teenagers should ___ attention to their health.",
-    "pay", [["make", "The correct collocation is “pay attention”."],
-            ["give", "We say “give a talk”, but “pay attention”."],
-            ["do", "The correct collocation is “pay attention”."]]),
-  Q("V5", "language", 3, "v-collo", null, "Many young people have ___ up smoking after learning about the risks.",
-    "given", [["put", "“Put up” means something different. “Give up” means stop."],
-              ["taken", "“Take up” means start a habit, the opposite meaning."],
-              ["turned", "“Turn up” means arrive."]]),
-  Q("V6", "language", 3, "v-meaning", null, "“Learning English opened many doors for her.” This means it …",
-    "gave her new opportunities", [["made her leave the house", "“Opened doors” is an idiom, not real doors."],
-                                   ["was easy for her", "The idiom is about chances, not about difficulty."],
-                                   ["made her rich at once", "The idiom does not say she became rich."]]),
-  Q("V7", "language", 3, "v-form", null, "Everyone has the right to be treated ___, without discrimination. (equal)",
-    "equally", [["equal", "The gap needs an adverb (how to treat): equally."],
-                ["equality", "“Equality” is a noun. The gap needs an adverb."],
-                ["equals", "“Equals” is not an adverb."]]),
-
-  /* ---------- LANGUAGE: FUNCTIONS ---------- */
+  /* ---------- FUNCTIONS (1st Bac) ---------- */
   Q("F1", "language", 1, "f-func", null, "A: Would you like some tea?   B: ___",
     "Yes, please. Thank you.", [["Yes, I am.", "The offer is “Would you like…?”, so answer with “Yes, please”."],
                                 ["It's my pleasure.", "That is a reply to “thank you”."],
                                 ["I'm sorry to hear that.", "That expresses sympathy, not acceptance."]]),
-  Q("F2", "language", 2, "f-func", null, "A: You are late again!   B: ___",
-    "I'm really sorry. The bus broke down.", [["You're welcome.", "“You're welcome” answers thanks, not a complaint."],
-                                               ["Good idea.", "That is for agreeing with a suggestion."],
-                                               ["That's none of your business.", "This is impolite and does not apologise."]]),
-  Q("F3", "language", 2, "f-func", null, "A: I have a terrible headache.   B: ___",
-    "You should drink some water and rest.", [["You are welcome to drink water.", "That is an invitation, not advice."],
-                                               ["I'm glad you have a headache.", "This is not appropriate sympathy."],
-                                               ["Do you like water?", "It is a question, not advice."]]),
-  Q("F4", "language", 2, "f-func", null, "Which sentence expresses an opinion?",
-    "I believe that recycling is everyone's duty.", [["The match starts at six.", "This is a fact, not an opinion."],
-                                                     ["Please close the window.", "This is a request."],
-                                                     ["The Medina was built long ago.", "This is a fact, not an opinion."]]),
-  Q("F5", "language", 2, "f-func", null, "A: I passed the exam without studying!   B: ___",
-    "Really? That's amazing!", [["Never mind.", "That is used to comfort someone."],
-                                ["You're welcome.", "That answers thanks."],
-                                ["I don't think so.", "It does not express surprise here."]])
-  ,
-  /* ---------- SENTENCE BUILDING (put the words in order) ----------
-     tokens = the correct order; ok = other accepted sentences; rule = shown in feedback */
+  Q("F2", "language", 2, "f-func", null, "You think the same as your friend. What do you say?",
+    "I totally agree with you.", [["I'm afraid I disagree.", "That expresses disagreement."],
+                                  ["That's not true at all.", "That expresses strong disagreement."],
+                                  ["I don't think so.", "That expresses disagreement."]]),
+  Q("F3", "language", 2, "f-func", null, "A: Do you like horror films?   B: ___",
+    "Not really. I prefer comedies.", [["Yes, I am.", "The question is “Do you like…?”, so answer with “Yes, I do”."],
+                                       ["I'm fine, thank you.", "That answers “How are you?”."],
+                                       ["It starts at eight.", "That gives a time, not an opinion."]]),
+  Q("F4", "language", 2, "f-func", null, "A: Would you like some more cake?   B: ___",
+    "No, thank you. I'm full.", [["No, I'm not.", "“Would you like…?” is an offer: refuse with “No, thank you”."],
+                                 ["You're welcome.", "That is a reply to thanks."],
+                                 ["Yes, I would not.", "This is not a natural answer."]]),
+
+  /* ---------- VOCABULARY RANGE (Gateway themes: heritage, education, media, health, ecology, society, human rights, travel) ---------- */
+  VQ("V1", 1, "crowded", "The streets were crowded on Friday.", "full of people", ["empty", "very clean", "quiet"], "“Crowded” means full of people."),
+  VQ("V2", 1, "borrow", "Can I borrow your pen, please?", "use it for a short time and give it back", ["buy it", "lose it", "sell it"], "“Borrow” means to use something for a short time and give it back."),
+  VQ("V3", 1, "generous", "My grandmother is very generous.", "happy to give a lot to others", ["very old", "very strict", "very funny"], "“Generous” means happy to give a lot to others."),
+  VQ("V4", 1, "trip", "We went on a school trip to Marrakech.", "a short journey to a place", ["a long lesson", "a big meal", "an old building"], "A “trip” is a short journey to a place."),
+  VQ("V5", 1, "popular", "Football is a very popular sport in Morocco.", "liked by many people", ["very dangerous", "very new", "very expensive"], "“Popular” means liked by many people."),
+  VQ("V6", 2, "concentrate", "You need to concentrate during the exam.", "give all your attention", ["talk to your friends", "feel nervous", "copy from others"], "“Concentrate” means to give all your attention to something."),
+  VQ("V7", 2, "reduce", "The government wants to reduce pollution.", "make it smaller or less", ["make it bigger", "make it cleaner", "measure it"], "“Reduce” means to make something smaller or less."),
+  VQ("V8", 2, "embarrassed", "She felt embarrassed when she forgot her lines.", "ashamed and uncomfortable", ["proud and happy", "very angry", "bored"], "“Embarrassed” means ashamed and uncomfortable in front of other people."),
+  VQ("V9", 2, "tradition", "Eating couscous on Friday is a family tradition.", "a custom passed down over many years", ["a new idea", "a kind of shop", "a type of recipe book"], "A “tradition” is a custom passed down over many years."),
+  VQ("V10", 2, "beneficial", "Regular exercise is beneficial for your health.", "good and useful", ["bad", "boring", "impossible"], "“Beneficial” means good and useful."),
+  VQ("V11", 3, "obstacle", "Poverty is a major obstacle to education.", "something that makes progress difficult", ["a type of school", "a kind of help", "a final result"], "An “obstacle” is something that makes progress difficult."),
+  VQ("V12", 3, "addicted", "Many young people are addicted to their phones.", "unable to stop using them", ["proud of them", "afraid of them", "angry about them"], "“Addicted” means unable to stop doing or using something."),
+  VQ("V13", 3, "preserve", "Volunteers work to preserve the old city walls.", "protect and keep in good condition", ["destroy", "paint", "sell"], "“Preserve” means to protect something and keep it in good condition."),
+  VQ("V14", 3, "fundamental", "Freedom of speech is a fundamental right.", "basic and very important", ["temporary", "complicated", "unknown"], "“Fundamental” means basic and very important."),
+  VQ("V15", 3, "highlight", "The report highlights the gap between rich and poor.", "draws attention to", ["hides", "reduces", "forgets"], "To “highlight” something is to draw attention to it."),
+
+  /* ---------- SENTENCE BUILDING (put the words in order; 1st Bac structures) ---------- */
   B("S1", 1, "sb-order", "My brother goes to school by bus.", [],
     "Basic order: Subject + verb + place + how/when. Adverbials such as “by bus” usually come at the end."),
   B("S2", 1, "sb-question", "Where did you go last summer?", [],
     "Questions: question word + did + subject + base verb. Time expressions like “last summer” go at the end."),
-  B("S3", 2, "sb-passive", "Mint tea is served at every Moroccan wedding.", [],
-    "Passive: subject + be + past participle + (place/agent). Here: is served."),
-  B("S4", 2, "sb-perfect", "I have been learning English for six years.", [],
-    "Present perfect continuous: have/has + been + verb-ing, then for/since + time."),
-  B("S5", 3, "sb-relative", "The girl who won the competition is my cousin.", [],
-    "Relative clause: noun + who/which + verb … Put “who won the competition” right after “the girl”, before the main verb."),
-  B("S6", 3, "sb-cond", "If I had more time, I would learn another language.", ["I would learn another language if I had more time."],
-    "Second conditional: If + past simple, would + base verb. The two clauses can swap places.")
+  B("S3", 2, "sb-comp", "Chefchaouen is smaller than Casablanca.", [],
+    "Comparison: be + adjective-er + than + the second thing."),
+  B("S4", 2, "sb-quant", "There isn't any milk in the fridge.", [],
+    "Negative with any: There isn't (or aren't) + any + noun, then the place."),
+  B("S5", 3, "sb-past", "While I was walking home, it started to rain.", ["It started to rain while I was walking home."],
+    "Use the past continuous (was walking) for the longer action and the past simple (started) for the short action."),
+  B("S6", 3, "sb-future", "We are going to visit our grandparents in Fez next week.", ["Next week we are going to visit our grandparents in Fez."],
+    "Plans: subject + am/is/are + going to + base verb. The time expression goes at the end or at the start.")
 ];
-
-/* B(id, level, tag, correctSentence, otherAcceptedSentences, rule) */
-function B(id, level, tag, sentence, alt, rule) {
-  return { id, skill: "sentences", type: "build", level, tag, q: "Put the words in the correct order.",
-    tokens: sentence.replace(/[.?!]$/, "").split(" "), final: sentence.slice(-1), ok: [sentence].concat(alt), rule };
-}
-const normSentence = (t) => String(t).toLowerCase().replace(/[.,?!;:]/g, "").replace(/\s+/g, " ").trim();
 
 /* Friendly names and short, actionable tips shown in the feedback */
 const FOCUS = {
@@ -229,25 +224,22 @@ const FOCUS = {
   "read-infer": { title: "Reading between the lines (inference)", tip: "The answer is not written directly. Use clues such as “still”, “yet”, “however”. Choose the answer the text supports, never one that adds new information." },
   "read-ref": { title: "Pronoun reference", tip: "Look at the noun BEFORE the pronoun (he, they, it, this). Replace the pronoun with your answer and check that the sentence still makes sense." },
   "read-vocab": { title: "Guessing meaning from context", tip: "Read the words around the new word. Decide if it is a noun, a verb or an adjective. Then test your guess in the sentence." },
-  "g-tenses": { title: "Simple and continuous tenses", tip: "Look at the time words: every day → present simple; last year → past simple; when/while + action in progress → past continuous." },
-  "g-perfect": { title: "Present perfect", tip: "Use have/has + past participle with for, since, already, yet, ever. Do not use it with finished times such as yesterday or last year." },
-  "g-passive": { title: "Passive voice", tip: "Form: be + past participle (is served, was built, must be handed in). Use it when the action matters more than who does it." },
-  "g-relative": { title: "Relative pronouns", tip: "who → people; which → things; whose → possession; where → places." },
-  "g-modals": { title: "Modal verbs", tip: "must = strong obligation; should = advice; might/may = possibility; mustn't = forbidden. After a modal use the base verb." },
-  "g-cond": { title: "Conditionals", tip: "Type 1 (real): if + present, will + verb. Type 2 (imaginary): if + past simple, would + verb." },
-  "g-reported": { title: "Reported speech", tip: "Move the tense one step back (am → was, will → would) and change pronouns and time words if needed." },
+  "g-present": { title: "Present simple", tip: "Add -s/-es with he/she/it. Use do/does for questions and don't/doesn't for negatives, followed by the base verb." },
+  "g-pcont": { title: "Present continuous", tip: "am/is/are + verb-ing for actions happening now (look!, now, at the moment) or temporary actions." },
+  "g-pronouns": { title: "Pronouns and possessive adjectives", tip: "Before a noun use my, your, his, her, its, our, their. Use mine, yours, hers … alone, without a noun." },
+  "g-future": { title: "Future with going to", tip: "am/is/are + going to + base verb for plans and for predictions based on what you see now." },
+  "g-past": { title: "Past tenses", tip: "Finished time (yesterday, last year) → past simple (did/didn't + base verb). Action in progress when something happened → past continuous. Past habits → used to + base verb." },
+  "g-comp": { title: "Comparatives and superlatives", tip: "Short adjectives: faster than, the fastest. Long adjectives: more interesting than, the most interesting. Equality: as … as." },
+  "g-prep": { title: "Prepositions of time and place", tip: "on + days/dates, in + months/years/seasons, at + clock times. Learn fixed phrases: interested in, good at." },
+  "g-quant": { title: "Quantifiers", tip: "Countable: many, a few, few. Uncountable: much, a little, little. Questions and negatives: any. Positive: some, a lot of." },
+  "f-func": { title: "Language functions", tip: "Think about the situation: who is speaking and why? Choose the natural expression for offering, accepting, refusing, agreeing or giving your likes and dislikes." },
+  "v-range": { title: "Vocabulary range", tip: "Learn 5 new words a week by theme (education, health, media, ecology, society). Write each word in your own sentence and read short texts to meet the words again." },
   "sb-order": { title: "Building sentences: word order", tip: "Basic order: Subject + verb + object + place + time. Say the sentence in your head, then build it word by word." },
   "sb-question": { title: "Building questions", tip: "Question word + did/do/does + subject + base verb: Where did you go? Do not put the verb in the past after “did”." },
-  "sb-passive": { title: "Building passive sentences", tip: "Subject + be + past participle: Mint tea is served. Start with the thing that receives the action." },
-  "sb-perfect": { title: "Building present perfect sentences", tip: "have/has + been + verb-ing (continuous) or have/has + past participle. Add for/since at the end." },
-  "sb-relative": { title: "Building sentences with who/which", tip: "Put who/which right after the noun it describes: The girl who won … is my cousin." },
-  "sb-cond": { title: "Building conditional sentences", tip: "If + past simple, would + base verb. The comma separates the two parts when “if” comes first." },
-  "g-quant": { title: "Too / enough", tip: "too + adjective = more than we want; adjective + enough = as much as we need." },
-  "g-misc": { title: "Articles, prepositions and small words", tip: "Learn fixed phrases as chunks: interested in, good at, the Internet, used to + verb." },
-  "v-form": { title: "Word formation", tip: "First decide which part of speech the gap needs (noun, adjective, adverb). Then add the right ending: -tion, -al, -ly…" },
-  "v-collo": { title: "Collocations and phrasal verbs", tip: "Learn words in chunks: pay attention, give up, take part. Keep a small notebook and review it each week." },
-  "v-meaning": { title: "Vocabulary meaning and idioms", tip: "Use synonyms and the context to guess meaning. Read short authentic texts every day and note new words." },
-  "f-func": { title: "Language functions", tip: "Think about the situation: who is speaking and why? Choose the natural expression for accepting, apologising, advising, giving an opinion or showing surprise." },
+  "sb-comp": { title: "Building comparisons", tip: "Subject + be + adjective-er + than + second thing. Check that “than” comes right after the adjective." },
+  "sb-quant": { title: "Building sentences with quantifiers", tip: "There isn't any + noun … / There are some + noun … Say the whole sentence quietly before you build it." },
+  "sb-past": { title: "Building past sentences", tip: "Put the long action in the past continuous (was walking) and the short action in the past simple (started). Add a comma after “While …”." },
+  "sb-future": { title: "Building sentences with going to", tip: "Subject + am/is/are + going to + base verb, then the place and the time." },
   "w-task": { title: "Writing: answering the task", tip: "State your opinion clearly in the first sentence, then give at least two reasons with examples. Write 60–90 words." },
   "w-org": { title: "Writing: organising ideas", tip: "Use linking words: First, Second, Moreover, For example, However, In conclusion. Finish with a concluding sentence." },
   "w-mech": { title: "Writing: capitals and punctuation", tip: "Start every sentence with a capital letter, end it with a full stop, write “I” with a capital, and add apostrophes (don't, can't)." },
@@ -261,16 +253,21 @@ const FALLBACK_FOCUS = [
   "Learn five new words with their word families each week (noun, verb, adjective, adverb)."
 ];
 
+/* CEFR-style bands (used for Reading, Vocabulary, Writing and the overall level) */
 const BANDS = [
   { max: 0.75, name: "Below A2", desc: "Basic structures and vocabulary are not yet secure. Needs structured revision of Common Core and 1st Bac content." },
   { max: 1.4, name: "A2", desc: "Understands short, simple texts and uses basic grammar. Needs support to reach the 2nd Bac level." },
-  { max: 1.9, name: "A2+", desc: "Handles familiar topics but makes many errors with 2nd Bac structures (passive, perfect, conditionals)." },
+  { max: 1.9, name: "A2+", desc: "Handles familiar topics but makes many errors with the structures needed in 2nd Bac. Needs regular practice." },
   { max: 2.4, name: "B1", desc: "Follows the main points of familiar texts and writes simple connected texts. Close to the level expected in 2nd Bac." },
-  { max: 99, name: "B1+", desc: "Comfortable with 2nd Bac content. Ready for exam-style practice and longer writing." }
+  { max: 99, name: "B1+", desc: "Comfortable with 1st Bac content and ready for 2nd Bac. Ready for exam-style practice and longer writing." }
+];
+
+/* Grammar and sentence building test 1st Bac content, so they get a mastery label instead of a CEFR band */
+const MASTERY = [
+  { max: 0.8, name: "Common Core gaps" },
+  { max: 1.6, name: "Developing 1st Bac" },
+  { max: 2.4, name: "Secure 1st Bac" },
+  { max: 99, name: "Ready for 2nd Bac" }
 ];
 
 const WRITING_PROMPT = "Some people think that students should be allowed to use their phones in class. What is your opinion? Write a paragraph of 60–90 words. Give your opinion and at least two reasons.";
-
-/* Printed in every header */
-const SCHOOL_NAME = "Tizi Ousli High School";
-const TEACHER_NAME = "Mohamed Br.";
