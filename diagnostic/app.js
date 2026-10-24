@@ -69,7 +69,6 @@
     student = info; answers = {}; plan = { side: "", r1: "", r2: "" }; writing = ""; shuffled = {};
     seq = buildSequence(); pos = 0; startedAt = Date.now();
     $("brand").textContent = info.school + " · " + info.name;
-    try { localStorage.setItem("diag2bac_school", info.school); } catch (e) {}
     $("timer").hidden = false; tickTimer(); clearInterval(timerId); timerId = setInterval(tickTimer, 1000);
     show("test"); renderStep();
   }
@@ -347,7 +346,7 @@
     const R = ev.skills.reading, L = ev.skills.language, S = ev.skills.sentences, W = ev.writing;
     let h = '<article class="report">';
     h += '<div class="report-head"><div><div class="school">' + esc(r.school) + '</div><div class="kicker">English Diagnostic Test · 2nd Year Baccalaureate · ' + academicYear(r.date) + '</div><h1>Diagnostic Report</h1></div>' +
-      '<table class="meta"><tr><th>Student name</th><td>' + esc(r.name) + "</td></tr><tr><th>Class</th><td>" + esc(r.cls) + "</td></tr>" +
+      '<table class="meta"><tr><th>Student name</th><td>' + esc(r.name) + "</td></tr><tr><th>Class</th><td>" + esc(r.cls) + "</td></tr><tr><th>Teacher</th><td>" + esc(TEACHER_NAME) + "</td></tr>" +
       "<tr><th>Date</th><td>" + fmtDate(r.date) + " · " + r.minutes + " min</td></tr></table></div>";
 
     h += '<section class="overall"><div class="band-big"><div class="band-label">Estimated level</div><div class="band-val">' + esc(ev.band.name) + "</div></div>" +
@@ -482,7 +481,7 @@
     h += '<header class="ph"><div class="ph-school">' + esc(r.school) + '</div>' +
       '<div class="ph-title">ENGLISH DIAGNOSTIC TEST · 2nd YEAR BACCALAUREATE · ' + academicYear(r.date) + '</div>' +
       '<table class="ph-t"><tr><td class="w2">Student name: <span class="dots">' + esc(r.name) + '</span></td><td>Class: <span class="dots">' + esc(r.cls) + '</span></td><td>Date: <span class="dots">' + new Date(r.date).toLocaleDateString("en-GB") + "</span></td></tr>" +
-      '<tr><td>Duration: ' + r.minutes + " min (about 40)</td><td>Level: <b>" + esc(ev.band.name) + "</b></td><td>Score: <b>" + ev.est40 + " / 40</b> (estimate)</td></tr></table></header>";
+      '<tr><td>Teacher: <b>' + esc(TEACHER_NAME) + "</b></td><td>Level: <b>" + esc(ev.band.name) + "</b></td><td>Score: <b>" + ev.est40 + " / 40</b> (estimate)</td></tr></table></header>";
 
     h += '<div class="ps"><span>PART ONE: READING COMPREHENSION</span><span>' + sR + ' / 15</span></div><div class="cols">';
     const texts = {};
@@ -527,7 +526,7 @@
     const list = all.filter((r) => !sel || r.cls === sel);
     const evs = list.map((r) => ({ r: r, ev: evaluate(r) }));
     let h = '<article class="report"><div class="report-head"><div><div class="kicker">2nd Year Baccalaureate · English</div><h1>Class Diagnostic Summary</h1></div>' +
-      '<table class="meta"><tr><th>Class</th><td>' + (sel ? esc(sel) : "All classes") + "</td></tr><tr><th>Students</th><td>" + list.length + "</td></tr><tr><th>Printed</th><td>" + fmtDate(new Date().toISOString()) + "</td></tr></table></div>";
+      '<table class="meta"><tr><th>Class</th><td>' + (sel ? esc(sel) : "All classes") + "</td></tr><tr><th>Teacher</th><td>" + esc(TEACHER_NAME) + "</td></tr><tr><th>School</th><td>" + esc(SCHOOL_NAME) + "</td></tr><tr><th>Students</th><td>" + list.length + "</td></tr><tr><th>Printed</th><td>" + fmtDate(new Date().toISOString()) + "</td></tr></table></div>";
     h += '<div class="no-print filter">Show class: <select id="classSel"><option value="">All</option>' + classes.map((c) => '<option' + (c === sel ? " selected" : "") + ">" + esc(c) + "</option>").join("") + "</select></div>";
     if (!list.length) { h += "<p>No results saved on this device yet.</p></article>"; $("teacherBody").innerHTML = h; bindFilter(); return; }
 
@@ -594,7 +593,7 @@
   $("theme").addEventListener("change", (e) => applyTheme(e.target.value));
   $("fontUp").addEventListener("click", () => { sizePx = applySize(sizePx + 2); });
   $("fontDown").addEventListener("click", () => { sizePx = applySize(sizePx - 2); });
-  function prefillSchool() { try { $("f-school").value = localStorage.getItem("diag2bac_school") || ""; } catch (e) {} }
+  function prefillSchool() { $("f-school").value = SCHOOL_NAME; }
   prefillSchool();
   $("startForm").addEventListener("submit", (e) => {
     e.preventDefault();

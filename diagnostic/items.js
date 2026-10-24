@@ -270,3 +270,7 @@ const BANDS = [
 ];
 
 const WRITING_PROMPT = "Some people think that students should be allowed to use their phones in class. What is your opinion? Write a paragraph of 60–90 words. Give your opinion and at least two reasons.";
+
+/* Printed in every header */
+const SCHOOL_NAME = "Tizi Ousli High School";
+const TEACHER_NAME = "Mohamed Br.";
