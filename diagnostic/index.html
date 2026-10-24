@@ -12,6 +12,13 @@
   <div class="brand" id="brand">2BAC English · Diagnostic Test</div>
   <div class="topbar-right">
     <span id="timer" class="timer" hidden>00:00</span>
+    <label class="sr" for="theme">Colours</label>
+    <select id="theme" aria-label="Colours">
+      <option value="soft">Soft cream</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+    <span class="size" role="group" aria-label="Text size"><button type="button" id="fontDown" aria-label="Smaller text">A−</button><button type="button" id="fontUp" aria-label="Larger text">A+</button></span>
     <button class="link" id="teacherLink" type="button">Teacher / Administration</button>
   </div>
 </header>
@@ -25,10 +32,10 @@
       <p class="lead">This test shows what you know now. It is <strong>not</strong> for a school mark.</p>
       <ul class="plain">
         <li><strong>Part 1 – Reading:</strong> 5 short texts, 11 questions.</li>
-        <li><strong>Part 2 – Language:</strong> grammar, vocabulary and functions, 26 questions.</li>
+        <li><strong>Part 2 – Language:</strong> 26 questions, then 6 sentences to build with word cards.</li>
         <li><strong>Part 3 – Writing:</strong> one short paragraph.</li>
       </ul>
-      <p>Time: about 40 minutes. One question at a time, easy ones first. Work alone. Do not use a dictionary or a phone.</p>
+      <p>Time: about 45 minutes. One question at a time, easy ones first. Work alone. Do not use a dictionary or a phone.</p>
       <p>If you really do not know an answer, press “I don't know”. That is fine. At the end you will get your level, your mistakes explained, and <strong>3 things to work on</strong>.</p>
       <form id="startForm" autocomplete="off">
         <label>Full name

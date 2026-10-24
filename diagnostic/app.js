@@ -17,6 +17,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const isRight = (it, a) => it.type === "build" ? (typeof a === "string" && it.ok.some((o) => normSentence(o) === normSentence(a))) : a === 0;
 
   /* ---------- storage ---------- */
   function loadResults() {
@@ -53,6 +54,8 @@
       if (i > 0 && i % round === 0) s.push({ type: "break", part: 2, title: "Short break", text: "Good work! Breathe for a moment. The next questions are a little harder. Stay calm and do your best." });
       s.push({ type: "item", part: 2, item: it });
     });
+    s.push({ type: "break", part: 2, title: "Build the sentences", text: "Now put the words in order to make one correct sentence. Tap the words one by one. Tap a word in your sentence to take it back." });
+    ITEMS.filter((i) => i.skill === "sentences").forEach((it) => s.push({ type: "item", part: 2, item: it }));
     s.push({ type: "break", part: 3, title: "Part 3 · Writing", text: "Last part. First you will make a very short plan. Then you will write one paragraph. There is no right or wrong opinion." });
     s.push({ type: "plan", part: 3 });
     s.push({ type: "write", part: 3 });
@@ -91,7 +94,8 @@
     $("answeredInfo").textContent = "";
 
     if (step.type === "break") {
-      body.innerHTML = '<div class="card narrow center"><h2>' + esc(step.title) + "</h2><p class=\"lead\">" + esc(step.text) + "</p></div>";
+      body.innerHTML = '<div class="card narrow center"><h2>' + esc(step.title) + "</h2><p class=\"lead\">" + esc(step.text) + "</p>" +
+        (step.title === "Short break" ? '<div class="breathe" aria-hidden="true"></div><p class="muted">Breathe in … and out …</p>' : "") + "</div>";
       next.textContent = step.title === "Short break" ? "Continue →" : "I am ready →";
     } else if (step.type === "item") {
       renderItem(step.item, body, itemNumber(pos), total);
@@ -106,7 +110,37 @@
     }
   }
 
+  const placedOf = {};
+  function renderBuild(it, body) {
+    if (!shuffled[it.id]) {
+      let p;
+      do { p = shuffle(it.tokens.map((_, i) => i)); } while (p.every((v, i) => v === i));
+      shuffled[it.id] = p;
+    }
+    const bank = shuffled[it.id], placed = placedOf[it.id] || (placedOf[it.id] = []);
+    const draw = () => {
+      const left = bank.filter((i) => placed.indexOf(i) < 0);
+      let h = '<div class="card"><p class="q">' + esc(it.q) + '</p><p class="muted small">Tap the words in order. Tap a word in your sentence to take it back.</p>' +
+        '<div class="sb-line" aria-live="polite">' +
+        (placed.length ? placed.map((i) => '<button type="button" class="chip placed" data-un="' + i + '">' + esc(it.tokens[i]) + "</button>").join("") + (placed.length === it.tokens.length ? '<span class="sb-end">' + esc(it.final) + "</span>" : "") : '<span class="sb-empty">Your sentence appears here</span>') +
+        '</div><div class="sb-bank">' + left.map((i) => '<button type="button" class="chip" data-w="' + i + '">' + esc(it.tokens[i]) + "</button>").join("") + "</div>" +
+        '<div class="sb-actions"><button type="button" class="btn small" id="sbReset">Start again</button><button type="button" class="opt-btn dk' + (answers[it.id] === -1 ? " sel" : "") + '" id="sbDk">I don\'t know</button></div></div>';
+      body.innerHTML = h;
+      body.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => { placed.push(parseInt(b.dataset.w, 10)); sync(); draw(); }));
+      body.querySelectorAll("[data-un]").forEach((b) => b.addEventListener("click", () => { placed.splice(placed.indexOf(parseInt(b.dataset.un, 10)), 1); sync(); draw(); }));
+      $("sbReset").addEventListener("click", () => { placed.length = 0; delete answers[it.id]; $("nextBtn").disabled = true; draw(); });
+      $("sbDk").addEventListener("click", () => { placed.length = 0; answers[it.id] = -1; $("nextBtn").disabled = false; draw(); });
+    };
+    const sync = () => {
+      if (placed.length === it.tokens.length) answers[it.id] = placed.map((i) => it.tokens[i]).join(" ") + it.final;
+      else delete answers[it.id];
+      $("nextBtn").disabled = answers[it.id] === undefined;
+    };
+    draw();
+  }
+
   function renderItem(it, body, n, total) {
+    if (it.type === "build") return renderBuild(it, body);
     if (!shuffled[it.id]) shuffled[it.id] = shuffle(it.o.map((_, i) => i));
     const text = it.text ? TEXTS[it.text] : null;
     let h = '<div class="card">';
@@ -258,7 +292,7 @@
 
   function evaluate(r) {
     const out = { skills: {}, byTag: {}, wrong: [], unknown: 0 };
-    ["reading", "language"].forEach((sk) => {
+    ["reading", "language", "sentences"].forEach((sk) => {
       const lv = { 1: { R: 0, W: 0, N: 0 }, 2: { R: 0, W: 0, N: 0 }, 3: { R: 0, W: 0, N: 0 } };
       let correct = 0, total = 0;
       ITEMS.filter((i) => i.skill === sk).forEach((it) => {
@@ -266,14 +300,15 @@
         const L = lv[it.level]; L.N++; total++;
         const t = out.byTag[it.tag] || (out.byTag[it.tag] = { n: 0, miss: 0, loss: 0 });
         t.n++;
-        if (a === 0) { L.R++; correct++; }
+        if (isRight(it, a)) { L.R++; correct++; }
         else {
           t.miss++; t.loss += LEVEL_WEIGHT[it.level];
           if (a === undefined || a === -1) out.unknown++;
           else { L.W++; out.wrong.push({ it: it, a: a }); }
         }
       });
-      const c = (l) => (lv[l].N ? clamp((lv[l].R - lv[l].W / 3) / lv[l].N, 0, 1) : 0);
+      const pen = sk === "sentences" ? 0 : 1 / 3;   // no guessing penalty for built sentences
+      const c = (l) => (lv[l].N ? clamp((lv[l].R - lv[l].W * pen) / lv[l].N, 0, 1) : 0);
       const position = c(1) + c(2) + c(3);
       out.skills[sk] = { lv: lv, correct: correct, total: total, position: position, band: bandFor(position).name, c: [c(1), c(2), c(3)] };
     });
@@ -287,10 +322,11 @@
       if (sc[k] <= 2) out.byTag[tag] = { n: 4, miss: 4 - sc[k], loss: (4 - sc[k]) * 0.9, writing: true, score: sc[k] };
     });
 
-    const R = out.skills.reading, Lg = out.skills.language;
-    out.position = 0.375 * R.position + 0.375 * Lg.position + 0.25 * wPos;
+    const R = out.skills.reading, Lg = out.skills.language, Sb = out.skills.sentences;
+    out.langPosition = (Lg.position * Lg.total + Sb.position * Sb.total) / (Lg.total + Sb.total);
+    out.position = 0.375 * R.position + 0.375 * out.langPosition + 0.25 * wPos;
     out.band = bandFor(out.position);
-    out.est40 = Math.round(((R.correct / R.total) * 15 + (Lg.correct / Lg.total) * 15 + (wTotal / 20) * 10) * 2) / 2;
+    out.est40 = Math.round(((R.correct / R.total) * 15 + ((Lg.correct + Sb.correct) / (Lg.total + Sb.total)) * 15 + (wTotal / 20) * 10) * 2) / 2;
     const lowEasy = (R.c[0] + Lg.c[0]) / 2 < 0.5, highHard = (R.c[2] + Lg.c[2]) / 2 > 0.45;
     out.irregular = lowEasy && highHard;
 
@@ -308,7 +344,7 @@
   function renderReport(r, opts) {
     opts = opts || {};
     const ev = evaluate(r);
-    const R = ev.skills.reading, L = ev.skills.language, W = ev.writing;
+    const R = ev.skills.reading, L = ev.skills.language, S = ev.skills.sentences, W = ev.writing;
     let h = '<article class="report">';
     h += '<div class="report-head"><div><div class="school">' + esc(r.school) + '</div><div class="kicker">English Diagnostic Test · 2nd Year Baccalaureate · ' + academicYear(r.date) + '</div><h1>Diagnostic Report</h1></div>' +
       '<table class="meta"><tr><th>Student name</th><td>' + esc(r.name) + "</td></tr><tr><th>Class</th><td>" + esc(r.cls) + "</td></tr>" +
@@ -322,9 +358,10 @@
     h += '<section><h2>Your skills</h2><div class="skills">' +
       skillRow("Reading", R.band, R.position, R.correct + " / " + R.total + " correct") +
       skillRow("Language", L.band, L.position, L.correct + " / " + L.total + " correct") +
+      skillRow("Sentences", S.band, S.position, S.correct + " / " + S.total + " built") +
       skillRow("Writing", W.band, W.position, W.total + " / 20" + (W.overridden ? " (teacher)" : "")) + "</div>";
     h += '<table class="ladder"><thead><tr><th></th><th>A2 questions</th><th>B1 questions</th><th>B1+ questions</th></tr></thead><tbody>' +
-      ladderRow("Reading", R) + ladderRow("Language", L) + "</tbody></table></section>";
+      ladderRow("Reading", R) + ladderRow("Language", L) + ladderRow("Sentences", S) + "</tbody></table></section>";
 
     h += '<section class="focus"><h2>3 things to focus on</h2>';
     const picks = ev.focus.slice();
@@ -374,6 +411,11 @@
       if (ev.unknown) h += '<p class="muted">You answered “I don\'t know” (or skipped) ' + ev.unknown + " question" + (ev.unknown > 1 ? "s" : "") + ": revise " + "these topics in the focus list.</p>";
       ev.wrong.forEach((w) => {
         const it = w.it;
+        if (it.type === "build") {
+          h += '<div class="mistake"><div class="m-q">Put the words in order</div><div class="m-a"><span class="bad">Your sentence: ' + esc(w.a) + '</span><span class="good">Correct: ' + esc(it.ok[0]) + '</span></div>' +
+            '<div class="m-why">' + esc(it.rule) + ' <span class="tag">' + esc(FOCUS[it.tag].title) + "</span></div></div>";
+          return;
+        }
         h += '<div class="mistake"><div class="m-q">' + esc(it.q) + "</div>" +
           '<div class="m-a"><span class="bad">Your answer: ' + esc(it.o[w.a][0]) + '</span><span class="good">Correct: ' + esc(it.o[0][0]) + "</span></div>" +
           '<div class="m-why">' + esc(it.o[w.a][1]) + ' <span class="tag">' + esc(FOCUS[it.tag].title) + "</span></div></div>";
@@ -424,10 +466,18 @@
       ord.map((oi, k) => '<span class="po' + (a === oi ? " ch" : "") + '"><i class="bx"></i>' + "abcd"[k] + ") " + esc(it.o[oi][0]) + "</span>").join("") + "</div></div>";
   }
 
+  function paperBuild(r, it, num) {
+    const a = r.answers[it.id], ok = isRight(it, a);
+    const words = ((r.order && r.order[it.id]) || it.tokens.map((_, i) => i)).map((i) => it.tokens[i]).join(" / ");
+    const mark = ok ? '<span class="mk ok">✓</span>' : a === undefined || a === -1 ? '<span class="mk no">no answer</span>' : '<span class="mk no">✗</span>';
+    return '<div class="pq"><div class="pq-t"><b>' + num + ".</b> <i>" + esc(words) + '</i></div><div class="pb-line">' + (typeof a === "string" ? esc(a) : "") + " " + mark + "</div>" +
+      (ok ? "" : '<div class="pb-key">Key: ' + esc(it.ok[0]) + "</div>") + "</div>";
+  }
+
   function renderPaper(r, ev) {
-    const R = ev.skills.reading, L = ev.skills.language, W = ev.writing;
+    const R = ev.skills.reading, L = ev.skills.language, S = ev.skills.sentences, W = ev.writing;
     const half = (x) => Math.round(x * 2) / 2;
-    const sR = half((R.correct / R.total) * 15), sL = half((L.correct / L.total) * 15), sW = half((W.total / 20) * 10);
+    const sR = half((R.correct / R.total) * 15), sL = half(((L.correct + S.correct) / (L.total + S.total)) * 15), sW = half((W.total / 20) * 10);
     let n = 0, h = '<article class="paper">';
     h += '<header class="ph"><div class="ph-school">' + esc(r.school) + '</div>' +
       '<div class="ph-title">ENGLISH DIAGNOSTIC TEST · 2nd YEAR BACCALAUREATE · ' + academicYear(r.date) + '</div>' +
@@ -446,6 +496,8 @@
     [["A. Grammar", "G"], ["B. Vocabulary", "V"], ["C. Language functions", "F"]].forEach(([title, pre]) => {
       h += '<div class="psub">' + title + '</div><div class="cols">' + ITEMS.filter((i) => i.skill === "language" && i.id[0] === pre).map((it) => paperQ(r, it, ++n)).join("") + "</div>";
     });
+
+    h += '<div class="psub">D. Sentence building (put the words in order)</div><div class="cols">' + ITEMS.filter((i) => i.skill === "sentences").map((it) => paperBuild(r, it, ++n)).join("") + "</div>";
 
     h += '<div class="ps"><span>PART THREE: WRITING</span><span>' + sW + ' / 10</span></div>';
     h += '<div class="pw-prompt">' + esc(WRITING_PROMPT) + "</div>";
@@ -484,6 +536,7 @@
     h += '<section><h2>Class overview</h2><div class="stats">' +
       stat("Reading", Math.round(avg((e) => (e.skills.reading.correct / e.skills.reading.total) * 100)) + "%") +
       stat("Language", Math.round(avg((e) => (e.skills.language.correct / e.skills.language.total) * 100)) + "%") +
+      stat("Sentences", Math.round(avg((e) => (e.skills.sentences.correct / e.skills.sentences.total) * 100)) + "%") +
       stat("Writing", avg((e) => e.writing.total) + " / 20") +
       stat("Est. /40", avg((e) => e.est40)) + "</div>";
     h += '<div class="dist">' + BANDS.map((b) => '<div><div class="dist-bar"><i style="height:' + Math.round((dist[b.name] / list.length) * 100) + '%"></i></div><b>' + dist[b.name] + "</b><span>" + b.name + "</span></div>").join("") + "</div></section>";
@@ -492,11 +545,11 @@
     const common = Object.keys(tagLoss).sort((a, b) => tagLoss[b] - tagLoss[a]).slice(0, 5);
     h += '<section><h2>Most common areas to work on</h2><ol>' + common.map((t) => "<li><strong>" + esc(FOCUS[t].title) + "</strong> · " + tagLoss[t] + " of " + list.length + " students</li>").join("") + "</ol></section>";
 
-    h += '<section><h2>Student results</h2><table class="grid"><thead><tr><th>#</th><th>Name</th><th>Class</th><th>Read.</th><th>Lang.</th><th>Writ. /20</th><th>Level</th><th>/40</th><th>Focus areas</th><th class="no-print"></th></tr></thead><tbody>' +
+    h += '<section><h2>Student results</h2><table class="grid"><thead><tr><th>#</th><th>Name</th><th>Class</th><th>Read.</th><th>Lang.</th><th>Sent.</th><th>Writ. /20</th><th>Level</th><th>/40</th><th>Focus areas</th><th class="no-print"></th></tr></thead><tbody>' +
       evs.sort((a, b) => a.r.cls.localeCompare(b.r.cls) || a.r.name.localeCompare(b.r.name)).map((x, i) => {
         const e = x.ev;
         return "<tr><td>" + (i + 1) + "</td><td>" + esc(x.r.name) + "</td><td>" + esc(x.r.cls) + "</td><td>" + e.skills.reading.correct + "/" + e.skills.reading.total + "</td><td>" + e.skills.language.correct + "/" + e.skills.language.total +
-          "</td><td>" + e.writing.total + "</td><td><b>" + esc(e.band.name) + "</b></td><td>" + e.est40 + "</td><td class=\"small\">" + e.focus.map((t) => esc(FOCUS[t].title)).join("; ") +
+          "</td><td>" + e.skills.sentences.correct + "/" + e.skills.sentences.total + "</td><td>" + e.writing.total + "</td><td><b>" + esc(e.band.name) + "</b></td><td>" + e.est40 + "</td><td class=\"small\">" + e.focus.map((t) => esc(FOCUS[t].title)).join("; ") +
           '</td><td class="no-print"><button class="btn small" data-view="' + esc(x.r.id) + '">Report</button> <button class="btn small danger" data-del="' + esc(x.r.id) + '">×</button></td></tr>';
       }).join("") + "</tbody></table></section>";
     h += '<p class="muted small">Results are stored in this browser only. Use “Export CSV” to keep a copy.</p></article>';
@@ -515,10 +568,10 @@
   function bindFilter() { const s = $("classSel"); if (s) s.addEventListener("change", () => { renderTeacher.sel = s.value; renderTeacher(); }); }
 
   function exportCsv() {
-    const rows = [["Name", "Class", "School", "Date", "Reading correct", "Reading total", "Language correct", "Language total", "Writing /20", "Level", "Estimated /40", "Focus 1", "Focus 2", "Focus 3"]];
+    const rows = [["Name", "Class", "School", "Date", "Reading correct", "Reading total", "Language correct", "Language total", "Sentences correct", "Sentences total", "Writing /20", "Level", "Estimated /40", "Focus 1", "Focus 2", "Focus 3"]];
     loadResults().forEach((r) => {
       const e = evaluate(r);
-      rows.push([r.name, r.cls, r.school || "", r.date.slice(0, 10), e.skills.reading.correct, e.skills.reading.total, e.skills.language.correct, e.skills.language.total, e.writing.total, e.band.name, e.est40]
+      rows.push([r.name, r.cls, r.school || "", r.date.slice(0, 10), e.skills.reading.correct, e.skills.reading.total, e.skills.language.correct, e.skills.language.total, e.skills.sentences.correct, e.skills.sentences.total, e.writing.total, e.band.name, e.est40]
         .concat([0, 1, 2].map((i) => (e.focus[i] ? FOCUS[e.focus[i]].title : ""))));
     });
     const csv = "﻿" + rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
@@ -527,7 +580,20 @@
     a.download = "diagnostic-results.csv"; document.body.appendChild(a); a.click(); a.remove();
   }
 
+  /* ---------- eye comfort: colour theme and text size ---------- */
+  function applyTheme(t) { document.documentElement.dataset.theme = t; $("theme").value = t; try { localStorage.setItem("diag2bac_theme", t); } catch (e) {} }
+  function applySize(px) { px = clamp(px, 15, 23); document.documentElement.style.fontSize = px + "px"; try { localStorage.setItem("diag2bac_size", px); } catch (e) {} return px; }
+  let sizePx = 17;
+  try {
+    const st = localStorage.getItem("diag2bac_theme");
+    applyTheme(st || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "soft"));
+    sizePx = applySize(parseInt(localStorage.getItem("diag2bac_size"), 10) || 17);
+  } catch (e) { applyTheme("soft"); }
+
   /* ---------- wiring ---------- */
+  $("theme").addEventListener("change", (e) => applyTheme(e.target.value));
+  $("fontUp").addEventListener("click", () => { sizePx = applySize(sizePx + 2); });
+  $("fontDown").addEventListener("click", () => { sizePx = applySize(sizePx - 2); });
   function prefillSchool() { try { $("f-school").value = localStorage.getItem("diag2bac_school") || ""; } catch (e) {} }
   prefillSchool();
   $("startForm").addEventListener("submit", (e) => {

@@ -198,7 +198,29 @@ const ITEMS = [
     "Really? That's amazing!", [["Never mind.", "That is used to comfort someone."],
                                 ["You're welcome.", "That answers thanks."],
                                 ["I don't think so.", "It does not express surprise here."]])
+  ,
+  /* ---------- SENTENCE BUILDING (put the words in order) ----------
+     tokens = the correct order; ok = other accepted sentences; rule = shown in feedback */
+  B("S1", 1, "sb-order", "My brother goes to school by bus.", [],
+    "Basic order: Subject + verb + place + how/when. Adverbials such as “by bus” usually come at the end."),
+  B("S2", 1, "sb-question", "Where did you go last summer?", [],
+    "Questions: question word + did + subject + base verb. Time expressions like “last summer” go at the end."),
+  B("S3", 2, "sb-passive", "Mint tea is served at every Moroccan wedding.", [],
+    "Passive: subject + be + past participle + (place/agent). Here: is served."),
+  B("S4", 2, "sb-perfect", "I have been learning English for six years.", [],
+    "Present perfect continuous: have/has + been + verb-ing, then for/since + time."),
+  B("S5", 3, "sb-relative", "The girl who won the competition is my cousin.", [],
+    "Relative clause: noun + who/which + verb … Put “who won the competition” right after “the girl”, before the main verb."),
+  B("S6", 3, "sb-cond", "If I had more time, I would learn another language.", ["I would learn another language if I had more time."],
+    "Second conditional: If + past simple, would + base verb. The two clauses can swap places.")
 ];
+
+/* B(id, level, tag, correctSentence, otherAcceptedSentences, rule) */
+function B(id, level, tag, sentence, alt, rule) {
+  return { id, skill: "sentences", type: "build", level, tag, q: "Put the words in the correct order.",
+    tokens: sentence.replace(/[.?!]$/, "").split(" "), final: sentence.slice(-1), ok: [sentence].concat(alt), rule };
+}
+const normSentence = (t) => String(t).toLowerCase().replace(/[.,?!;:]/g, "").replace(/\s+/g, " ").trim();
 
 /* Friendly names and short, actionable tips shown in the feedback */
 const FOCUS = {
@@ -214,6 +236,12 @@ const FOCUS = {
   "g-modals": { title: "Modal verbs", tip: "must = strong obligation; should = advice; might/may = possibility; mustn't = forbidden. After a modal use the base verb." },
   "g-cond": { title: "Conditionals", tip: "Type 1 (real): if + present, will + verb. Type 2 (imaginary): if + past simple, would + verb." },
   "g-reported": { title: "Reported speech", tip: "Move the tense one step back (am → was, will → would) and change pronouns and time words if needed." },
+  "sb-order": { title: "Building sentences: word order", tip: "Basic order: Subject + verb + object + place + time. Say the sentence in your head, then build it word by word." },
+  "sb-question": { title: "Building questions", tip: "Question word + did/do/does + subject + base verb: Where did you go? Do not put the verb in the past after “did”." },
+  "sb-passive": { title: "Building passive sentences", tip: "Subject + be + past participle: Mint tea is served. Start with the thing that receives the action." },
+  "sb-perfect": { title: "Building present perfect sentences", tip: "have/has + been + verb-ing (continuous) or have/has + past participle. Add for/since at the end." },
+  "sb-relative": { title: "Building sentences with who/which", tip: "Put who/which right after the noun it describes: The girl who won … is my cousin." },
+  "sb-cond": { title: "Building conditional sentences", tip: "If + past simple, would + base verb. The comma separates the two parts when “if” comes first." },
   "g-quant": { title: "Too / enough", tip: "too + adjective = more than we want; adjective + enough = as much as we need." },
   "g-misc": { title: "Articles, prepositions and small words", tip: "Learn fixed phrases as chunks: interested in, good at, the Internet, used to + verb." },
   "v-form": { title: "Word formation", tip: "First decide which part of speech the gap needs (noun, adjective, adverb). Then add the right ending: -tion, -al, -ly…" },
