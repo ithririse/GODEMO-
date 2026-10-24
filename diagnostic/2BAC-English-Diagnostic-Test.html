@@ -1,0 +1,1299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2BAC English Diagnostic Test</title>
+<style>
+/* Eye-comfort palette.
+   - Soft cream (default): off-white background and off-black text, as dyslexia guides advise (no pure white / pure black glare), body text contrast above 7:1.
+   - Light and Dark themes are available from the top bar; the choice is remembered.
+   - Blue + teal + amber are used instead of red/green so colour-blind students can tell correct from incorrect (✓ / ✗ symbols are always shown too). */
+:root, :root[data-theme="soft"] {
+  --bg: #F1EDE1; --card: #FAF7EE; --ink: #2A3138; --muted: #59636F; --line: #D8D0BD;
+  --brand: #2B6C9C; --brand-ink: #FFFFFF; --good: #1D6F5F; --bad: #A34A00;
+  --warn: #6F4300; --warn-bg: #F5E6C0; --sel: #DAE8F1; --shadow: 0 1px 2px rgba(60,50,20,.08), 0 4px 14px rgba(60,50,20,.06);
+}
+:root[data-theme="light"] {
+  --bg: #ECF0F5; --card: #FAFBFD; --ink: #1F2933; --muted: #52606D; --line: #D3DAE3;
+  --brand: #2B6C9C; --brand-ink: #FFFFFF; --good: #1D6F5F; --bad: #A34A00;
+  --warn: #6F4300; --warn-bg: #F7EACB; --sel: #DCE9F6; --shadow: 0 1px 2px rgba(20,40,70,.08), 0 4px 14px rgba(20,40,70,.06);
+}
+:root[data-theme="dark"] {
+  --bg: #161B22; --card: #1E2530; --ink: #E3E7ED; --muted: #A3AEBD; --line: #313B49;
+  --brand: #78B7E6; --brand-ink: #0E1822; --good: #6CCBB5; --bad: #F2A55E;
+  --warn: #F2D58A; --warn-bg: #3A3220; --sel: #263F58; --shadow: 0 1px 2px rgba(0,0,0,.4);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { font-size: 17px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, "Segoe UI", Verdana, Arial, sans-serif; line-height: 1.6; letter-spacing: .01em; word-spacing: .05em; text-align: left; transition: background-color .3s, color .3s; }
+:root { --radius: 14px; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.7rem; margin: .2em 0 .4em; }
+h2 { font-size: 1.25rem; margin: 1.2em 0 .5em; }
+h3 { font-size: 1.05rem; margin: 0 0 .2em; }
+p { margin: .5em 0; }
+.muted { color: var(--muted); } .small { font-size: .85rem; } .center { text-align: center; }
+.lead { font-size: 1.1rem; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; }
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.timer { font-variant-numeric: tabular-nums; color: var(--muted); }
+button.link { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: .85rem; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin: 14px 0; }
+.card.narrow { max-width: 560px; margin-left: auto; margin-right: auto; }
+ul.plain { padding-left: 1.1em; }
+label { display: block; font-weight: 600; margin: 14px 0 0; }
+label .opt { font-weight: 400; color: var(--muted); }
+input, textarea, select { width: 100%; font: inherit; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); margin-top: 6px; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--brand); border-color: var(--brand); }
+select { width: auto; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+
+.btn { font: inherit; padding: 11px 18px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--brand); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 600; }
+.btn.big { width: 100%; margin-top: 20px; padding: 14px; font-size: 1.05rem; }
+.btn.danger { color: var(--bad); }
+.btn.small { padding: 4px 10px; font-size: .8rem; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress div { height: 100%; width: 0; background: var(--brand); transition: width .3s; }
+.steps { display: flex; gap: 8px; margin: 10px 0 0; font-size: .85rem; }
+.step { padding: 3px 12px; border-radius: 999px; background: var(--line); color: var(--muted); }
+.step.on { background: var(--brand); color: var(--brand-ink); } .step.done { background: var(--sel); color: var(--ink); }
+
+.passage { background: var(--bg); border-left: 4px solid var(--brand); border-radius: 6px; padding: 12px 16px; margin-bottom: 18px; }
+.passage-title { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.passage p { margin: .3em 0 0; font-size: 1.05rem; }
+.q { font-size: 1.15rem; font-weight: 600; margin: 0 0 14px; }
+.options { display: grid; gap: 10px; }
+.options.two { grid-template-columns: 1fr 1fr; margin-bottom: 14px; }
+.opt-btn { display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; padding: 13px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; min-height: 48px; }
+.opt-btn:hover { border-color: var(--brand); }
+.opt-btn.sel { border-color: var(--brand); background: var(--sel); }
+.opt-btn .letter { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+.opt-btn.sel .letter { background: var(--brand); color: var(--brand-ink); }
+.opt-btn.dk { color: var(--muted); border-style: dashed; justify-content: center; }
+.nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 0 30px; position: sticky; bottom: 0; padding: 10px 0; background: linear-gradient(transparent, var(--bg) 30%); }
+.hint { background: var(--bg); border-radius: 8px; padding: 8px 12px; font-size: .9rem; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chips span { background: var(--sel); border-radius: 999px; padding: 3px 11px; font-size: .85rem; }
+textarea { min-height: 180px; resize: vertical; line-height: 1.55; }
+.counter { display: flex; justify-content: space-between; font-size: .9rem; }
+.counter .ok { color: var(--good); font-weight: 700; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 14px; }
+
+/* report */
+.report { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+.report-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.kicker { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+table.meta th { text-align: left; padding-right: 12px; color: var(--muted); font-weight: 500; font-size: .85rem; }
+table.meta td { font-weight: 600; }
+.overall { display: flex; gap: 22px; align-items: center; margin: 18px 0; padding: 16px; background: var(--bg); border-radius: 10px; }
+.band-big { text-align: center; min-width: 120px; }
+.band-label { font-size: .75rem; text-transform: uppercase; color: var(--muted); }
+.band-val { font-size: 2.6rem; font-weight: 800; color: var(--brand); line-height: 1.1; }
+.warn { background: var(--warn-bg); color: var(--warn); padding: 8px 12px; border-radius: 8px; font-size: .9rem; }
+.skill { display: grid; grid-template-columns: 90px 1fr 70px 120px; gap: 10px; align-items: center; padding: 6px 0; }
+.skill-band { font-weight: 700; } .skill-detail { font-size: .85rem; color: var(--muted); text-align: right; }
+.bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--brand); }
+table.ladder, table.grid { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .9rem; }
+table.ladder th, table.ladder td, table.grid th, table.grid td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+table.ladder th:first-child, table.grid td:nth-child(2), table.grid td:nth-child(10) { text-align: left; }
+table.grid th { background: var(--bg); }
+.focus-card { display: flex; gap: 14px; padding: 14px; border: 1.5px solid var(--line); border-left: 5px solid var(--brand); border-radius: 10px; margin: 10px 0; break-inside: avoid; }
+.focus-card.good { border-left-color: var(--good); }
+.focus-card .num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-weight: 800; }
+.focus-card.good .num { background: var(--good); }
+.why { font-size: .85rem; color: var(--bad); margin: 0 0 4px; }
+.tag { display: inline-block; font-size: .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; margin-left: 6px; }
+.tag.good { color: var(--good); border-color: var(--good); }
+.crit-row { display: grid; grid-template-columns: 1fr 120px 60px; gap: 10px; align-items: center; padding: 4px 0; }
+.crit-row input { margin: 0; padding: 4px 8px; width: 60px; }
+ul.tips { padding-left: 1.2em; } ul.tips li { margin: 4px 0; }
+.student-text { margin: 12px 0; padding: 10px 16px; border-left: 4px solid var(--line); background: var(--bg); font-style: italic; }
+.mistake { padding: 10px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.m-q { font-weight: 600; } .m-a { display: flex; flex-wrap: wrap; gap: 16px; font-size: .9rem; margin: 3px 0; }
+.bad { color: var(--bad); } .m-a .good { color: var(--good); } .m-why { font-size: .9rem; color: var(--muted); }
+.admin-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+.line { border-bottom: 1px solid var(--ink); height: 28px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stat { background: var(--bg); border-radius: 10px; padding: 12px; text-align: center; }
+.stat b { display: block; font-size: 1.4rem; } .stat span { font-size: .8rem; color: var(--muted); }
+.dist { display: flex; gap: 14px; align-items: flex-end; height: 140px; margin-top: 16px; }
+.dist > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: .85rem; }
+.dist-bar { width: 100%; flex: 1; display: flex; align-items: flex-end; } .dist-bar i { display: block; width: 100%; background: var(--brand); border-radius: 4px 4px 0 0; min-height: 2px; }
+.filter { margin: 12px 0; }
+
+@media (max-width: 600px) {
+  .skill { grid-template-columns: 70px 1fr 54px; } .skill-detail { grid-column: 1 / -1; text-align: left; }
+  .overall { flex-direction: column; text-align: center; } .stats { grid-template-columns: 1fr 1fr; }
+  table.grid { font-size: .75rem; }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html { font-size: 11pt; }
+  body { background: #fff; color: #000; }
+  .no-print, .topbar { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .report { border: 0; padding: 0; background: #fff; }
+  .overall, .stat, .student-text, .hint { background: #f3f3f3 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .bar i, .band-val, .focus-card .num, .dist-bar i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h2 { break-after: avoid; }
+  .breakable { break-before: auto; }
+  section.admin { break-inside: avoid; }
+}
+
+/* ---------- tabs, report additions ---------- */
+.tabs { display: flex; gap: 8px; }
+.btn.tab.on { background: var(--sel); border-color: var(--brand); font-weight: 600; }
+#screen-report[data-tab="report"] #paperBody { display: none; }
+#screen-report[data-tab="paper"] #reportBody { display: none; }
+.school { font-size: 1.15rem; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+
+/* ---------- test paper (2BAC exam style) ---------- */
+.paper { background: #fff; color: #000; border: 1px solid var(--line); border-radius: 6px; padding: 18px; font-family: "Times New Roman", Times, serif; font-size: 10.5pt; line-height: 1.3; }
+.ph { border: 1.5px solid #000; padding: 6px 10px; margin-bottom: 8px; }
+.ph-school { text-align: center; font-weight: 700; font-size: 13pt; text-transform: uppercase; letter-spacing: .03em; }
+.ph-title { text-align: center; font-weight: 700; font-size: 9.5pt; border-bottom: 1px solid #000; padding-bottom: 4px; margin-bottom: 4px; }
+.ph-t { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.ph-t td { padding: 2px 4px; } .ph-t td.w2 { width: 48%; }
+.dots { border-bottom: 1px dotted #000; padding: 0 6px; min-width: 60px; display: inline-block; font-style: italic; }
+.ps { display: flex; justify-content: space-between; background: #000; color: #fff; font-weight: 700; font-size: 9.5pt; padding: 2px 8px; margin: 8px 0 4px; }
+.psub { font-weight: 700; font-size: 9.5pt; margin: 5px 0 2px; text-decoration: underline; }
+.cols { column-count: 2; column-gap: 8mm; column-rule: 1px solid #ccc; }
+.pt-block { break-inside: avoid; margin-bottom: 5px; }
+.pt { border: 1px solid #000; padding: 3px 6px; margin-bottom: 3px; font-size: 9.5pt; }
+.pq { break-inside: avoid; margin-bottom: 4px; }
+.pq-t { font-size: 9.5pt; }
+.pq-o { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 9pt; padding-left: 14px; }
+.po { display: inline-flex; align-items: baseline; gap: 3px; }
+.po.ch { font-weight: 700; }
+.bx { display: inline-block; width: 8px; height: 8px; border: 1px solid #000; position: relative; top: 0; flex: none; }
+.po.ch .bx::after { content: "✕"; position: absolute; left: -1px; top: -6px; font-size: 11px; font-weight: 900; font-style: normal; }
+.gap { display: inline-block; min-width: 38px; border-bottom: 1px solid #000; }
+.mk { font-weight: 700; font-size: 8.5pt; margin-left: 4px; } .mk.ok { color: #146c5c; } .mk.no { color: #a34a00; }
+.pw-prompt { font-style: italic; font-size: 9.5pt; margin-bottom: 3px; }
+.pw-text { border: 1px solid #000; min-height: 28mm; padding: 3px 8px; font-size: 9.5pt; line-height: 5.2mm; background-image: repeating-linear-gradient(transparent 0, transparent calc(5.2mm - 1px), #bbb calc(5.2mm - 1px), #bbb 5.2mm); background-position: 0 3px; }
+.pw-crit { font-size: 9pt; margin-top: 3px; }
+.pfoot { font-size: 8pt; color: #444; margin-top: 4px; border-top: 1px solid #999; padding-top: 2px; }
+
+@media print {
+  #screen-report #reportBody, #screen-report #paperBody { display: block !important; }
+  body.print-report #screen-report #paperBody, body.print-paper #screen-report #reportBody { display: none !important; }
+  body.print-both #screen-report #paperBody { break-after: page; }
+  .screen-only { display: none !important; }
+  .tip-x { display: none; }
+  .paper { border: 0; padding: 0; }
+  .ps, .mk, .pw-text, .bx { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* one-page report */
+  .report { font-size: 9.5pt; line-height: 1.3; }
+  .report h1 { font-size: 15pt; margin: 2px 0; } .report h2 { font-size: 11pt; margin: 8px 0 3px; }
+  .report-head { padding-bottom: 6px; } .school { font-size: 12pt; }
+  .overall { margin: 8px 0; padding: 8px 12px; gap: 14px; } .band-big { min-width: 90px; } .band-val { font-size: 26pt; }
+  .skill { padding: 2px 0; } .bar { height: 7px; }
+  table.ladder th, table.ladder td { padding: 2px 6px; }
+  .focus-card { padding: 6px 10px; margin: 5px 0; gap: 10px; } .focus-card .num { width: 24px; height: 24px; }
+  .focus-card p { margin: 1px 0; font-size: 9pt; } .focus-card h3 { font-size: 10pt; }
+  .crit-row { padding: 1px 0; } .tips { margin: 3px 0; font-size: 9pt; } ul.tips li { margin: 1px 0; }
+  .admin h2 { margin-top: 6px; } .line { height: 20px; }
+}
+
+@media print {
+  .report { font-size: 9pt; line-height: 1.25; }
+  .report .writing-sec .muted.small { display: none; }
+  .report section { margin: 0; }
+  .report h2 { margin: 6px 0 2px; }
+  .overall { margin: 6px 0; padding: 6px 10px; }
+  .overall p { margin: 2px 0; }
+  .focus-card { margin: 4px 0; padding: 5px 9px; }
+  .admin .muted { margin: 2px 0; } .line { height: 16px; }
+  .strengths p { margin: 2px 0; } .tag { font-size: 7.5pt; padding: 0 7px; }
+}
+
+/* ---------- top bar controls ---------- */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.topbar select { width: auto; margin: 0; padding: 4px 8px; font-size: .8rem; border-radius: 8px; }
+.size button { font: inherit; font-size: .8rem; padding: 3px 9px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.size button:first-child { border-radius: 8px 0 0 8px; } .size button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- soft depth ---------- */
+.card, .report { box-shadow: var(--shadow); }
+.paper { box-shadow: var(--shadow); }
+
+/* ---------- sentence builder ---------- */
+.sb-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 64px; padding: 10px; margin: 10px 0; border: 2px dashed var(--line); border-radius: 12px; background: var(--bg); }
+.sb-empty { color: var(--muted); font-size: .9rem; padding-left: 4px; }
+.sb-end { font-weight: 700; font-size: 1.2rem; }
+.sb-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; min-height: 56px; }
+.chip { font: inherit; padding: 9px 14px; min-height: 44px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 0 1px 0 var(--line); transition: transform .15s ease-out, border-color .15s, background-color .15s; animation: pop .2s ease-out; }
+.chip:hover { border-color: var(--brand); transform: translateY(-1px); }
+.chip:active { transform: scale(.97); }
+.chip.placed { background: var(--sel); border-color: var(--brand); }
+.sb-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+.sb-actions .opt-btn { min-height: 40px; padding: 8px 14px; }
+.pb-line { border-bottom: 1px dotted #000; min-height: 5mm; font-size: 9.5pt; margin: 2px 0 1px 14px; }
+.pb-key { font-size: 8.5pt; margin-left: 14px; color: #a34a00; font-weight: 700; }
+
+/* ---------- calm motion: short, subtle, no flashing ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes breathe { 0%, 100% { transform: scale(.7); opacity: .55; } 50% { transform: scale(1); opacity: 1; } }
+#testBody > .card { animation: rise .28s ease-out both; }
+.screen { animation: fade .25s ease-out both; }
+.progress div { transition: width .45s ease-out; }
+.opt-btn { transition: border-color .15s, background-color .15s, transform .12s; }
+.opt-btn:active { transform: scale(.99); }
+.opt-btn .letter { transition: background-color .15s, color .15s; }
+.btn { transition: border-color .15s, background-color .15s, transform .12s, opacity .2s; }
+.btn:active:not(:disabled) { transform: scale(.98); }
+.bar i { transform-origin: left; animation: grow .7s ease-out both; animation-delay: .15s; }
+.band-val { animation: fade .6s ease-out .1s both; }
+.focus-card { animation: rise .4s ease-out both; }
+.focus-card:nth-of-type(2) { animation-delay: .12s; } .focus-card:nth-of-type(3) { animation-delay: .24s; } .focus-card:nth-of-type(4) { animation-delay: .36s; }
+/* breathing circle: 3 slow cycles then it stops (no endless looping) */
+.breathe { width: 84px; height: 84px; border-radius: 50%; margin: 18px auto 6px; background: radial-gradient(circle, var(--brand) 0%, var(--sel) 70%); animation: breathe 6s ease-in-out 3; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+@media print {
+  :root[data-theme] { --bg: #fff; --card: #fff; --ink: #000; --muted: #444; --line: #bbb; --sel: #e4edf4; --brand: #1f4e79; --brand-ink: #fff; --good: #146c5c; --bad: #a34a00; --warn: #333; --warn-bg: #f1f1f1; --shadow: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; box-shadow: none !important; }
+  body { letter-spacing: 0; word-spacing: 0; }
+  .bar i { transform: none; }
+}
+
+@media print {
+  @page { margin: 11mm 12mm; }
+  .paper { font-size: 9.5pt; line-height: 1.22; }
+  .pq-t, .pt, .pw-text, .pw-prompt { font-size: 9pt; }
+  .pq-o { font-size: 8.5pt; }
+  .pq { margin-bottom: 3px; } .pt-block { margin-bottom: 4px; }
+  .ps { margin: 5px 0 3px; } .psub { margin: 3px 0 1px; }
+  .ph { margin-bottom: 5px; padding: 4px 8px; }
+  .pw-text { min-height: 22mm; line-height: 4.8mm; background-image: repeating-linear-gradient(transparent 0, transparent calc(4.8mm - 1px), #bbb calc(4.8mm - 1px), #bbb 4.8mm); }
+  .report { font-size: 8.8pt; }
+  .report h1 { font-size: 14pt; } .overall { margin: 4px 0; }
+  .report-head { gap: 6px; } table.meta { font-size: 8.5pt; }
+  table.ladder { margin-top: 4px; font-size: 8.5pt; }
+  .focus-card { margin: 3px 0; padding: 4px 8px; }
+  .focus-card h3 { font-size: 9.5pt; } .focus-card p { font-size: 8.5pt; }
+  .crit-row { grid-template-columns: 1fr 100px 40px; }
+}
+
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; row-gap: 6px; padding: 8px 14px; }
+  .brand { flex: 1 1 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .95rem; }
+  .topbar-right { flex: 1 1 100%; flex-wrap: wrap; gap: 8px 12px; justify-content: space-between; }
+  .timer { order: -1; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar no-print">
+  <div class="brand" id="brand">2BAC English · Diagnostic Test</div>
+  <div class="topbar-right">
+    <span id="timer" class="timer" hidden>00:00</span>
+    <label class="sr" for="theme">Colours</label>
+    <select id="theme" aria-label="Colours">
+      <option value="soft">Soft cream</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+    <span class="size" role="group" aria-label="Text size"><button type="button" id="fontDown" aria-label="Smaller text">A−</button><button type="button" id="fontUp" aria-label="Larger text">A+</button></span>
+    <button class="link" id="teacherLink" type="button">Teacher / Administration</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- WELCOME -->
+  <section id="screen-welcome" class="screen">
+    <div class="card narrow">
+      <h1>Find your English level</h1>
+      <p class="lead">This test shows what you know now. It is <strong>not</strong> for a school mark.</p>
+      <ul class="plain">
+        <li><strong>Part 1 – Reading:</strong> 5 short texts, 11 questions.</li>
+        <li><strong>Part 2 – Language:</strong> 26 questions, then 6 sentences to build with word cards.</li>
+        <li><strong>Part 3 – Writing:</strong> one short paragraph.</li>
+      </ul>
+      <p>Time: about 45 minutes. One question at a time, easy ones first. Work alone. Do not use a dictionary or a phone.</p>
+      <p>If you really do not know an answer, press “I don't know”. That is fine. At the end you will get your level, your mistakes explained, and <strong>3 things to work on</strong>.</p>
+      <form id="startForm" autocomplete="off">
+        <label>Full name
+          <input id="f-name" required maxlength="60" placeholder="Your first and last name">
+        </label>
+        <div class="row">
+          <label>Class
+            <input id="f-class" required maxlength="20" placeholder="e.g. 2BAC SVT 3">
+          </label>
+          <label>School name <span class="opt">(printed in the header)</span>
+            <input id="f-school" required maxlength="60" value="Tizi Ousli High School" placeholder="School name">
+          </label>
+        </div>
+        <button class="btn primary big" type="submit">Start the test</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- TEST -->
+  <section id="screen-test" class="screen" hidden>
+    <div class="progress no-print" aria-hidden="true"><div id="progressBar"></div></div>
+    <div class="steps no-print" id="steps"></div>
+    <div id="testBody"></div>
+    <div class="nav no-print">
+      <span></span>
+      <span id="answeredInfo" class="muted"></span>
+      <button class="btn primary" id="nextBtn" type="button">Next →</button>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section id="screen-report" class="screen" hidden>
+    <div class="toolbar no-print">
+      <div class="tabs">
+        <button class="btn tab on" id="tabReport" type="button">Report</button>
+        <button class="btn tab" id="tabPaper" type="button">Test paper with answers</button>
+      </div>
+    </div>
+    <div class="toolbar no-print">
+      <button class="btn primary" id="printBoth" type="button">Print all (3 pages)</button>
+      <button class="btn" id="printReport" type="button">Report only (1 page)</button>
+      <button class="btn" id="printPaper" type="button">Test paper only (2 pages)</button>
+      <button class="btn" id="reportBack" type="button" hidden>← Back to teacher view</button>
+      <button class="btn" id="newStudent" type="button">New student</button>
+    </div>
+    <div id="reportBody"></div>
+    <div id="paperBody"></div>
+  </section>
+
+  <!-- TEACHER -->
+  <section id="screen-teacher" class="screen" hidden>
+    <div class="toolbar no-print">
+      <button class="btn primary" id="printClass" type="button">Print class summary</button>
+      <button class="btn" id="exportCsv" type="button">Export CSV</button>
+      <button class="btn danger" id="clearAll" type="button">Delete all results</button>
+      <button class="btn" id="teacherClose" type="button">← Back to test</button>
+    </div>
+    <div id="teacherBody"></div>
+  </section>
+
+</main>
+
+<script>
+/* Test content for the 2BAC English Diagnostic Test.
+   Built from the Moroccan "General Guidelines for Diagnostic Tests" (Level 3: 2nd year Bac)
+   and the Level 2 (1st Bac) content students should already control.
+   level: 1 = A2 (1st Bac core), 2 = B1 (2nd Bac core), 3 = B1+ (2nd Bac exam-level)
+   The first option is the correct one; the app shuffles the options for every student. */
+
+const TEXTS = {
+  T1: {
+    title: "Heritage · Fez",
+    body: "The University of al-Qarawiyyin in Fez was founded in 859 by a woman called Fatima al-Fihri. Many people consider it one of the oldest universities in the world. Today, visitors can still admire its beautiful courtyard.",
+    note: "Adapted from heritage/tourism information about Fez."
+  },
+  T2: {
+    title: "Health · Teenagers and sleep",
+    body: "Doctors say that teenagers need eight to ten hours of sleep every night. However, many of them go to bed late because they use their phones. As a result, they feel tired at school.",
+    note: "Adapted from a health-advice article."
+  },
+  T3: {
+    title: "Ecology · Plastic bags",
+    body: "Plastic bags can take hundreds of years to break down. In 2016, Morocco banned their production and sale to protect the environment. Since then, many shoppers have started using cloth bags.",
+    note: "Adapted from news reports on Morocco's 2016 plastic-bag law."
+  },
+  T4: {
+    title: "Media · Social media",
+    body: "Some people claim that social media brings us closer together. Yet studies suggest that heavy users often feel lonelier than others. Scrolling through other people's perfect lives can make us unhappy with our own.",
+    note: "Adapted from a magazine-style opinion piece."
+  },
+  T5: {
+    title: "Human rights · Education",
+    body: "Education is a basic human right, but around 250 million children worldwide are still out of school, according to UNESCO. Poverty, conflict and discrimination are among the main reasons.",
+    note: "Adapted from UNESCO education reports."
+  }
+};
+
+/* Q(id, skill, level, tag, text-id or null, question, right, [[wrong, why], ...]) */
+function Q(id, skill, level, tag, text, q, right, wrongs) {
+  return { id, skill, level, tag, text, q, o: [[right, null]].concat(wrongs) };
+}
+
+const ITEMS = [
+  /* ---------- READING ---------- */
+  Q("R1", "reading", 1, "read-detail", "T1", "Who founded the university?",
+    "A woman called Fatima al-Fihri",
+    [["A king of Morocco", "The text names the founder: Fatima al-Fihri."],
+     ["A group of students", "The text says one woman founded it."],
+     ["UNESCO", "UNESCO is not mentioned in this text."]]),
+  Q("R2", "reading", 1, "read-vocab", "T1", "In the text, “founded” means …",
+    "started", [["closed", "Look at the context: a university “founded in 859” was begun, not closed."],
+                ["visited", "People visit it today, but “founded” describes its beginning."],
+                ["repaired", "Nothing in the text says it was repaired."]]),
+  Q("R3", "reading", 1, "read-main", "T2", "What is the text mainly about?",
+    "Why many teenagers do not get enough sleep",
+    [["How to choose a good phone", "Phones are only one cause. The whole text is about sleep."],
+     ["The jobs of doctors", "Doctors only give the information. They are not the topic."],
+     ["Schools that start late", "Start times of schools are not mentioned."]]),
+  Q("R4", "reading", 2, "read-ref", "T2", "In “because they use their phones”, the word “they” refers to …",
+    "teenagers", [["doctors", "Look before “they”: it is teenagers who go to bed late."],
+                  ["phones", "Phones are what they use, not who uses them."],
+                  ["hours", "“Hours” cannot use a phone."]]),
+  Q("R5", "reading", 1, "read-detail", "T3", "When did Morocco ban plastic bags?",
+    "In 2016", [["In 1916", "Check the number in the text: 2016."],
+                ["In 2006", "Check the number in the text: 2016."],
+                ["Hundreds of years ago", "“Hundreds of years” is how long bags take to break down."]]),
+  Q("R6", "reading", 2, "read-infer", "T3", "What can we understand from the text?",
+    "Plastic bags harm nature, so the government took action.",
+    [["Cloth bags are more expensive than plastic bags.", "The text never talks about prices. Do not add new information."],
+     ["Shoppers protested against the ban.", "The text says shoppers started using cloth bags, not that they protested."],
+     ["Plastic bags break down very quickly.", "The opposite is true: they take hundreds of years."]]),
+  Q("R7", "reading", 3, "read-infer", "T4", "The writer suggests that social media …",
+    "may harm the well-being of some users",
+    [["always improves friendships", "The text says it “brings us closer” is only what some people claim."],
+     ["is used only by lonely people", "The text says heavy users become lonelier, not that only lonely people use it."],
+     ["has no effect on our feelings", "The last sentence says it can make us unhappy."]]),
+  Q("R8", "reading", 3, "read-vocab", "T4", "“Heavy users” means people who use social media …",
+    "very often", [["with very heavy phones", "“Heavy” here does not describe weight. It means a lot."],
+                   ["only for work", "The text says nothing about work."],
+                   ["for the first time", "“Heavy” suggests a lot of use, not a first time."]]),
+  Q("R9", "reading", 3, "read-infer", "T4", "The word “Yet” introduces …",
+    "a contrast with the previous idea", [["an example", "An example would start with “For example”."],
+                                          ["a result", "A result would start with “So” or “As a result”."],
+                                          ["a time", "“Yet” here does not talk about time."]]),
+  Q("R10", "reading", 2, "read-detail", "T5", "Which of these is NOT given as a reason why children are out of school?",
+    "Long holidays", [["Poverty", "Poverty is one of the reasons in the text."],
+                      ["Conflict", "Conflict is one of the reasons in the text."],
+                      ["Discrimination", "Discrimination is one of the reasons in the text."]]),
+  Q("R11", "reading", 3, "read-infer", "T5", "The word “still” suggests that …",
+    "the problem has not been solved yet",
+    [["the situation is improving quickly", "“Still” shows the problem continues. It does not show quick progress."],
+     ["children dislike school", "The reasons given are poverty, conflict and discrimination."],
+     ["UNESCO ignores the problem", "UNESCO is the source of the information."]]),
+
+  /* ---------- LANGUAGE: GRAMMAR ---------- */
+  Q("G1", "language", 1, "g-tenses", null, "My sister ___ to school by bus every day.",
+    "goes", [["go", "Use -es with he/she/it in the present simple."],
+             ["going", "“Going” needs “is” before it."],
+             ["is go", "Do not use “is” with a simple verb."]]),
+  Q("G2", "language", 1, "g-tenses", null, "Last summer, we ___ Chefchaouen for the first time.",
+    "visited", [["visit", "“Last summer” is finished time: use the past simple."],
+                ["have visited", "Do not use the present perfect with “last summer”."],
+                ["visiting", "A full verb form is needed (visited)."]]),
+  Q("G3", "language", 2, "g-tenses", null, "When I called him, he ___ TV.",
+    "was watching", [["watched", "The action was in progress when I called: use the past continuous."],
+                     ["watches", "This is the present tense. The sentence is about the past."],
+                     ["has watched", "The present perfect does not fit “when I called”."]]),
+  Q("G4", "language", 2, "g-perfect", null, "I ___ English for six years, and I still enjoy it.",
+    "have studied", [["studied", "The action continues until now (“for six years”, “still”): use the present perfect."],
+                     ["study", "Present simple cannot be used with “for six years”."],
+                     ["am studying", "“For + period” needs the present perfect, not the present continuous."]]),
+  Q("G5", "language", 2, "g-passive", null, "Mint tea ___ at weddings and other celebrations in Morocco.",
+    "is served", [["serves", "Tea does not serve. It is served (passive)."],
+                  ["is serving", "Use the passive: be + past participle."],
+                  ["served", "The sentence describes a general fact, so use the present passive: is served."]]),
+  Q("G6", "language", 2, "g-relative", null, "The girl ___ won the debate competition is my cousin.",
+    "who", [["which", "Use “who” for people."],
+            ["whose", "“Whose” shows possession (whose book)."],
+            ["whom", "“Whom” is an object. Here we need a subject: who won."]]),
+  Q("G7", "language", 2, "g-modals", null, "You ___ wear a seatbelt. It is the law.",
+    "must", [["might", "“Might” shows possibility. A law is an obligation."],
+             ["needn't", "“Needn't” means it is not necessary, the opposite of the law."],
+             ["would", "“Would” does not express obligation here."]]),
+  Q("G8", "language", 2, "g-quant", null, "The tea was ___ hot to drink, so I waited.",
+    "too", [["enough", "“Enough” goes after the adjective and means sufficient."],
+            ["very", "“Very hot” does not explain why I waited. “Too hot” means more than possible."],
+            ["so", "“So hot” needs “that” after it."]]),
+  Q("G9", "language", 2, "g-cond", null, "If it rains tomorrow, we ___ the trip.",
+    "will cancel", [["cancel", "Type 1: if + present simple, will + verb."],
+                    ["would cancel", "“Would” is for imaginary situations (type 2)."],
+                    ["cancelled", "Do not use the past in the main clause here."]]),
+  Q("G10", "language", 3, "g-cond", null, "If I had more free time, I ___ volunteer at the shelter.",
+    "would", [["will", "“If + past” asks for “would” (imaginary situation)."],
+              ["would have", "“Would have” belongs to the past (type 3)."],
+              ["am", "A modal is needed here: would + verb."]]),
+  Q("G11", "language", 3, "g-reported", null, "“I am tired,” said Samir. → Samir said that he ___ tired.",
+    "was", [["is", "In reported speech move one tense back: am → was."],
+            ["were", "“He” takes “was”, not “were”."],
+            ["has been", "Present perfect is not the back-shift of “am”."]]),
+  Q("G12", "language", 3, "g-perfect", null, "She ___ in Agadir since 2019.",
+    "has lived", [["lived", "“Since 2019” shows she still lives there: present perfect."],
+                  ["lives", "“Since” asks for the present perfect, not the present simple."],
+                  ["is living", "“Since + date” needs the present perfect."]]),
+  Q("G14", "language", 2, "g-misc", null, "When I was a child, I ___ play football in the street until dark.",
+    "used to", [["use to", "Use the past form: used to."],
+                ["was used to", "“Was used to” means “was accustomed to”."],
+                ["am used to", "That means “I am accustomed to”, and the verb is not in the past."]]),
+  Q("G15", "language", 3, "g-passive", null, "Projects must ___ to the teacher before Friday.",
+    "be handed in", [["handed in", "After a modal use the base form: must be handed in."],
+                     ["hand in", "Projects do not hand in. They are handed in (passive)."],
+                     ["being handed in", "After “must” use the base form “be”."]]),
+  Q("G16", "language", 1, "g-misc", null, "She is interested ___ photography.",
+    "in", [["on", "The correct preposition is “interested in”."],
+           ["at", "We say “good at”, but “interested in”."],
+           ["for", "The correct preposition is “interested in”."]]),
+
+  /* ---------- LANGUAGE: VOCABULARY ---------- */
+  Q("V1", "language", 1, "v-meaning", null, "A word with the same meaning as “enormous” is …",
+    "huge", [["tiny", "“Tiny” is the opposite of enormous."],
+             ["ancient", "“Ancient” means very old."],
+             ["rare", "“Rare” means not common."]]),
+  Q("V2", "language", 2, "v-form", null, "Pollution is a serious ___ problem. (environment)",
+    "environmental", [["environment", "A noun cannot describe another noun here: you need an adjective."],
+                      ["environmentally", "“Environmentally” is an adverb, but the gap needs an adjective."],
+                      ["environments", "The plural noun does not fit before “problem”."]]),
+  Q("V4", "language", 2, "v-collo", null, "Teenagers should ___ attention to their health.",
+    "pay", [["make", "The correct collocation is “pay attention”."],
+            ["give", "We say “give a talk”, but “pay attention”."],
+            ["do", "The correct collocation is “pay attention”."]]),
+  Q("V5", "language", 3, "v-collo", null, "Many young people have ___ up smoking after learning about the risks.",
+    "given", [["put", "“Put up” means something different. “Give up” means stop."],
+              ["taken", "“Take up” means start a habit, the opposite meaning."],
+              ["turned", "“Turn up” means arrive."]]),
+  Q("V6", "language", 3, "v-meaning", null, "“Learning English opened many doors for her.” This means it …",
+    "gave her new opportunities", [["made her leave the house", "“Opened doors” is an idiom, not real doors."],
+                                   ["was easy for her", "The idiom is about chances, not about difficulty."],
+                                   ["made her rich at once", "The idiom does not say she became rich."]]),
+  Q("V7", "language", 3, "v-form", null, "Everyone has the right to be treated ___, without discrimination. (equal)",
+    "equally", [["equal", "The gap needs an adverb (how to treat): equally."],
+                ["equality", "“Equality” is a noun. The gap needs an adverb."],
+                ["equals", "“Equals” is not an adverb."]]),
+
+  /* ---------- LANGUAGE: FUNCTIONS ---------- */
+  Q("F1", "language", 1, "f-func", null, "A: Would you like some tea?   B: ___",
+    "Yes, please. Thank you.", [["Yes, I am.", "The offer is “Would you like…?”, so answer with “Yes, please”."],
+                                ["It's my pleasure.", "That is a reply to “thank you”."],
+                                ["I'm sorry to hear that.", "That expresses sympathy, not acceptance."]]),
+  Q("F2", "language", 2, "f-func", null, "A: You are late again!   B: ___",
+    "I'm really sorry. The bus broke down.", [["You're welcome.", "“You're welcome” answers thanks, not a complaint."],
+                                               ["Good idea.", "That is for agreeing with a suggestion."],
+                                               ["That's none of your business.", "This is impolite and does not apologise."]]),
+  Q("F3", "language", 2, "f-func", null, "A: I have a terrible headache.   B: ___",
+    "You should drink some water and rest.", [["You are welcome to drink water.", "That is an invitation, not advice."],
+                                               ["I'm glad you have a headache.", "This is not appropriate sympathy."],
+                                               ["Do you like water?", "It is a question, not advice."]]),
+  Q("F4", "language", 2, "f-func", null, "Which sentence expresses an opinion?",
+    "I believe that recycling is everyone's duty.", [["The match starts at six.", "This is a fact, not an opinion."],
+                                                     ["Please close the window.", "This is a request."],
+                                                     ["The Medina was built long ago.", "This is a fact, not an opinion."]]),
+  Q("F5", "language", 2, "f-func", null, "A: I passed the exam without studying!   B: ___",
+    "Really? That's amazing!", [["Never mind.", "That is used to comfort someone."],
+                                ["You're welcome.", "That answers thanks."],
+                                ["I don't think so.", "It does not express surprise here."]])
+  ,
+  /* ---------- SENTENCE BUILDING (put the words in order) ----------
+     tokens = the correct order; ok = other accepted sentences; rule = shown in feedback */
+  B("S1", 1, "sb-order", "My brother goes to school by bus.", [],
+    "Basic order: Subject + verb + place + how/when. Adverbials such as “by bus” usually come at the end."),
+  B("S2", 1, "sb-question", "Where did you go last summer?", [],
+    "Questions: question word + did + subject + base verb. Time expressions like “last summer” go at the end."),
+  B("S3", 2, "sb-passive", "Mint tea is served at every Moroccan wedding.", [],
+    "Passive: subject + be + past participle + (place/agent). Here: is served."),
+  B("S4", 2, "sb-perfect", "I have been learning English for six years.", [],
+    "Present perfect continuous: have/has + been + verb-ing, then for/since + time."),
+  B("S5", 3, "sb-relative", "The girl who won the competition is my cousin.", [],
+    "Relative clause: noun + who/which + verb … Put “who won the competition” right after “the girl”, before the main verb."),
+  B("S6", 3, "sb-cond", "If I had more time, I would learn another language.", ["I would learn another language if I had more time."],
+    "Second conditional: If + past simple, would + base verb. The two clauses can swap places.")
+];
+
+/* B(id, level, tag, correctSentence, otherAcceptedSentences, rule) */
+function B(id, level, tag, sentence, alt, rule) {
+  return { id, skill: "sentences", type: "build", level, tag, q: "Put the words in the correct order.",
+    tokens: sentence.replace(/[.?!]$/, "").split(" "), final: sentence.slice(-1), ok: [sentence].concat(alt), rule };
+}
+const normSentence = (t) => String(t).toLowerCase().replace(/[.,?!;:]/g, "").replace(/\s+/g, " ").trim();
+
+/* Friendly names and short, actionable tips shown in the feedback */
+const FOCUS = {
+  "read-detail": { title: "Finding specific details", tip: "Underline the key words of the question (names, dates, numbers). Scan the text for them, then read the whole sentence around them before you choose." },
+  "read-main": { title: "Finding the main idea", tip: "The main idea covers the WHOLE text, not just one sentence. Ask: What is every sentence talking about? Reject answers that are too small or too general." },
+  "read-infer": { title: "Reading between the lines (inference)", tip: "The answer is not written directly. Use clues such as “still”, “yet”, “however”. Choose the answer the text supports, never one that adds new information." },
+  "read-ref": { title: "Pronoun reference", tip: "Look at the noun BEFORE the pronoun (he, they, it, this). Replace the pronoun with your answer and check that the sentence still makes sense." },
+  "read-vocab": { title: "Guessing meaning from context", tip: "Read the words around the new word. Decide if it is a noun, a verb or an adjective. Then test your guess in the sentence." },
+  "g-tenses": { title: "Simple and continuous tenses", tip: "Look at the time words: every day → present simple; last year → past simple; when/while + action in progress → past continuous." },
+  "g-perfect": { title: "Present perfect", tip: "Use have/has + past participle with for, since, already, yet, ever. Do not use it with finished times such as yesterday or last year." },
+  "g-passive": { title: "Passive voice", tip: "Form: be + past participle (is served, was built, must be handed in). Use it when the action matters more than who does it." },
+  "g-relative": { title: "Relative pronouns", tip: "who → people; which → things; whose → possession; where → places." },
+  "g-modals": { title: "Modal verbs", tip: "must = strong obligation; should = advice; might/may = possibility; mustn't = forbidden. After a modal use the base verb." },
+  "g-cond": { title: "Conditionals", tip: "Type 1 (real): if + present, will + verb. Type 2 (imaginary): if + past simple, would + verb." },
+  "g-reported": { title: "Reported speech", tip: "Move the tense one step back (am → was, will → would) and change pronouns and time words if needed." },
+  "sb-order": { title: "Building sentences: word order", tip: "Basic order: Subject + verb + object + place + time. Say the sentence in your head, then build it word by word." },
+  "sb-question": { title: "Building questions", tip: "Question word + did/do/does + subject + base verb: Where did you go? Do not put the verb in the past after “did”." },
+  "sb-passive": { title: "Building passive sentences", tip: "Subject + be + past participle: Mint tea is served. Start with the thing that receives the action." },
+  "sb-perfect": { title: "Building present perfect sentences", tip: "have/has + been + verb-ing (continuous) or have/has + past participle. Add for/since at the end." },
+  "sb-relative": { title: "Building sentences with who/which", tip: "Put who/which right after the noun it describes: The girl who won … is my cousin." },
+  "sb-cond": { title: "Building conditional sentences", tip: "If + past simple, would + base verb. The comma separates the two parts when “if” comes first." },
+  "g-quant": { title: "Too / enough", tip: "too + adjective = more than we want; adjective + enough = as much as we need." },
+  "g-misc": { title: "Articles, prepositions and small words", tip: "Learn fixed phrases as chunks: interested in, good at, the Internet, used to + verb." },
+  "v-form": { title: "Word formation", tip: "First decide which part of speech the gap needs (noun, adjective, adverb). Then add the right ending: -tion, -al, -ly…" },
+  "v-collo": { title: "Collocations and phrasal verbs", tip: "Learn words in chunks: pay attention, give up, take part. Keep a small notebook and review it each week." },
+  "v-meaning": { title: "Vocabulary meaning and idioms", tip: "Use synonyms and the context to guess meaning. Read short authentic texts every day and note new words." },
+  "f-func": { title: "Language functions", tip: "Think about the situation: who is speaking and why? Choose the natural expression for accepting, apologising, advising, giving an opinion or showing surprise." },
+  "w-task": { title: "Writing: answering the task", tip: "State your opinion clearly in the first sentence, then give at least two reasons with examples. Write 60–90 words." },
+  "w-org": { title: "Writing: organising ideas", tip: "Use linking words: First, Second, Moreover, For example, However, In conclusion. Finish with a concluding sentence." },
+  "w-mech": { title: "Writing: capitals and punctuation", tip: "Start every sentence with a capital letter, end it with a full stop, write “I” with a capital, and add apostrophes (don't, can't)." },
+  "w-gram": { title: "Writing: grammar accuracy", tip: "Re-read your text: he/she/it + -s, plural nouns (people, children), modal + base verb. Correct one type of mistake at a time." },
+  "w-vocab": { title: "Writing: vocabulary range", tip: "Replace repeated words like good/bad/thing with precise words (useful, harmful, distract, improve)." }
+};
+
+const FALLBACK_FOCUS = [
+  "Read one short English article every day (BBC Learning English, news websites) and write the main idea in one sentence.",
+  "Write one paragraph a week on a social topic, then check it with the writing checklist.",
+  "Learn five new words with their word families each week (noun, verb, adjective, adverb)."
+];
+
+const BANDS = [
+  { max: 0.75, name: "Below A2", desc: "Basic structures and vocabulary are not yet secure. Needs structured revision of Common Core and 1st Bac content." },
+  { max: 1.4, name: "A2", desc: "Understands short, simple texts and uses basic grammar. Needs support to reach the 2nd Bac level." },
+  { max: 1.9, name: "A2+", desc: "Handles familiar topics but makes many errors with 2nd Bac structures (passive, perfect, conditionals)." },
+  { max: 2.4, name: "B1", desc: "Follows the main points of familiar texts and writes simple connected texts. Close to the level expected in 2nd Bac." },
+  { max: 99, name: "B1+", desc: "Comfortable with 2nd Bac content. Ready for exam-style practice and longer writing." }
+];
+
+const WRITING_PROMPT = "Some people think that students should be allowed to use their phones in class. What is your opinion? Write a paragraph of 60–90 words. Give your opinion and at least two reasons.";
+
+/* Printed in every header */
+const SCHOOL_NAME = "Tizi Ousli High School";
+const TEACHER_NAME = "Mohamed Br.";
+
+/* 2BAC English Diagnostic Test – one question at a time, easy to hard.
+   Needs items.js (ITEMS, TEXTS, FOCUS, BANDS ...). Everything runs in the browser. */
+(function () {
+  "use strict";
+
+  const STORE_KEY = "diag2bac_results_v1";
+  const LEVEL_NAME = { 1: "A2", 2: "B1", 3: "B1+" };
+  const LEVEL_WEIGHT = { 1: 1.5, 2: 1.2, 3: 1 };       // missing an easy item points to a basic gap
+  const CRITERIA = [
+    ["task", "Task and ideas", "w-task"],
+    ["org", "Organisation and linking words", "w-org"],
+    ["mech", "Capitals and punctuation", "w-mech"],
+    ["gram", "Grammar accuracy", "w-gram"],
+    ["vocab", "Vocabulary range", "w-vocab"]
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const isRight = (it, a) => it.type === "build" ? (typeof a === "string" && it.ok.some((o) => normSentence(o) === normSentence(a))) : a === 0;
+
+  /* ---------- storage ---------- */
+  function loadResults() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { return []; }
+  }
+  function saveResults(list) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+  }
+
+  /* ---------- state ---------- */
+  let student = null, answers = {}, plan = { side: "", r1: "", r2: "" }, writing = "";
+  let seq = [], pos = 0, startedAt = 0, timerId = null, shuffled = {};
+  let currentResult = null, fromTeacher = false;
+
+  /* ---------- screens ---------- */
+  function show(name) {
+    ["welcome", "test", "report", "teacher"].forEach((n) => { $("screen-" + n).hidden = n !== name; });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- build the question sequence ---------- */
+  function buildSequence() {
+    const reading = ITEMS.filter((i) => i.skill === "reading");
+    const language = ITEMS.filter((i) => i.skill === "language")
+      .map((it, idx) => ({ it, idx }))
+      .sort((a, b) => a.it.level - b.it.level || a.idx - b.idx)
+      .map((x) => x.it);
+    const s = [];
+    s.push({ type: "break", part: 1, title: "Part 1 · Reading", text: "You will read 5 very short texts. For each text there are 2 or 3 questions. Take your time and read carefully." });
+    reading.forEach((it) => s.push({ type: "item", part: 1, item: it }));
+    s.push({ type: "break", part: 2, title: "Part 2 · Language", text: "Now choose the best word or sentence. The first questions are easy and they become harder. If you really do not know, press “I don't know”." });
+    const round = Math.ceil(language.length / 3);
+    language.forEach((it, i) => {
+      if (i > 0 && i % round === 0) s.push({ type: "break", part: 2, title: "Short break", text: "Good work! Breathe for a moment. The next questions are a little harder. Stay calm and do your best." });
+      s.push({ type: "item", part: 2, item: it });
+    });
+    s.push({ type: "break", part: 2, title: "Build the sentences", text: "Now put the words in order to make one correct sentence. Tap the words one by one. Tap a word in your sentence to take it back." });
+    ITEMS.filter((i) => i.skill === "sentences").forEach((it) => s.push({ type: "item", part: 2, item: it }));
+    s.push({ type: "break", part: 3, title: "Part 3 · Writing", text: "Last part. First you will make a very short plan. Then you will write one paragraph. There is no right or wrong opinion." });
+    s.push({ type: "plan", part: 3 });
+    s.push({ type: "write", part: 3 });
+    return s;
+  }
+
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* ---------- test flow ---------- */
+  function startTest(info) {
+    student = info; answers = {}; plan = { side: "", r1: "", r2: "" }; writing = ""; shuffled = {};
+    seq = buildSequence(); pos = 0; startedAt = Date.now();
+    $("brand").textContent = info.school + " · " + info.name;
+    $("timer").hidden = false; tickTimer(); clearInterval(timerId); timerId = setInterval(tickTimer, 1000);
+    show("test"); renderStep();
+  }
+  function tickTimer() {
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    $("timer").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  function itemCount() { return seq.filter((s) => s.type === "item").length; }
+  function itemNumber(i) { return seq.slice(0, i + 1).filter((s) => s.type === "item").length; }
+
+  function renderStep() {
+    const step = seq[pos];
+    const body = $("testBody");
+    const total = itemCount();
+    const done = seq.slice(0, pos).filter((s) => s.type === "item").length;
+    $("progressBar").style.width = Math.round((done / total) * 100) + "%";
+    document.querySelectorAll("#steps .step").forEach(() => {});
+    $("steps").innerHTML = [1, 2, 3].map((p, i) => '<span class="step' + (step.part === p ? " on" : step.part > p ? " done" : "") + '">' + ["Reading", "Language", "Writing"][i] + "</span>").join("");
+    const next = $("nextBtn");
+    next.disabled = false; next.textContent = "Next →";
+    $("answeredInfo").textContent = "";
+
+    if (step.type === "break") {
+      body.innerHTML = '<div class="card narrow center"><h2>' + esc(step.title) + "</h2><p class=\"lead\">" + esc(step.text) + "</p>" +
+        (step.title === "Short break" ? '<div class="breathe" aria-hidden="true"></div><p class="muted">Breathe in … and out …</p>' : "") + "</div>";
+      next.textContent = step.title === "Short break" ? "Continue →" : "I am ready →";
+    } else if (step.type === "item") {
+      renderItem(step.item, body, itemNumber(pos), total);
+      next.disabled = answers[step.item.id] === undefined;
+      $("answeredInfo").textContent = "Question " + itemNumber(pos) + " of " + total;
+    } else if (step.type === "plan") {
+      renderPlan(body);
+      next.disabled = !plan.side;
+    } else if (step.type === "write") {
+      renderWrite(body);
+      next.textContent = "Finish and see my report";
+    }
+  }
+
+  const placedOf = {};
+  function renderBuild(it, body) {
+    if (!shuffled[it.id]) {
+      let p;
+      do { p = shuffle(it.tokens.map((_, i) => i)); } while (p.every((v, i) => v === i));
+      shuffled[it.id] = p;
+    }
+    const bank = shuffled[it.id], placed = placedOf[it.id] || (placedOf[it.id] = []);
+    const draw = () => {
+      const left = bank.filter((i) => placed.indexOf(i) < 0);
+      let h = '<div class="card"><p class="q">' + esc(it.q) + '</p><p class="muted small">Tap the words in order. Tap a word in your sentence to take it back.</p>' +
+        '<div class="sb-line" aria-live="polite">' +
+        (placed.length ? placed.map((i) => '<button type="button" class="chip placed" data-un="' + i + '">' + esc(it.tokens[i]) + "</button>").join("") + (placed.length === it.tokens.length ? '<span class="sb-end">' + esc(it.final) + "</span>" : "") : '<span class="sb-empty">Your sentence appears here</span>') +
+        '</div><div class="sb-bank">' + left.map((i) => '<button type="button" class="chip" data-w="' + i + '">' + esc(it.tokens[i]) + "</button>").join("") + "</div>" +
+        '<div class="sb-actions"><button type="button" class="btn small" id="sbReset">Start again</button><button type="button" class="opt-btn dk' + (answers[it.id] === -1 ? " sel" : "") + '" id="sbDk">I don\'t know</button></div></div>';
+      body.innerHTML = h;
+      body.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => { placed.push(parseInt(b.dataset.w, 10)); sync(); draw(); }));
+      body.querySelectorAll("[data-un]").forEach((b) => b.addEventListener("click", () => { placed.splice(placed.indexOf(parseInt(b.dataset.un, 10)), 1); sync(); draw(); }));
+      $("sbReset").addEventListener("click", () => { placed.length = 0; delete answers[it.id]; $("nextBtn").disabled = true; draw(); });
+      $("sbDk").addEventListener("click", () => { placed.length = 0; answers[it.id] = -1; $("nextBtn").disabled = false; draw(); });
+    };
+    const sync = () => {
+      if (placed.length === it.tokens.length) answers[it.id] = placed.map((i) => it.tokens[i]).join(" ") + it.final;
+      else delete answers[it.id];
+      $("nextBtn").disabled = answers[it.id] === undefined;
+    };
+    draw();
+  }
+
+  function renderItem(it, body, n, total) {
+    if (it.type === "build") return renderBuild(it, body);
+    if (!shuffled[it.id]) shuffled[it.id] = shuffle(it.o.map((_, i) => i));
+    const text = it.text ? TEXTS[it.text] : null;
+    let h = '<div class="card">';
+    if (text) h += '<div class="passage"><div class="passage-title">' + esc(text.title) + "</div><p>" + esc(text.body) + "</p></div>";
+    h += '<p class="q">' + esc(it.q) + "</p><div class=\"options\" role=\"radiogroup\">";
+    shuffled[it.id].forEach((oi, k) => {
+      h += '<button type="button" class="opt-btn' + (answers[it.id] === oi ? " sel" : "") + '" data-oi="' + oi + '"><span class="letter">' + "ABCD"[k] + "</span>" + esc(it.o[oi][0]) + "</button>";
+    });
+    h += '<button type="button" class="opt-btn dk' + (answers[it.id] === -1 ? " sel" : "") + '" data-oi="-1">I don\'t know</button>';
+    h += "</div></div>";
+    body.innerHTML = h;
+    body.querySelectorAll(".opt-btn").forEach((b) => b.addEventListener("click", () => {
+      answers[it.id] = parseInt(b.dataset.oi, 10);
+      body.querySelectorAll(".opt-btn").forEach((x) => x.classList.toggle("sel", x === b));
+      $("nextBtn").disabled = false;
+    }));
+  }
+
+  function renderPlan(body) {
+    body.innerHTML = '<div class="card narrow"><h2>Make a quick plan</h2>' +
+      '<p class="q">' + esc(WRITING_PROMPT.split(" Write")[0]) + "</p>" +
+      '<p>1. What is your opinion?</p><div class="options two">' +
+      '<button type="button" class="opt-btn' + (plan.side === "agree" ? " sel" : "") + '" data-side="agree">I agree</button>' +
+      '<button type="button" class="opt-btn' + (plan.side === "disagree" ? " sel" : "") + '" data-side="disagree">I disagree</button></div>' +
+      '<p>2. Write two reasons in a few words. <span class="muted">(This plan is not marked.)</span></p>' +
+      '<input id="plan1" placeholder="Reason 1" maxlength="80" value="' + esc(plan.r1) + '">' +
+      '<input id="plan2" placeholder="Reason 2" maxlength="80" value="' + esc(plan.r2) + '"></div>';
+    body.querySelectorAll("[data-side]").forEach((b) => b.addEventListener("click", () => {
+      plan.side = b.dataset.side;
+      body.querySelectorAll("[data-side]").forEach((x) => x.classList.toggle("sel", x === b));
+      $("nextBtn").disabled = false;
+    }));
+    $("plan1").addEventListener("input", (e) => { plan.r1 = e.target.value; });
+    $("plan2").addEventListener("input", (e) => { plan.r2 = e.target.value; });
+  }
+
+  function renderWrite(body) {
+    const opener = plan.side === "disagree" ? "In my opinion, students should not use their phones in class because …" : "In my opinion, students should be allowed to use their phones in class because …";
+    body.innerHTML = '<div class="card"><h2>Write your paragraph</h2>' +
+      '<p class="q">' + esc(WRITING_PROMPT) + "</p>" +
+      '<div class="hint"><strong>Your plan:</strong> ' + esc(plan.side === "disagree" ? "I disagree" : "I agree") +
+      (plan.r1 ? " · " + esc(plan.r1) : "") + (plan.r2 ? " · " + esc(plan.r2) : "") + "</div>" +
+      '<div class="chips"><span>' + esc(opener) + "</span><span>First, …</span><span>Second, …</span><span>For example, …</span><span>In conclusion, …</span></div>" +
+      '<textarea id="wText" rows="9" maxlength="900" placeholder="Write here…" spellcheck="false" autocapitalize="off" autocorrect="off">' + esc(writing) + "</textarea>" +
+      '<div class="counter"><span id="wCount">0 words</span><span class="muted">Target: 60–90 words</span></div></div>';
+    const ta = $("wText");
+    const upd = () => { writing = ta.value; const n = countWords(writing); $("wCount").textContent = n + " word" + (n === 1 ? "" : "s"); $("wCount").className = n >= 60 && n <= 90 ? "ok" : ""; };
+    ta.addEventListener("input", upd); upd(); ta.focus();
+  }
+
+  function next() {
+    const step = seq[pos];
+    if (step.type === "write") {
+      if (countWords(writing) < 15 && !confirm("Your paragraph is very short. Finish anyway?")) return;
+      return finish();
+    }
+    pos++; renderStep();
+  }
+
+  function finish() {
+    clearInterval(timerId); $("timer").hidden = true;
+    const r = {
+      id: "r" + Date.now() + Math.floor(Math.random() * 1000),
+      name: student.name, cls: student.cls, school: student.school,
+      date: new Date().toISOString(), minutes: Math.max(1, Math.round((Date.now() - startedAt) / 60000)),
+      answers: answers, order: shuffled, plan: plan, writing: writing, wOverride: null
+    };
+    const list = loadResults(); list.push(r);
+    r.saved = saveResults(list);
+    currentResult = r; fromTeacher = false;
+    renderReport(r); show("report");
+  }
+
+  /* ---------- writing analysis ---------- */
+  const STOP = /[^a-z' ]+/g;
+  function countWords(t) { const m = (t || "").trim().match(/[A-Za-z’']+/g); return m ? m.length : 0; }
+
+  const GRAMMAR_PATTERNS = [
+    [/\b(he|she|it) (don't|dont)\b/gi, "After he/she/it use “doesn't”."],
+    [/\b(he|she|it|everyone|everybody|nobody) (have|do|are|go|like|think|use|need|want|make|help|affect|waste)\b/gi, "With he/she/it the verb takes -s (has, does, goes, likes …)."],
+    [/\b(peoples|childrens|mens|womens|informations|advices|furnitures|homeworks)\b/gi, "Irregular or uncountable noun: people, children, information, advice … (no extra -s)."],
+    [/\bmore (better|easier|faster|cheaper|bigger|worse|happier)\b/gi, "Do not use “more” before a short comparative: better, easier …"],
+    [/\b(am|is|are) agree\b/gi, "Say “I agree” (no “am”)."],
+    [/\b(can|must|should|will|may|might|could|would) to \w+/gi, "After a modal use the base verb without “to”."],
+    [/\bmuch (students|people|phones|friends|books|teachers)\b|\bmany (information|homework|advice|money)\b/gi, "Use “many” with plural nouns and “much” with uncountable nouns."],
+    [/\b(people|students|children|teachers|phones|friends) (is|was|has|does)\b/gi, "Plural subject: use are/were/have/do."],
+    [/\b(don't|doesn't|didn't) (likes|goes|uses|has|helps|wants)\b/gi, "After don't/doesn't/didn't use the base verb."],
+    [/\bin my opinion,? i (think|believe)\b/gi, "Use only one: “In my opinion, …” or “I think …”."]
+  ];
+  const CONNECTORS = ["first", "firstly", "second", "secondly", "third", "moreover", "in addition", "furthermore", "besides", "also", "however", "on the other hand", "for example", "for instance", "because", "since", "as a result", "therefore", "so", "but", "although", "while", "finally"];
+  const CONCLUSION = /\b(in conclusion|to conclude|to sum up|all in all|overall|in short)\b/i;
+  const OPINION = /\b(in my opinion|i think|i believe|i agree|i disagree|i don'?t think|i do not think|as far as i am concerned|from my point of view|i feel)\b/i;
+  const REASON = /\b(because|first(ly)?|second(ly)?|for example|for instance|one reason|another reason|since|as a result|also|moreover)\b/gi;
+  const TOPIC = /\b(phone|phones|mobile|class|classroom|school|student|students|learn|learning|teacher|teachers|lesson|lessons|study|education|homework)\b/i;
+
+  function analyseWriting(text) {
+    const words = countWords(text);
+    const lower = (text || "").toLowerCase();
+    const issues = [];
+    const res = { words: words, scores: { task: 0, org: 0, mech: 0, gram: 0, vocab: 0 }, issues: issues, connectors: [], hasConclusion: false, hasOpinion: false };
+    if (words < 10) { res.tooShort = true; return res; }
+
+    // task and ideas
+    const lenPts = words >= 60 ? 2 : words >= 35 ? 1 : 0;
+    const op = OPINION.test(text); res.hasOpinion = op;
+    const reasons = new Set((lower.match(REASON) || []).map((s) => s.trim())).size;
+    let task = lenPts + (op ? 1 : 0) + (reasons >= 2 ? 1 : 0);
+    if (!TOPIC.test(text)) task = Math.min(task, 1);
+    res.scores.task = clamp(task, 0, 4);
+
+    // organisation
+    const found = CONNECTORS.filter((c) => new RegExp("\\b" + c + "\\b", "i").test(text));
+    res.connectors = found;
+    res.hasConclusion = CONCLUSION.test(text);
+    res.scores.org = clamp(Math.min(found.length, 3) + (res.hasConclusion ? 1 : 0), 0, 4);
+
+    // mechanics
+    const sentences = text.trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+    let mech = 4;
+    const noCap = sentences.filter((s) => /^[a-z]/.test(s.trim())).length;
+    if (noCap) { mech -= Math.min(2, noCap); issues.push({ cat: "mech", msg: noCap + " sentence" + (noCap > 1 ? "s do" : " does") + " not start with a capital letter." }); }
+    if (!/[.!?]["”)]?\s*$/.test(text.trim())) { mech -= 1; issues.push({ cat: "mech", msg: "The paragraph does not end with a full stop." }); }
+    if (/(^|[^A-Za-z’'])i([^A-Za-z’']|$)/.test(text)) { mech -= 1; issues.push({ cat: "mech", msg: "Write “I” with a capital letter." }); }
+    const apos = (text.match(/\b(dont|doesnt|cant|wont|isnt|arent|didnt|im|ive)\b/gi) || []);
+    if (apos.length) { mech -= 1; issues.push({ cat: "mech", msg: "Apostrophe missing: " + Array.from(new Set(apos.map((a) => a.toLowerCase()))).join(", ") + "." }); }
+    res.scores.mech = clamp(mech, 0, 4);
+
+    // grammar (only common, clear errors are detected)
+    let errs = 0;
+    GRAMMAR_PATTERNS.forEach(([re, msg]) => {
+      const m = text.match(re);
+      if (m) { errs += m.length; issues.push({ cat: "gram", msg: msg, ex: m[0] }); }
+    });
+    let gram = errs === 0 ? 4 : errs === 1 ? 3 : errs === 2 ? 2 : errs <= 4 ? 1 : 0;
+    if (words < 25) gram = Math.min(gram, 2); else if (words < 40) gram = Math.min(gram, 3);
+    res.scores.gram = gram; res.errs = errs;
+
+    // vocabulary range
+    const uniq = new Set((lower.match(/[a-z]+/g) || []));
+    const longW = Array.from(uniq).filter((w) => w.length >= 7).length;
+    let vocab = longW >= 8 ? 4 : longW >= 5 ? 3 : longW >= 3 ? 2 : longW >= 1 ? 1 : 0;
+    if (words < 25) vocab = Math.min(vocab, 2);
+    res.scores.vocab = vocab; res.longWords = longW;
+    return res;
+  }
+
+  /* ---------- evaluation ---------- */
+  function bandFor(p) { return BANDS.find((b) => p < b.max); }
+
+  function evaluate(r) {
+    const out = { skills: {}, byTag: {}, wrong: [], unknown: 0 };
+    ["reading", "language", "sentences"].forEach((sk) => {
+      const lv = { 1: { R: 0, W: 0, N: 0 }, 2: { R: 0, W: 0, N: 0 }, 3: { R: 0, W: 0, N: 0 } };
+      let correct = 0, total = 0;
+      ITEMS.filter((i) => i.skill === sk).forEach((it) => {
+        const a = r.answers[it.id];
+        const L = lv[it.level]; L.N++; total++;
+        const t = out.byTag[it.tag] || (out.byTag[it.tag] = { n: 0, miss: 0, loss: 0 });
+        t.n++;
+        if (isRight(it, a)) { L.R++; correct++; }
+        else {
+          t.miss++; t.loss += LEVEL_WEIGHT[it.level];
+          if (a === undefined || a === -1) out.unknown++;
+          else { L.W++; out.wrong.push({ it: it, a: a }); }
+        }
+      });
+      const pen = sk === "sentences" ? 0 : 1 / 3;   // no guessing penalty for built sentences
+      const c = (l) => (lv[l].N ? clamp((lv[l].R - lv[l].W * pen) / lv[l].N, 0, 1) : 0);
+      const position = c(1) + c(2) + c(3);
+      out.skills[sk] = { lv: lv, correct: correct, total: total, position: position, band: bandFor(position).name, c: [c(1), c(2), c(3)] };
+    });
+
+    const wa = analyseWriting(r.writing);
+    const sc = Object.assign({}, wa.scores, r.wOverride || {});
+    const wTotal = CRITERIA.reduce((s, c) => s + (sc[c[0]] || 0), 0);
+    const wPos = (wTotal / 20) * 3;
+    out.writing = { analysis: wa, scores: sc, total: wTotal, position: wPos, band: bandFor(wPos).name, overridden: !!r.wOverride };
+    CRITERIA.forEach(([k, , tag]) => {
+      if (sc[k] <= 2) out.byTag[tag] = { n: 4, miss: 4 - sc[k], loss: (4 - sc[k]) * 0.9, writing: true, score: sc[k] };
+    });
+
+    const R = out.skills.reading, Lg = out.skills.language, Sb = out.skills.sentences;
+    out.langPosition = (Lg.position * Lg.total + Sb.position * Sb.total) / (Lg.total + Sb.total);
+    out.position = 0.375 * R.position + 0.375 * out.langPosition + 0.25 * wPos;
+    out.band = bandFor(out.position);
+    out.est40 = Math.round(((R.correct / R.total) * 15 + ((Lg.correct + Sb.correct) / (Lg.total + Sb.total)) * 15 + (wTotal / 20) * 10) * 2) / 2;
+    const lowEasy = (R.c[0] + Lg.c[0]) / 2 < 0.5, highHard = (R.c[2] + Lg.c[2]) / 2 > 0.45;
+    out.irregular = lowEasy && highHard;
+
+    const ranked = Object.keys(out.byTag).filter((t) => out.byTag[t].loss > 0)
+      .sort((a, b) => out.byTag[b].loss - out.byTag[a].loss || out.byTag[b].miss / out.byTag[b].n - out.byTag[a].miss / out.byTag[a].n);
+    out.focus = ranked.slice(0, 3);
+    out.strengths = Object.keys(out.byTag).filter((t) => out.byTag[t].loss === 0 && out.byTag[t].n >= 2 && !out.byTag[t].writing);
+    return out;
+  }
+
+  /* ---------- report ---------- */
+  const bar = (v, max) => '<div class="bar"><i style="width:' + Math.round(clamp(v / max, 0, 1) * 100) + '%"></i></div>';
+  const fmtDate = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
+
+  function renderReport(r, opts) {
+    opts = opts || {};
+    const ev = evaluate(r);
+    const R = ev.skills.reading, L = ev.skills.language, S = ev.skills.sentences, W = ev.writing;
+    let h = '<article class="report">';
+    h += '<div class="report-head"><div><div class="school">' + esc(r.school) + '</div><div class="kicker">English Diagnostic Test · 2nd Year Baccalaureate · ' + academicYear(r.date) + '</div><h1>Diagnostic Report</h1></div>' +
+      '<table class="meta"><tr><th>Student name</th><td>' + esc(r.name) + "</td></tr><tr><th>Class</th><td>" + esc(r.cls) + "</td></tr><tr><th>Teacher</th><td>" + esc(TEACHER_NAME) + "</td></tr>" +
+      "<tr><th>Date</th><td>" + fmtDate(r.date) + " · " + r.minutes + " min</td></tr></table></div>";
+
+    h += '<section class="overall"><div class="band-big"><div class="band-label">Estimated level</div><div class="band-val">' + esc(ev.band.name) + "</div></div>" +
+      "<div><p>" + esc(ev.band.desc) + '</p><p class="muted">Indicative score on the 2BAC exam scale: <strong>' + ev.est40 + " / 40</strong>. This is an estimate for planning, not a mark.</p>" +
+      (ev.irregular ? '<p class="warn">Note: some easy questions were missed while harder ones were correct. The result may be less reliable (guessing or tiredness). A short follow-up is advised.</p>' : "") +
+      "</div></section>";
+
+    h += '<section><h2>Your skills</h2><div class="skills">' +
+      skillRow("Reading", R.band, R.position, R.correct + " / " + R.total + " correct") +
+      skillRow("Language", L.band, L.position, L.correct + " / " + L.total + " correct") +
+      skillRow("Sentences", S.band, S.position, S.correct + " / " + S.total + " built") +
+      skillRow("Writing", W.band, W.position, W.total + " / 20" + (W.overridden ? " (teacher)" : "")) + "</div>";
+    h += '<table class="ladder"><thead><tr><th></th><th>A2 questions</th><th>B1 questions</th><th>B1+ questions</th></tr></thead><tbody>' +
+      ladderRow("Reading", R) + ladderRow("Language", L) + ladderRow("Sentences", S) + "</tbody></table></section>";
+
+    h += '<section class="focus"><h2>3 things to focus on</h2>';
+    const picks = ev.focus.slice();
+    picks.forEach((t, i) => {
+      const f = FOCUS[t], d = ev.byTag[t];
+      const why = d.writing ? "Your writing score for this was " + d.score + " / 4." : "You missed " + d.miss + " of " + d.n + " question" + (d.n > 1 ? "s" : "") + " on this.";
+      h += '<div class="focus-card"><div class="num">' + (i + 1) + '</div><div><h3>' + esc(f.title) + '</h3><p class="why">' + esc(why) + "</p><p>" + esc(f.tip) + "</p></div></div>";
+    });
+    for (let i = picks.length; i < 3; i++) {
+      h += '<div class="focus-card good"><div class="num">' + (i + 1) + '</div><div><h3>Keep growing</h3><p>' + esc(FALLBACK_FOCUS[i]) + "</p></div></div>";
+    }
+    h += "</section>";
+
+    if (ev.strengths.length) {
+      h += '<section class="strengths"><h2>Your strengths</h2><p>' + ev.strengths.slice(0, 6).map((t) => '<span class="tag good">' + esc(FOCUS[t].title) + "</span>").join(" ") + "</p></section>";
+    }
+
+    // writing
+    const wa = W.analysis;
+    h += '<section class="writing-sec"><h2>Your writing</h2>';
+    if (wa.tooShort) {
+      h += '<p class="warn">Not enough text to judge (' + wa.words + " words). Writing was scored 0.</p>";
+    } else {
+      h += '<div class="crit">' + CRITERIA.map(([k, label]) => {
+        const v = W.scores[k];
+        const edit = opts.teacher ? '<input class="wo" type="number" min="0" max="4" step="1" data-k="' + k + '" value="' + v + '">' : "<b>" + v + " / 4</b>";
+        return '<div class="crit-row"><span>' + label + "</span>" + bar(v, 4) + edit + "</div>";
+      }).join("") + "</div>";
+      h += '<p class="muted">' + wa.words + " words · linking words used: " + (wa.connectors.length ? esc(wa.connectors.join(", ")) : "none") + "</p>";
+      const tips = [];
+      if (wa.words < 60) tips.push("Your paragraph has " + wa.words + " words. Write at least 60 words and give two reasons with examples.");
+      if (!wa.hasOpinion) tips.push("State your opinion clearly: “In my opinion, …” or “I believe that …”.");
+      if (wa.connectors.length < 3) tips.push("Use more linking words: First, Second, For example, However, Moreover.");
+      if (!wa.hasConclusion) tips.push("Finish with a conclusion: “In conclusion, …”.");
+      wa.issues.forEach((x) => tips.push(x.msg + (x.ex ? " (you wrote: “" + x.ex + "”)" : "")));
+      if (wa.longWords != null && wa.longWords < 3) tips.push("Try more precise words (harmful, distract, improve, important, concentrate).");
+      if (tips.length) h += "<ul class=\"tips\">" + tips.map((t, i) => '<li class="' + (i >= 3 ? "tip-x" : "") + '">' + esc(t) + "</li>").join("") + "</ul>";
+      else h += "<p>Well done! No common errors were found by the automatic check.</p>";
+      h += '<p class="muted small">The writing score comes from an automatic check of length, organisation, punctuation and common grammar errors. The teacher can confirm or change it.</p>';
+    }
+    h += '<blockquote class="student-text screen-only">' + esc(r.writing).replace(/\n/g, "<br>") + "</blockquote></section>";
+
+    // mistakes
+    h += '<section class="screen-only"><h2>Your mistakes explained</h2>';
+    if (!ev.wrong.length && !ev.unknown) h += "<p>No mistakes in Parts 1 and 2. Excellent!</p>";
+    else {
+      if (ev.unknown) h += '<p class="muted">You answered “I don\'t know” (or skipped) ' + ev.unknown + " question" + (ev.unknown > 1 ? "s" : "") + ": revise " + "these topics in the focus list.</p>";
+      ev.wrong.forEach((w) => {
+        const it = w.it;
+        if (it.type === "build") {
+          h += '<div class="mistake"><div class="m-q">Put the words in order</div><div class="m-a"><span class="bad">Your sentence: ' + esc(w.a) + '</span><span class="good">Correct: ' + esc(it.ok[0]) + '</span></div>' +
+            '<div class="m-why">' + esc(it.rule) + ' <span class="tag">' + esc(FOCUS[it.tag].title) + "</span></div></div>";
+          return;
+        }
+        h += '<div class="mistake"><div class="m-q">' + esc(it.q) + "</div>" +
+          '<div class="m-a"><span class="bad">Your answer: ' + esc(it.o[w.a][0]) + '</span><span class="good">Correct: ' + esc(it.o[0][0]) + "</span></div>" +
+          '<div class="m-why">' + esc(it.o[w.a][1]) + ' <span class="tag">' + esc(FOCUS[it.tag].title) + "</span></div></div>";
+      });
+    }
+    h += "</section>";
+
+    h += '<section class="admin"><h2>For the administration</h2><div class="admin-grid"><div>Teacher comment:<div class="line"></div><div class="line"></div></div><div>Signature / date:<div class="line"></div></div></div>' +
+      '<p class="muted small">Levels (Below A2 – B1+) are approximate estimates based on the CEFR scale and the 2BAC guidelines. Use them together with classroom observation.</p></section>';
+    h += "</article>";
+
+    $("reportBody").innerHTML = h;
+    $("paperBody").innerHTML = renderPaper(r, ev);
+    setTab("report");
+    $("reportBack").hidden = !fromTeacher;
+    if (opts.teacher) {
+      const save = document.createElement("button");
+      save.className = "btn primary no-print"; save.textContent = "Save writing scores";
+      save.addEventListener("click", () => {
+        const o = {}; document.querySelectorAll(".wo").forEach((i) => { o[i.dataset.k] = clamp(parseInt(i.value, 10) || 0, 0, 4); });
+        const list = loadResults(); const rec = list.find((x) => x.id === r.id);
+        if (rec) { rec.wOverride = o; saveResults(list); r.wOverride = o; renderReport(r, { teacher: true }); }
+      });
+      document.querySelector(".crit").appendChild(save);
+    }
+  }
+
+  function skillRow(label, band, p, detail) {
+    return '<div class="skill"><div class="skill-name">' + label + '</div>' + bar(p, 3) + '<div class="skill-band">' + esc(band) + '</div><div class="skill-detail">' + esc(detail) + "</div></div>";
+  }
+  function ladderRow(label, s) {
+    return "<tr><th>" + label + "</th>" + [1, 2, 3].map((l) => "<td>" + s.lv[l].R + " / " + s.lv[l].N + "</td>").join("") + "</tr>";
+  }
+
+
+  /* ---------- printable test paper (2BAC exam style, with the student's answers) ---------- */
+  function academicYear(iso) { const d = new Date(iso), y = d.getFullYear(); return d.getMonth() >= 7 ? y + "/" + (y + 1) : (y - 1) + "/" + y; }
+  const gap = (s) => esc(s).replace(/___/g, '<span class="gap">&nbsp;</span>');
+
+  function paperQ(r, it, num) {
+    const ord = (r.order && r.order[it.id]) || it.o.map((_, i) => i);
+    const a = r.answers[it.id];
+    const key = "abcd"[ord.indexOf(0)];
+    const mark = a === 0 ? '<span class="mk ok">✓</span>'
+      : a === undefined || a === -1 ? '<span class="mk no">no answer · key: ' + key + ")</span>"
+      : '<span class="mk no">✗ key: ' + key + ")</span>";
+    return '<div class="pq"><div class="pq-t"><b>' + num + ".</b> " + gap(it.q) + " " + mark + '</div><div class="pq-o">' +
+      ord.map((oi, k) => '<span class="po' + (a === oi ? " ch" : "") + '"><i class="bx"></i>' + "abcd"[k] + ") " + esc(it.o[oi][0]) + "</span>").join("") + "</div></div>";
+  }
+
+  function paperBuild(r, it, num) {
+    const a = r.answers[it.id], ok = isRight(it, a);
+    const words = ((r.order && r.order[it.id]) || it.tokens.map((_, i) => i)).map((i) => it.tokens[i]).join(" / ");
+    const mark = ok ? '<span class="mk ok">✓</span>' : a === undefined || a === -1 ? '<span class="mk no">no answer</span>' : '<span class="mk no">✗</span>';
+    return '<div class="pq"><div class="pq-t"><b>' + num + ".</b> <i>" + esc(words) + '</i></div><div class="pb-line">' + (typeof a === "string" ? esc(a) : "") + " " + mark + "</div>" +
+      (ok ? "" : '<div class="pb-key">Key: ' + esc(it.ok[0]) + "</div>") + "</div>";
+  }
+
+  function renderPaper(r, ev) {
+    const R = ev.skills.reading, L = ev.skills.language, S = ev.skills.sentences, W = ev.writing;
+    const half = (x) => Math.round(x * 2) / 2;
+    const sR = half((R.correct / R.total) * 15), sL = half(((L.correct + S.correct) / (L.total + S.total)) * 15), sW = half((W.total / 20) * 10);
+    let n = 0, h = '<article class="paper">';
+    h += '<header class="ph"><div class="ph-school">' + esc(r.school) + '</div>' +
+      '<div class="ph-title">ENGLISH DIAGNOSTIC TEST · 2nd YEAR BACCALAUREATE · ' + academicYear(r.date) + '</div>' +
+      '<table class="ph-t"><tr><td class="w2">Student name: <span class="dots">' + esc(r.name) + '</span></td><td>Class: <span class="dots">' + esc(r.cls) + '</span></td><td>Date: <span class="dots">' + new Date(r.date).toLocaleDateString("en-GB") + "</span></td></tr>" +
+      '<tr><td>Teacher: <b>' + esc(TEACHER_NAME) + "</b></td><td>Level: <b>" + esc(ev.band.name) + "</b></td><td>Score: <b>" + ev.est40 + " / 40</b> (estimate)</td></tr></table></header>";
+
+    h += '<div class="ps"><span>PART ONE: READING COMPREHENSION</span><span>' + sR + ' / 15</span></div><div class="cols">';
+    const texts = {};
+    ITEMS.filter((i) => i.skill === "reading").forEach((it) => { (texts[it.text] = texts[it.text] || []).push(it); });
+    Object.keys(texts).forEach((tid, ti) => {
+      h += '<div class="pt-block"><div class="pt"><b>Text ' + (ti + 1) + " · " + esc(TEXTS[tid].title) + "</b><br>" + esc(TEXTS[tid].body) + "</div>" + texts[tid].map((it) => paperQ(r, it, ++n)).join("") + "</div>";
+    });
+    h += "</div>";
+
+    h += '<div class="ps"><span>PART TWO: LANGUAGE</span><span>' + sL + ' / 15</span></div>';
+    [["A. Grammar", "G"], ["B. Vocabulary", "V"], ["C. Language functions", "F"]].forEach(([title, pre]) => {
+      h += '<div class="psub">' + title + '</div><div class="cols">' + ITEMS.filter((i) => i.skill === "language" && i.id[0] === pre).map((it) => paperQ(r, it, ++n)).join("") + "</div>";
+    });
+
+    h += '<div class="psub">D. Sentence building (put the words in order)</div><div class="cols">' + ITEMS.filter((i) => i.skill === "sentences").map((it) => paperBuild(r, it, ++n)).join("") + "</div>";
+
+    h += '<div class="ps"><span>PART THREE: WRITING</span><span>' + sW + ' / 10</span></div>';
+    h += '<div class="pw-prompt">' + esc(WRITING_PROMPT) + "</div>";
+    h += '<div class="pw-text">' + esc(r.writing).replace(/\n/g, "<br>") + "</div>";
+    h += '<div class="pw-crit">' + CRITERIA.map(([k, label]) => label.split(" ")[0] + ": <b>" + W.scores[k] + "/4</b>").join(" · ") + " · <b>" + W.total + " / 20</b></div>";
+    h += '<div class="pfoot">✓ correct · ✗ incorrect (key = correct answer) · ✕ in a box = the student\'s choice. Scores are estimates for diagnosis, not a school mark.</div>';
+    return h + "</article>";
+  }
+
+  function setTab(t) {
+    $("screen-report").dataset.tab = t;
+    $("tabReport").classList.toggle("on", t === "report");
+    $("tabPaper").classList.toggle("on", t === "paper");
+  }
+  function printMode(mode) {
+    document.body.classList.add("print-" + mode);
+    const done = () => { document.body.classList.remove("print-" + mode); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    window.print();
+  }
+
+  /* ---------- teacher view ---------- */
+  function renderTeacher() {
+    const all = loadResults();
+    const classes = Array.from(new Set(all.map((r) => r.cls))).sort();
+    const sel = renderTeacher.sel || "";
+    const list = all.filter((r) => !sel || r.cls === sel);
+    const evs = list.map((r) => ({ r: r, ev: evaluate(r) }));
+    let h = '<article class="report"><div class="report-head"><div><div class="kicker">2nd Year Baccalaureate · English</div><h1>Class Diagnostic Summary</h1></div>' +
+      '<table class="meta"><tr><th>Class</th><td>' + (sel ? esc(sel) : "All classes") + "</td></tr><tr><th>Teacher</th><td>" + esc(TEACHER_NAME) + "</td></tr><tr><th>School</th><td>" + esc(SCHOOL_NAME) + "</td></tr><tr><th>Students</th><td>" + list.length + "</td></tr><tr><th>Printed</th><td>" + fmtDate(new Date().toISOString()) + "</td></tr></table></div>";
+    h += '<div class="no-print filter">Show class: <select id="classSel"><option value="">All</option>' + classes.map((c) => '<option' + (c === sel ? " selected" : "") + ">" + esc(c) + "</option>").join("") + "</select></div>";
+    if (!list.length) { h += "<p>No results saved on this device yet.</p></article>"; $("teacherBody").innerHTML = h; bindFilter(); return; }
+
+    const avg = (f) => Math.round((evs.reduce((s, x) => s + f(x.ev), 0) / evs.length) * 10) / 10;
+    const dist = {}; BANDS.forEach((b) => { dist[b.name] = 0; }); evs.forEach((x) => { dist[x.ev.band.name]++; });
+    h += '<section><h2>Class overview</h2><div class="stats">' +
+      stat("Reading", Math.round(avg((e) => (e.skills.reading.correct / e.skills.reading.total) * 100)) + "%") +
+      stat("Language", Math.round(avg((e) => (e.skills.language.correct / e.skills.language.total) * 100)) + "%") +
+      stat("Sentences", Math.round(avg((e) => (e.skills.sentences.correct / e.skills.sentences.total) * 100)) + "%") +
+      stat("Writing", avg((e) => e.writing.total) + " / 20") +
+      stat("Est. /40", avg((e) => e.est40)) + "</div>";
+    h += '<div class="dist">' + BANDS.map((b) => '<div><div class="dist-bar"><i style="height:' + Math.round((dist[b.name] / list.length) * 100) + '%"></i></div><b>' + dist[b.name] + "</b><span>" + b.name + "</span></div>").join("") + "</div></section>";
+
+    const tagLoss = {}; evs.forEach((x) => x.ev.focus.forEach((t) => { tagLoss[t] = (tagLoss[t] || 0) + 1; }));
+    const common = Object.keys(tagLoss).sort((a, b) => tagLoss[b] - tagLoss[a]).slice(0, 5);
+    h += '<section><h2>Most common areas to work on</h2><ol>' + common.map((t) => "<li><strong>" + esc(FOCUS[t].title) + "</strong> · " + tagLoss[t] + " of " + list.length + " students</li>").join("") + "</ol></section>";
+
+    h += '<section><h2>Student results</h2><table class="grid"><thead><tr><th>#</th><th>Name</th><th>Class</th><th>Read.</th><th>Lang.</th><th>Sent.</th><th>Writ. /20</th><th>Level</th><th>/40</th><th>Focus areas</th><th class="no-print"></th></tr></thead><tbody>' +
+      evs.sort((a, b) => a.r.cls.localeCompare(b.r.cls) || a.r.name.localeCompare(b.r.name)).map((x, i) => {
+        const e = x.ev;
+        return "<tr><td>" + (i + 1) + "</td><td>" + esc(x.r.name) + "</td><td>" + esc(x.r.cls) + "</td><td>" + e.skills.reading.correct + "/" + e.skills.reading.total + "</td><td>" + e.skills.language.correct + "/" + e.skills.language.total +
+          "</td><td>" + e.skills.sentences.correct + "/" + e.skills.sentences.total + "</td><td>" + e.writing.total + "</td><td><b>" + esc(e.band.name) + "</b></td><td>" + e.est40 + "</td><td class=\"small\">" + e.focus.map((t) => esc(FOCUS[t].title)).join("; ") +
+          '</td><td class="no-print"><button class="btn small" data-view="' + esc(x.r.id) + '">Report</button> <button class="btn small danger" data-del="' + esc(x.r.id) + '">×</button></td></tr>';
+      }).join("") + "</tbody></table></section>";
+    h += '<p class="muted small">Results are stored in this browser only. Use “Export CSV” to keep a copy.</p></article>';
+    $("teacherBody").innerHTML = h;
+    bindFilter();
+    document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
+      const r = loadResults().find((x) => x.id === b.dataset.view);
+      currentResult = r; fromTeacher = true; renderReport(r, { teacher: true }); show("report");
+    }));
+    document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
+      if (!confirm("Delete this student's result?")) return;
+      saveResults(loadResults().filter((x) => x.id !== b.dataset.del)); renderTeacher();
+    }));
+  }
+  const stat = (l, v) => '<div class="stat"><b>' + v + "</b><span>" + l + "</span></div>";
+  function bindFilter() { const s = $("classSel"); if (s) s.addEventListener("change", () => { renderTeacher.sel = s.value; renderTeacher(); }); }
+
+  function exportCsv() {
+    const rows = [["Name", "Class", "School", "Date", "Reading correct", "Reading total", "Language correct", "Language total", "Sentences correct", "Sentences total", "Writing /20", "Level", "Estimated /40", "Focus 1", "Focus 2", "Focus 3"]];
+    loadResults().forEach((r) => {
+      const e = evaluate(r);
+      rows.push([r.name, r.cls, r.school || "", r.date.slice(0, 10), e.skills.reading.correct, e.skills.reading.total, e.skills.language.correct, e.skills.language.total, e.skills.sentences.correct, e.skills.sentences.total, e.writing.total, e.band.name, e.est40]
+        .concat([0, 1, 2].map((i) => (e.focus[i] ? FOCUS[e.focus[i]].title : ""))));
+    });
+    const csv = "﻿" + rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "diagnostic-results.csv"; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- eye comfort: colour theme and text size ---------- */
+  function applyTheme(t) { document.documentElement.dataset.theme = t; $("theme").value = t; try { localStorage.setItem("diag2bac_theme", t); } catch (e) {} }
+  function applySize(px) { px = clamp(px, 15, 23); document.documentElement.style.fontSize = px + "px"; try { localStorage.setItem("diag2bac_size", px); } catch (e) {} return px; }
+  let sizePx = 17;
+  try {
+    const st = localStorage.getItem("diag2bac_theme");
+    applyTheme(st || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "soft"));
+    sizePx = applySize(parseInt(localStorage.getItem("diag2bac_size"), 10) || 17);
+  } catch (e) { applyTheme("soft"); }
+
+  /* ---------- wiring ---------- */
+  $("theme").addEventListener("change", (e) => applyTheme(e.target.value));
+  $("fontUp").addEventListener("click", () => { sizePx = applySize(sizePx + 2); });
+  $("fontDown").addEventListener("click", () => { sizePx = applySize(sizePx - 2); });
+  function prefillSchool() { $("f-school").value = SCHOOL_NAME; }
+  prefillSchool();
+  $("startForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    startTest({ name: $("f-name").value.trim(), cls: $("f-class").value.trim(), school: $("f-school").value.trim() });
+  });
+  $("nextBtn").addEventListener("click", next);
+  $("printReport").addEventListener("click", () => printMode("report"));
+  $("printPaper").addEventListener("click", () => printMode("paper"));
+  $("printBoth").addEventListener("click", () => printMode("both"));
+  $("tabReport").addEventListener("click", () => setTab("report"));
+  $("tabPaper").addEventListener("click", () => setTab("paper"));
+  $("printClass").addEventListener("click", () => printMode("class"));
+  $("newStudent").addEventListener("click", () => { $("startForm").reset(); prefillSchool(); $("brand").textContent = "2BAC English · Diagnostic Test"; show("welcome"); });
+  $("reportBack").addEventListener("click", () => { renderTeacher(); show("teacher"); });
+  $("teacherLink").addEventListener("click", () => { if (seq.length && !$("screen-test").hidden && !confirm("Leave the test? Answers will be lost.")) return; renderTeacher(); show("teacher"); });
+  $("teacherClose").addEventListener("click", () => show("welcome"));
+  $("exportCsv").addEventListener("click", exportCsv);
+  $("clearAll").addEventListener("click", () => { if (confirm("Delete ALL saved results on this device?")) { saveResults([]); renderTeacher(); } });
+  window.addEventListener("beforeunload", (e) => { if (!$("screen-test").hidden) { e.preventDefault(); e.returnValue = ""; } });
+
+  window.__diag = { evaluate: evaluate, analyseWriting: analyseWriting };
+})();
+
+</script>
+</body>
+</html>
