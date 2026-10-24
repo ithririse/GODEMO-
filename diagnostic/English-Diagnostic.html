@@ -161,6 +161,11 @@ td.h { text-align: center; background: var(--band); font-weight: 600; min-width:
 .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; } .stats div { background: var(--band, var(--bg)); border-radius: 10px; padding: 8px 4px; text-align: center; } .stats b { display: block; font-size: 1.3rem; } .stats span { font-size: .72rem; }
 .filebtn { cursor: pointer; } .pill.warn { background: var(--warn-bg); color: var(--warn); padding: 1px 8px; border-radius: 999px; font-size: .78rem; }
 
+.lockcard { margin-top: 24px; } .lockcard h1 { margin-top: 0; } .lockcard .typed { text-align: center; letter-spacing: .08em; }
+.showpw { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 400; font-size: .9rem; margin: 10px 0 0; } .showpw input { width: auto; margin: 0; }
+.pwmsg { min-height: 1.4em; color: var(--bad); font-weight: 600; margin: 8px 0 0; }
+.teacher label input { width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); margin-top: 4px; }
+
 /* ---------- 6. Motion: short, subtle, no flashing ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -261,6 +266,9 @@ const CONFIG = {
   teacher: "Mohamed Br.",
   title: "English Diagnostic",
   stream: "2nd Year Baccalaureate",
+  year: "2026/27",
+  /* Teacher password (stored as a salted SHA-256 hash). Default password: Tizi@2026  → change it in Teacher > Backup > Password. */
+  teacherHash: "138af1fe2be2bdd78fc37fca33e39f924e09c6cd28c38f02f65734f72db4b4cc",
   paragraphWords: [60, 90]
 };
 
@@ -921,6 +929,78 @@ const Store = (function () {
 })();
 
 /* ==========================================================================
+   AUTH · password for the teacher area.
+   The password is stored as a salted SHA-256 hash (never as text). This keeps students out of the
+   teacher screens on a shared device. It is a screen lock, not strong security: anyone with
+   technical skills and access to the same browser could read its storage. Keep the teacher's device private.
+   ========================================================================== */
+const Auth = (function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* small SHA-256 (works on file:// and http:// where crypto.subtle may be unavailable) */
+  function sha256(str) {
+    const msg = Array.from(new TextEncoder().encode(str));
+    const K = [], H = []; let n = 2, c = 0;
+    while (c < 64) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) { K.push(Math.floor((Math.cbrt(n) % 1) * 4294967296)); if (c < 8) H.push(Math.floor((Math.sqrt(n) % 1) * 4294967296)); c++; } n++; }
+    const bits = msg.length * 8; msg.push(0x80); while (msg.length % 64 !== 56) msg.push(0);
+    for (let i = 7; i >= 0; i--) msg.push(i > 3 ? 0 : (bits >>> (i * 8)) & 255);
+    const rotr = (x, k) => (x >>> k) | (x << (32 - k));
+    for (let o = 0; o < msg.length; o += 64) {
+      const w = new Array(64);
+      for (let i = 0; i < 16; i++) w[i] = (msg[o + 4 * i] << 24) | (msg[o + 4 * i + 1] << 16) | (msg[o + 4 * i + 2] << 8) | msg[o + 4 * i + 3];
+      for (let i = 16; i < 64; i++) { const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+      let [a, b, cc, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), mj = (a & b) ^ (a & cc) ^ (b & cc), t2 = (S0 + mj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + cc) | 0; H[3] = (H[3] + d) | 0; H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map((x) => (x >>> 0).toString(16).padStart(8, "0")).join("");
+  }
+  const hash = (pw) => sha256("diag3|" + CONFIG.school + "|" + pw);
+  const current = () => Store.get("pwhash", null) || CONFIG.teacherHash;
+  const usingDefault = () => !Store.get("pwhash", null);
+
+  const KEY = "diag3_unlocked";
+  const isUnlocked = () => { try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
+  const setUnlocked = (v) => { try { if (v) sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } catch (e) { /* ignore */ } };
+  let fails = 0, lockedUntil = 0;
+
+  function require(onOk) {
+    if (isUnlocked()) return onOk();
+    $("bar").hidden = true; $("progress").hidden = true; $("clock").hidden = true; $("media").hidden = true;
+    $("view").innerHTML = '<div class="screen"><div class="card narrow lockcard center"><div class="bigicon">🔒</div><h1>Teacher area</h1><p class="muted">Enter the teacher password.</p>' +
+      '<form id="pwForm"><label class="sr" for="pw">Password</label><input id="pw" type="password" class="typed" autocomplete="current-password" placeholder="Password" autofocus>' +
+      '<label class="showpw"><input type="checkbox" id="showpw"> Show password</label><p id="pwMsg" class="pwmsg" role="alert"></p><button class="cta wide" type="submit">Unlock</button></form>' +
+      '<button class="ghost" id="pwBack">← Back to students</button></div></div>';
+    const msg = $("pwMsg");
+    $("showpw").addEventListener("change", (e) => { $("pw").type = e.target.checked ? "text" : "password"; });
+    $("pwBack").addEventListener("click", () => Main.home());
+    $("pwForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const now = Date.now();
+      if (now < lockedUntil) { msg.textContent = "Too many tries. Wait " + Math.ceil((lockedUntil - now) / 1000) + " seconds."; return; }
+      if (hash($("pw").value) === current()) { fails = 0; setUnlocked(true); onOk(); return; }
+      fails++; $("pw").value = "";
+      if (fails >= 5) { lockedUntil = now + 60000; fails = 0; msg.textContent = "Too many tries. Wait 60 seconds."; } else msg.textContent = "Wrong password. Try again.";
+    });
+    $("pw").focus();
+  }
+  function lock() { setUnlocked(false); }
+  function change(oldPw, newPw) {
+    if (hash(oldPw) !== current()) return "The current password is wrong.";
+    if (newPw.length < 6) return "Use at least 6 characters.";
+    Store.set("pwhash", hash(newPw)); return "";
+  }
+  function resetToDefault() { try { localStorage.removeItem("diag3_pwhash"); } catch (e) { /* ignore */ } }
+  return { sha256, hash, require, lock, isUnlocked, change, resetToDefault, usingDefault };
+})();
+
+/* ==========================================================================
    TEST · the student flow: one exercise per screen, Duolingo-style cards,
    no right/wrong feedback while testing, routing after Stage 1.
    ========================================================================== */
@@ -1243,8 +1323,6 @@ const Report = (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const BY_ID = Engine.BY_ID;
-  const fmtDate = (t) => new Date(t).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
-  const academicYear = (t) => { const d = new Date(t), y = d.getFullYear(); return d.getMonth() >= 7 ? y + "/" + (y + 1) : (y - 1) + "/" + y; };
   const BAND_NAMES = BANDS.map((b) => b.name);
   const SKILL_ORDER = ["reading", "language", "vocab", "writing", "paragraph", "listening"];
   const confLabel = { solid: "high", fair: "medium", rough: "low" };
@@ -1382,8 +1460,9 @@ const Report = (function () {
 
   /* ---------- PRINTED DOCUMENTS ---------- */
   function docHead(title, res) {
-    return '<div class="dhead"><div class="dleft"><div class="dschool">' + esc(CONFIG.school) + '</div><div class="dkick">' + esc(CONFIG.title) + " · " + esc(CONFIG.stream) + " · " + academicYear(res ? res.start : Date.now()) + "</div><h1>" + esc(title) + "</h1></div>" +
-      (res ? '<table class="dmeta"><tr><th>Student name</th><td>' + esc(res.name) + "</td></tr><tr><th>Class</th><td>" + esc(res.cls) + "</td></tr><tr><th>Teacher</th><td>" + esc(CONFIG.teacher) + "</td></tr><tr><th>Date</th><td>" + fmtDate(res.end || res.start) + "</td></tr></table>" : '<table class="dmeta"><tr><th>Teacher</th><td>' + esc(CONFIG.teacher) + "</td></tr><tr><th>Printed</th><td>" + fmtDate(Date.now()) + "</td></tr></table>") + "</div>";
+    return '<div class="dhead"><div class="dleft"><div class="dschool">' + esc(CONFIG.school) + '</div><div class="dkick">' + esc(CONFIG.title) + " · " + esc(CONFIG.stream) + "</div><h1>" + esc(title) + "</h1></div>" +
+      (res ? '<table class="dmeta"><tr><th>Student name</th><td>' + esc(res.name) + "</td></tr><tr><th>Class</th><td>" + esc(res.cls) + "</td></tr><tr><th>Teacher</th><td>" + esc(CONFIG.teacher) + "</td></tr><tr><th>Academic year</th><td>" + esc(CONFIG.year) + "</td></tr></table>"
+        : '<table class="dmeta"><tr><th>Teacher</th><td>' + esc(CONFIG.teacher) + "</td></tr><tr><th>Academic year</th><td>" + esc(CONFIG.year) + "</td></tr></table>") + "</div>";
   }
 
   function printStudent(res) {
@@ -1395,7 +1474,7 @@ const Report = (function () {
     rep += "<h2>3 things to focus on</h2>" + focusCards(A, true);
     if (A.strengths.length) rep += "<h2>Strengths</h2><p>" + A.strengths.slice(0, 6).map((t) => '<span class="tag good">' + esc(FOCUS[t].title) + "</span>").join(" ") + "</p>";
     rep += "<h2>Paragraph</h2>" + (P.analysis.tooShort ? "<p>Not enough text to judge.</p>" : '<div class="crit">' + RUBRIC.map(([k, label]) => '<div class="crow"><span>' + label + "</span>" + bar(P.scores[k], 4) + "<b>" + P.scores[k] + "/4</b></div>").join("") + "</div>");
-    rep += '<h2>For the administration</h2><div class="sign"><div>Teacher comment<div class="line"></div></div><div>Signature / date<div class="line"></div></div></div>';
+    rep += '<h2>For the administration</h2><div class="sign"><div>Teacher comment<div class="line"></div></div><div>Signature<div class="line"></div></div></div>';
     rep += '<p class="foot">Levels are estimates on a CEFR-style scale (A2 to B1+), built from author-assigned item difficulties. Grammar items test 1st Bac content. Use with classroom observation.</p></section>';
 
     let rows = "", last = "", k = 0;
@@ -1424,7 +1503,7 @@ const Report = (function () {
     h += "<h2>Results by student</h2>" + heatTable(rows, true);
     h += "<h2>Most common areas to work on</h2><ol>" + common.map((t) => "<li><b>" + esc(FOCUS[t].title) + "</b> · " + tagCount[t] + " of " + rows.length + " students</li>").join("") + "</ol>";
     if (stats.length) h += "<h2>Items to review</h2><ul>" + stats.slice(0, 8).map((s) => "<li>" + esc(s.id) + " (L" + s.level + ", " + s.n + " students, " + Math.round(s.p * 100) + "% correct): " + esc(s.flag) + "</li>").join("") + "</ul>";
-    h += '<h2>For the administration</h2><div class="sign"><div>Remediation plan / comments<div class="line"></div><div class="line"></div></div><div>Signature / date<div class="line"></div></div></div></section>';
+    h += '<h2>For the administration</h2><div class="sign"><div>Remediation plan / comments<div class="line"></div><div class="line"></div></div><div>Signature<div class="line"></div></div></div></section>';
     $("print").innerHTML = h; printMode("class");
   }
   function printMode(mode) {
@@ -1457,10 +1536,10 @@ const Teacher = (function () {
     if (which) tab = which;
     $("bar").hidden = true; $("progress").hidden = true; $("clock").hidden = true;
     const tabs = [["class", "Class"], ["items", "Items"], ["content", "Content"], ["backup", "Backup"]];
-    $("view").innerHTML = '<div class="screen teacher"><div class="ttop"><h1>Teacher</h1><button class="btn small" id="tHome">← Student home</button></div><div class="tabs">' +
+    $("view").innerHTML = '<div class="screen teacher"><div class="ttop"><h1>Teacher</h1><button class="btn small" id="tHome">🔒 Lock and go to students</button></div><div class="tabs">' +
       tabs.map(([k, l]) => '<button class="tab' + (k === tab ? " on" : "") + '" data-t="' + k + '">' + l + "</button>").join("") + '</div><div id="tbody"></div></div>';
     document.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => show(b.dataset.t)));
-    $("tHome").addEventListener("click", () => Main.home());
+    $("tHome").addEventListener("click", () => { Auth.lock(); Main.home(); });
     ({ class: classTab, items: itemsTab, content: contentTab, backup: backupTab })[tab]();
     window.scrollTo(0, 0);
   }
@@ -1498,9 +1577,9 @@ const Teacher = (function () {
     if (ok.length) setTimeout(() => show("class"), 700);
   }
   function exportCsv(list) {
-    const head = ["Name", "Class", "Date", "Route", "Level", "Confidence", "Reading", "Grammar", "Vocabulary", "Writing skills", "Paragraph", "Listening", "Paragraph /20", "Focus 1", "Focus 2", "Focus 3"];
+    const head = ["Name", "Class", "Academic year", "Route", "Level", "Confidence", "Reading", "Grammar", "Vocabulary", "Writing skills", "Paragraph", "Listening", "Paragraph /20", "Focus 1", "Focus 2", "Focus 3"];
     const rows = list.map((r) => { const A = Engine.analyse(r), s = (k) => (A.skills[k] ? A.skills[k].band : "");
-      return [r.name, r.cls, new Date(r.end || r.start).toISOString().slice(0, 10), r.route || "", A.band.name, A.sureness, s("reading"), s("language"), s("vocab"), s("writing"), s("paragraph"), s("listening"), A.paragraph.total].concat([0, 1, 2].map((i) => (A.focus[i] ? FOCUS[A.focus[i].tag].title : ""))); });
+      return [r.name, r.cls, CONFIG.year, r.route || "", A.band.name, A.sureness, s("reading"), s("language"), s("vocab"), s("writing"), s("paragraph"), s("listening"), A.paragraph.total].concat([0, 1, 2].map((i) => (A.focus[i] ? FOCUS[A.focus[i].tag].title : ""))); });
     const csv = "﻿" + [head].concat(rows).map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
     Report.download("diagnostic-results.csv", csv, "text/csv");
   }
@@ -1526,11 +1605,19 @@ const Teacher = (function () {
   /* ---- backup tab ---- */
   function backupTab() {
     $("tbody").innerHTML = '<div class="card"><h2>Backup</h2><p class="muted">Results live in this browser only. Save a backup file regularly, and restore it on another device.</p><div class="actions"><button class="btn primary" id="bkSave">Save backup file</button><label class="btn filebtn">Restore from file<input type="file" id="bkFile" accept=".json" hidden></label></div><p id="bkMsg" class="muted"></p></div>' +
+      '<div class="card"><h2>Password</h2><p class="muted">' + (Auth.usingDefault() ? "This device uses the <b>default password</b>. Please change it." : "This device uses your own password.") + '</p><label>Current password<input id="pwOld" type="password" autocomplete="current-password"></label><label>New password (at least 6 characters)<input id="pwNew" type="password" autocomplete="new-password"></label><label>New password again<input id="pwNew2" type="password" autocomplete="new-password"></label><div class="actions"><button class="btn primary" id="pwSave">Change password</button>' + (Auth.usingDefault() ? "" : '<button class="btn" id="pwReset">Use the default password again</button>') + '</div><p id="pwMsg2" class="muted"></p><p class="muted small-p">This locks the teacher screens on this device. It is a screen lock, not strong security: keep the teacher device private. To change the default for every device, replace <code>teacherHash</code> in <code>js/bank.js</code>.</p></div>' +
       '<div class="card"><h2>Delete</h2><p class="muted">This removes every saved result on this device.</p><button class="btn danger" id="bkDel">Delete all results</button></div>';
-    $("bkSave").addEventListener("click", () => Report.download("diagnostic-backup-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify({ app: "diag3", results: Store.results() }), "application/json"));
+    $("bkSave").addEventListener("click", () => Report.download("diagnostic-backup.json", JSON.stringify({ app: "diag3", results: Store.results() }), "application/json"));
     $("bkFile").addEventListener("change", async (e) => {
       try { const d = JSON.parse(await e.target.files[0].text()); (d.results || []).forEach((r) => Store.addResult(r)); $("bkMsg").textContent = "Restored " + (d.results || []).length + " results."; } catch (err) { $("bkMsg").textContent = "That file could not be read."; }
     });
+    $("pwSave").addEventListener("click", () => {
+      if ($("pwNew").value !== $("pwNew2").value) { $("pwMsg2").textContent = "The two new passwords are different."; return; }
+      const err = Auth.change($("pwOld").value, $("pwNew").value);
+      $("pwMsg2").textContent = err || "Password changed on this device.";
+      if (!err) setTimeout(() => show("backup"), 900);
+    });
+    if ($("pwReset")) $("pwReset").addEventListener("click", () => { if (confirm("Go back to the default password on this device?")) { Auth.resetToDefault(); show("backup"); } });
     $("bkDel").addEventListener("click", () => { if (confirm("Delete ALL results on this device?")) { Store.saveResults([]); show("backup"); } });
   }
   return { show };
@@ -1574,7 +1661,7 @@ const Main = (function () {
     $("theme").addEventListener("change", (e) => theme(e.target.value));
     $("fUp").addEventListener("click", () => { px = size(px + 2); });
     $("fDown").addEventListener("click", () => { px = size(px - 2); });
-    $("tBtn").addEventListener("click", () => { if (!$("exit").hidden && !Test.leave()) return; $("exit").hidden = true; Teacher.show(); });
+    $("tBtn").addEventListener("click", () => { if (!$("exit").hidden && !Test.leave()) return; $("exit").hidden = true; Auth.require(() => Teacher.show()); });
     $("exit").addEventListener("click", () => { if (Test.leave()) home(); });
     window.addEventListener("beforeunload", (e) => { if (Test.current() && !$("bar").hidden) { e.preventDefault(); e.returnValue = ""; } });
     home();

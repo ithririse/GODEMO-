@@ -9,7 +9,7 @@ read = lambda p: open(os.path.join(here, p), encoding="utf-8").read()
 html = read("index.html")
 html = re.sub(r'<link rel="(manifest|icon)"[^>]*>\n?', "", html)
 html = html.replace('<link rel="stylesheet" href="css/app.css">', "<style>\n" + read("css/app.css") + "\n</style>")
-scripts = ["bank", "engine", "store", "test", "report", "main"]
+scripts = ["bank", "engine", "store", "auth", "test", "report", "main"]
 js = "\n".join(read("js/%s.js" % n) for n in scripts)
 assert "</script" not in js.lower()
 html = re.sub(r'(<script src="js/[a-z]+\.js"></script>\n?)+', lambda m: "<script>\n" + js + "\n</script>\n", html)

@@ -17,6 +17,9 @@ const CONFIG = {
   teacher: "Mohamed Br.",
   title: "English Diagnostic",
   stream: "2nd Year Baccalaureate",
+  year: "2026/27",
+  /* Teacher password (stored as a salted SHA-256 hash). Default password: Tizi@2026  → change it in Teacher > Backup > Password. */
+  teacherHash: "138af1fe2be2bdd78fc37fca33e39f924e09c6cd28c38f02f65734f72db4b4cc",
   paragraphWords: [60, 90]
 };
 

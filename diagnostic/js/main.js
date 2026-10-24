@@ -36,7 +36,7 @@ const Main = (function () {
     $("theme").addEventListener("change", (e) => theme(e.target.value));
     $("fUp").addEventListener("click", () => { px = size(px + 2); });
     $("fDown").addEventListener("click", () => { px = size(px - 2); });
-    $("tBtn").addEventListener("click", () => { if (!$("exit").hidden && !Test.leave()) return; $("exit").hidden = true; Teacher.show(); });
+    $("tBtn").addEventListener("click", () => { if (!$("exit").hidden && !Test.leave()) return; $("exit").hidden = true; Auth.require(() => Teacher.show()); });
     $("exit").addEventListener("click", () => { if (Test.leave()) home(); });
     window.addEventListener("beforeunload", (e) => { if (Test.current() && !$("bar").hidden) { e.preventDefault(); e.returnValue = ""; } });
     home();

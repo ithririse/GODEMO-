@@ -7,8 +7,6 @@ const Report = (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const BY_ID = Engine.BY_ID;
-  const fmtDate = (t) => new Date(t).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
-  const academicYear = (t) => { const d = new Date(t), y = d.getFullYear(); return d.getMonth() >= 7 ? y + "/" + (y + 1) : (y - 1) + "/" + y; };
   const BAND_NAMES = BANDS.map((b) => b.name);
   const SKILL_ORDER = ["reading", "language", "vocab", "writing", "paragraph", "listening"];
   const confLabel = { solid: "high", fair: "medium", rough: "low" };
@@ -146,8 +144,9 @@ const Report = (function () {
 
   /* ---------- PRINTED DOCUMENTS ---------- */
   function docHead(title, res) {
-    return '<div class="dhead"><div class="dleft"><div class="dschool">' + esc(CONFIG.school) + '</div><div class="dkick">' + esc(CONFIG.title) + " · " + esc(CONFIG.stream) + " · " + academicYear(res ? res.start : Date.now()) + "</div><h1>" + esc(title) + "</h1></div>" +
-      (res ? '<table class="dmeta"><tr><th>Student name</th><td>' + esc(res.name) + "</td></tr><tr><th>Class</th><td>" + esc(res.cls) + "</td></tr><tr><th>Teacher</th><td>" + esc(CONFIG.teacher) + "</td></tr><tr><th>Date</th><td>" + fmtDate(res.end || res.start) + "</td></tr></table>" : '<table class="dmeta"><tr><th>Teacher</th><td>' + esc(CONFIG.teacher) + "</td></tr><tr><th>Printed</th><td>" + fmtDate(Date.now()) + "</td></tr></table>") + "</div>";
+    return '<div class="dhead"><div class="dleft"><div class="dschool">' + esc(CONFIG.school) + '</div><div class="dkick">' + esc(CONFIG.title) + " · " + esc(CONFIG.stream) + "</div><h1>" + esc(title) + "</h1></div>" +
+      (res ? '<table class="dmeta"><tr><th>Student name</th><td>' + esc(res.name) + "</td></tr><tr><th>Class</th><td>" + esc(res.cls) + "</td></tr><tr><th>Teacher</th><td>" + esc(CONFIG.teacher) + "</td></tr><tr><th>Academic year</th><td>" + esc(CONFIG.year) + "</td></tr></table>"
+        : '<table class="dmeta"><tr><th>Teacher</th><td>' + esc(CONFIG.teacher) + "</td></tr><tr><th>Academic year</th><td>" + esc(CONFIG.year) + "</td></tr></table>") + "</div>";
   }
 
   function printStudent(res) {
@@ -159,7 +158,7 @@ const Report = (function () {
     rep += "<h2>3 things to focus on</h2>" + focusCards(A, true);
     if (A.strengths.length) rep += "<h2>Strengths</h2><p>" + A.strengths.slice(0, 6).map((t) => '<span class="tag good">' + esc(FOCUS[t].title) + "</span>").join(" ") + "</p>";
     rep += "<h2>Paragraph</h2>" + (P.analysis.tooShort ? "<p>Not enough text to judge.</p>" : '<div class="crit">' + RUBRIC.map(([k, label]) => '<div class="crow"><span>' + label + "</span>" + bar(P.scores[k], 4) + "<b>" + P.scores[k] + "/4</b></div>").join("") + "</div>");
-    rep += '<h2>For the administration</h2><div class="sign"><div>Teacher comment<div class="line"></div></div><div>Signature / date<div class="line"></div></div></div>';
+    rep += '<h2>For the administration</h2><div class="sign"><div>Teacher comment<div class="line"></div></div><div>Signature<div class="line"></div></div></div>';
     rep += '<p class="foot">Levels are estimates on a CEFR-style scale (A2 to B1+), built from author-assigned item difficulties. Grammar items test 1st Bac content. Use with classroom observation.</p></section>';
 
     let rows = "", last = "", k = 0;
@@ -188,7 +187,7 @@ const Report = (function () {
     h += "<h2>Results by student</h2>" + heatTable(rows, true);
     h += "<h2>Most common areas to work on</h2><ol>" + common.map((t) => "<li><b>" + esc(FOCUS[t].title) + "</b> · " + tagCount[t] + " of " + rows.length + " students</li>").join("") + "</ol>";
     if (stats.length) h += "<h2>Items to review</h2><ul>" + stats.slice(0, 8).map((s) => "<li>" + esc(s.id) + " (L" + s.level + ", " + s.n + " students, " + Math.round(s.p * 100) + "% correct): " + esc(s.flag) + "</li>").join("") + "</ul>";
-    h += '<h2>For the administration</h2><div class="sign"><div>Remediation plan / comments<div class="line"></div><div class="line"></div></div><div>Signature / date<div class="line"></div></div></div></section>';
+    h += '<h2>For the administration</h2><div class="sign"><div>Remediation plan / comments<div class="line"></div><div class="line"></div></div><div>Signature<div class="line"></div></div></div></section>';
     $("print").innerHTML = h; printMode("class");
   }
   function printMode(mode) {
@@ -221,10 +220,10 @@ const Teacher = (function () {
     if (which) tab = which;
     $("bar").hidden = true; $("progress").hidden = true; $("clock").hidden = true;
     const tabs = [["class", "Class"], ["items", "Items"], ["content", "Content"], ["backup", "Backup"]];
-    $("view").innerHTML = '<div class="screen teacher"><div class="ttop"><h1>Teacher</h1><button class="btn small" id="tHome">← Student home</button></div><div class="tabs">' +
+    $("view").innerHTML = '<div class="screen teacher"><div class="ttop"><h1>Teacher</h1><button class="btn small" id="tHome">🔒 Lock and go to students</button></div><div class="tabs">' +
       tabs.map(([k, l]) => '<button class="tab' + (k === tab ? " on" : "") + '" data-t="' + k + '">' + l + "</button>").join("") + '</div><div id="tbody"></div></div>';
     document.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => show(b.dataset.t)));
-    $("tHome").addEventListener("click", () => Main.home());
+    $("tHome").addEventListener("click", () => { Auth.lock(); Main.home(); });
     ({ class: classTab, items: itemsTab, content: contentTab, backup: backupTab })[tab]();
     window.scrollTo(0, 0);
   }
@@ -262,9 +261,9 @@ const Teacher = (function () {
     if (ok.length) setTimeout(() => show("class"), 700);
   }
   function exportCsv(list) {
-    const head = ["Name", "Class", "Date", "Route", "Level", "Confidence", "Reading", "Grammar", "Vocabulary", "Writing skills", "Paragraph", "Listening", "Paragraph /20", "Focus 1", "Focus 2", "Focus 3"];
+    const head = ["Name", "Class", "Academic year", "Route", "Level", "Confidence", "Reading", "Grammar", "Vocabulary", "Writing skills", "Paragraph", "Listening", "Paragraph /20", "Focus 1", "Focus 2", "Focus 3"];
     const rows = list.map((r) => { const A = Engine.analyse(r), s = (k) => (A.skills[k] ? A.skills[k].band : "");
-      return [r.name, r.cls, new Date(r.end || r.start).toISOString().slice(0, 10), r.route || "", A.band.name, A.sureness, s("reading"), s("language"), s("vocab"), s("writing"), s("paragraph"), s("listening"), A.paragraph.total].concat([0, 1, 2].map((i) => (A.focus[i] ? FOCUS[A.focus[i].tag].title : ""))); });
+      return [r.name, r.cls, CONFIG.year, r.route || "", A.band.name, A.sureness, s("reading"), s("language"), s("vocab"), s("writing"), s("paragraph"), s("listening"), A.paragraph.total].concat([0, 1, 2].map((i) => (A.focus[i] ? FOCUS[A.focus[i].tag].title : ""))); });
     const csv = "﻿" + [head].concat(rows).map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
     Report.download("diagnostic-results.csv", csv, "text/csv");
   }
@@ -290,11 +289,19 @@ const Teacher = (function () {
   /* ---- backup tab ---- */
   function backupTab() {
     $("tbody").innerHTML = '<div class="card"><h2>Backup</h2><p class="muted">Results live in this browser only. Save a backup file regularly, and restore it on another device.</p><div class="actions"><button class="btn primary" id="bkSave">Save backup file</button><label class="btn filebtn">Restore from file<input type="file" id="bkFile" accept=".json" hidden></label></div><p id="bkMsg" class="muted"></p></div>' +
+      '<div class="card"><h2>Password</h2><p class="muted">' + (Auth.usingDefault() ? "This device uses the <b>default password</b>. Please change it." : "This device uses your own password.") + '</p><label>Current password<input id="pwOld" type="password" autocomplete="current-password"></label><label>New password (at least 6 characters)<input id="pwNew" type="password" autocomplete="new-password"></label><label>New password again<input id="pwNew2" type="password" autocomplete="new-password"></label><div class="actions"><button class="btn primary" id="pwSave">Change password</button>' + (Auth.usingDefault() ? "" : '<button class="btn" id="pwReset">Use the default password again</button>') + '</div><p id="pwMsg2" class="muted"></p><p class="muted small-p">This locks the teacher screens on this device. It is a screen lock, not strong security: keep the teacher device private. To change the default for every device, replace <code>teacherHash</code> in <code>js/bank.js</code>.</p></div>' +
       '<div class="card"><h2>Delete</h2><p class="muted">This removes every saved result on this device.</p><button class="btn danger" id="bkDel">Delete all results</button></div>';
-    $("bkSave").addEventListener("click", () => Report.download("diagnostic-backup-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify({ app: "diag3", results: Store.results() }), "application/json"));
+    $("bkSave").addEventListener("click", () => Report.download("diagnostic-backup.json", JSON.stringify({ app: "diag3", results: Store.results() }), "application/json"));
     $("bkFile").addEventListener("change", async (e) => {
       try { const d = JSON.parse(await e.target.files[0].text()); (d.results || []).forEach((r) => Store.addResult(r)); $("bkMsg").textContent = "Restored " + (d.results || []).length + " results."; } catch (err) { $("bkMsg").textContent = "That file could not be read."; }
     });
+    $("pwSave").addEventListener("click", () => {
+      if ($("pwNew").value !== $("pwNew2").value) { $("pwMsg2").textContent = "The two new passwords are different."; return; }
+      const err = Auth.change($("pwOld").value, $("pwNew").value);
+      $("pwMsg2").textContent = err || "Password changed on this device.";
+      if (!err) setTimeout(() => show("backup"), 900);
+    });
+    if ($("pwReset")) $("pwReset").addEventListener("click", () => { if (confirm("Go back to the default password on this device?")) { Auth.resetToDefault(); show("backup"); } });
     $("bkDel").addEventListener("click", () => { if (confirm("Delete ALL results on this device?")) { Store.saveResults([]); show("backup"); } });
   }
   return { show };

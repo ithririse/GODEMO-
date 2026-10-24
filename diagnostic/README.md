@@ -13,6 +13,11 @@ Student presses **Send to teacher** → WhatsApp / share sheet / copy. Teacher o
 (or chooses saved files) → **Add results**. Then: class heat-table, student reports, rubric scoring of the paragraph, item analysis,
 CSV export, print (1-page student report + 1-page answer record, 1-page class report). **Backup** saves/restores everything.
 
+## Teacher password
+The Teacher area asks for a password. **Default: `Tizi@2026`** (change it in Teacher → Backup → Password; it is stored as a salted hash on that device).
+This is a screen lock for shared devices, not strong security: keep the teacher's phone/computer private. Five wrong tries lock the form for 60 seconds.
+To set a different default for every device, replace `teacherHash` in `js/bank.js`.
+
 ## Content (all in `js/bank.js`)
 - Reading passages are **original placeholders** → replace with authentic pre-2020 texts.
 - Listening: Matt Cutts, *Try something new for 30 days* (TED, CC BY-NC-ND 4.0). Put your recording at `audio/ted.mp3`,
