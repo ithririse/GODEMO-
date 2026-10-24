@@ -2,134 +2,43 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2BAC English Diagnostic Test</title>
-<link rel="stylesheet" href="styles.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2B6C9C">
+<title>English Diagnostic</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 
-<header class="topbar no-print">
-  <div class="brand" id="brand">2BAC English · Diagnostic Test</div>
-  <div class="topbar-right">
-    <span id="timer" class="timer" hidden>00:00</span>
+<header id="top" class="no-print">
+  <button id="exit" class="iconbtn" hidden aria-label="Leave the test">✕</button>
+  <div id="brand" class="brand">English Diagnostic</div>
+  <span id="clock" class="clock" hidden>00:00</span>
+  <div class="tools">
     <label class="sr" for="theme">Colours</label>
-    <select id="theme" aria-label="Colours">
-      <option value="soft">Soft cream</option>
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-    </select>
-    <span class="size" role="group" aria-label="Text size"><button type="button" id="fontDown" aria-label="Smaller text">A−</button><button type="button" id="fontUp" aria-label="Larger text">A+</button></span>
-    <button class="link" id="teacherLink" type="button">Teacher / Administration</button>
+    <select id="theme" aria-label="Colours"><option value="soft">Soft</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <span class="size" role="group" aria-label="Text size"><button id="fDown" type="button" aria-label="Smaller text">A−</button><button id="fUp" type="button" aria-label="Larger text">A+</button></span>
+    <button id="tBtn" class="linkbtn" type="button">Teacher</button>
   </div>
 </header>
+<div id="progress" class="no-print" hidden><i id="pbar"></i></div>
+<div id="media" class="media no-print" hidden></div>
 
-<main>
+<main id="view"></main>
 
-  <!-- WELCOME -->
-  <section id="screen-welcome" class="screen">
-    <div class="card narrow">
-      <h1>Find your English level</h1>
-      <p class="lead">This test shows what you know now. It is <strong>not</strong> for a school mark.</p>
-      <ul class="plain">
-        <li><strong>Part 1 – Reading:</strong> 5 short texts, 11 questions.</li>
-        <li><strong>Part 2 – Language:</strong> grammar from 1st Bac, then 6 sentences to build with word cards.</li>
-        <li><strong>Part 3 – Vocabulary:</strong> 15 words, easy to difficult.</li>
-        <li><strong>Part 4 – Writing:</strong> one short paragraph.</li>
-      </ul>
-      <p>Time: about 50 minutes. One question at a time, easy ones first. Work alone. Do not use a dictionary or a phone.</p>
-      <p>If you really do not know an answer, press “I don't know”. That is fine. At the end you will get your level, your mistakes explained, and <strong>3 things to work on</strong>.</p>
-      <form id="startForm" autocomplete="off">
-        <label>Full name
-          <input id="f-name" required maxlength="60" placeholder="Your first and last name">
-        </label>
-        <div class="row">
-          <label>Class
-            <input id="f-class" required maxlength="20" placeholder="e.g. 2BAC SVT 3">
-          </label>
-          <label>School name <span class="opt">(printed in the header)</span>
-            <input id="f-school" required maxlength="60" placeholder="School name">
-          </label>
-        </div>
-        <button class="btn primary big" type="submit">Start the test</button>
-      </form>
-      <p class="paper-link">Prefer to work on paper? <button class="link" id="openSheet" type="button">Print the test sheet</button></p>
-    </div>
-  </section>
+<div id="print" aria-hidden="true"></div>
 
-  <!-- TEST -->
-  <section id="screen-test" class="screen" hidden>
-    <div class="progress no-print" aria-hidden="true"><div id="progressBar"></div></div>
-    <div class="steps no-print" id="steps"></div>
-    <div id="testBody"></div>
-    <div class="nav no-print">
-      <span></span>
-      <span id="answeredInfo" class="muted"></span>
-      <button class="btn primary" id="nextBtn" type="button">Next →</button>
-    </div>
-  </section>
+<footer id="bar" class="no-print" hidden>
+  <div id="skipbar" class="skipbar" hidden><button id="skip" class="linkbtn" type="button">I don’t know</button></div>
+  <button id="next" class="cta" type="button">Continue</button>
+</footer>
 
-  <!-- REPORT -->
-  <section id="screen-report" class="screen" hidden>
-    <div class="toolbar no-print">
-      <div class="tabs">
-        <button class="btn tab on" id="tabReport" type="button">Report</button>
-        <button class="btn tab" id="tabRecord" type="button">Answer record</button>
-      </div>
-    </div>
-    <div class="toolbar no-print">
-      <button class="btn primary" id="printBoth" type="button">Print report + answer record (2 pages)</button>
-      <button class="btn" id="printReport" type="button">Report only</button>
-      <button class="btn" id="printRecord" type="button">Answer record only</button>
-      <button class="btn" id="reportBack" type="button" hidden>← Back to teacher view</button>
-      <button class="btn" id="newStudent" type="button">New student</button>
-    </div>
-    <div id="reportBody"></div>
-    <div id="recordBody"></div>
-  </section>
-
-  <!-- TEST SHEET AND ANSWER KEY (for printing) -->
-  <section id="screen-sheet" class="screen" hidden data-tab="sheet">
-    <div class="toolbar no-print">
-      <div class="tabs">
-        <button class="btn tab on" id="tabSheet" type="button">Test sheet (students)</button>
-        <button class="btn tab" id="tabKey" type="button">Answer key (teacher)</button>
-      </div>
-    </div>
-    <div class="toolbar no-print">
-      <button class="btn primary" id="printSheet" type="button">Print test sheet</button>
-      <button class="btn" id="printKey" type="button">Print answer key</button>
-      <button class="btn" id="sheetBack" type="button">← Back</button>
-    </div>
-    <p class="muted small no-print">Tip: in the print dialog choose A4, margins “Default”, and turn on “Background graphics”.</p>
-    <div id="sheetBody"></div>
-    <div id="keyBody"></div>
-  </section>
-
-  <!-- ENTER PAPER ANSWERS -->
-  <section id="screen-entry" class="screen" hidden>
-    <div id="entryBody"></div>
-  </section>
-
-  <!-- TEACHER -->
-  <section id="screen-teacher" class="screen" hidden>
-    <div class="toolbar no-print">
-      <button class="btn primary" id="printClass" type="button">Print class summary</button>
-      <button class="btn" id="exportCsv" type="button">Export CSV</button>
-      <button class="btn danger" id="clearAll" type="button">Delete all results</button>
-      <button class="btn" id="teacherClose" type="button">← Back to test</button>
-    </div>
-    <div class="toolbar no-print">
-      <button class="btn" id="tSheet" type="button">Print test sheet</button>
-      <button class="btn" id="tKey" type="button">Print answer key</button>
-      <button class="btn" id="tEntry" type="button">Enter paper answers</button>
-    </div>
-    <div id="teacherBody"></div>
-  </section>
-
-</main>
-
-<script src="items.js"></script>
-<script src="print.js"></script>
-<script src="app.js"></script>
+<script src="js/bank.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/store.js"></script>
+<script src="js/test.js"></script>
+<script src="js/report.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

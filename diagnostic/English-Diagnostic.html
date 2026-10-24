@@ -1,0 +1,1589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2B6C9C">
+<title>English Diagnostic</title>
+<style>
+/* ==========================================================================
+   English Diagnostic · design system
+   1 Eye-comfort themes  2 Layout  3 Exercises  4 Results  5 Teacher  6 Motion  7 Print
+   ========================================================================== */
+
+/* ---------- 1. Eye-comfort palette ----------
+   Soft (default): off-white and off-black (no glare), text contrast above 7:1.
+   Blue / teal / amber instead of red / green so colour-blind students can read results;
+   symbols and words always accompany colour. Light and Dark in the top bar. */
+:root, :root[data-theme="soft"] {
+  --bg: #F1EDE1; --card: #FAF7EE; --ink: #2A3138; --muted: #59636F; --line: #D8D0BD;
+  --brand: #2B6C9C; --brand-ink: #FFFFFF; --brand-dark: #1F5278; --sel: #DAE8F1; --good: #1D6F5F; --bad: #A34A00;
+  --warn: #6F4300; --warn-bg: #F5E6C0; --shadow: 0 1px 2px rgba(60,50,20,.08), 0 6px 18px rgba(60,50,20,.06);
+  --b0: #F1D3B8; --b1: #F4E4B8; --b2: #D3E5D8; --b3: #B5D3E6; --b4: #8DBBDB;
+  --c0: #2B6C9C; --c1: #A34A00; --c2: #1D6F5F; --c3: #7A4C9E;
+}
+:root[data-theme="light"] {
+  --bg: #ECF0F5; --card: #FAFBFD; --ink: #1F2933; --muted: #52606D; --line: #D3DAE3;
+  --brand: #2B6C9C; --brand-ink: #FFFFFF; --brand-dark: #1F5278; --sel: #DCE9F6; --good: #1D6F5F; --bad: #A34A00;
+  --warn: #6F4300; --warn-bg: #F7EACB; --shadow: 0 1px 2px rgba(20,40,70,.08), 0 6px 18px rgba(20,40,70,.06);
+  --b0: #F6D8C0; --b1: #F7E8BF; --b2: #D5E8DB; --b3: #BBD8EA; --b4: #94C0DE;
+}
+:root[data-theme="dark"] {
+  --bg: #161B22; --card: #1E2530; --ink: #E3E7ED; --muted: #A3AEBD; --line: #313B49;
+  --brand: #78B7E6; --brand-ink: #0E1822; --brand-dark: #4F94C6; --sel: #263F58; --good: #6CCBB5; --bad: #F2A55E;
+  --warn: #F2D58A; --warn-bg: #3A3220; --shadow: 0 1px 2px rgba(0,0,0,.4);
+  --b0: #5C3F25; --b1: #5A4F28; --b2: #2D4D43; --b3: #28495F; --b4: #2F5F82;
+  --c0: #78B7E6; --c1: #F2A55E; --c2: #6CCBB5; --c3: #C39BE3;
+  color-scheme: dark;
+}
+
+/* ---------- 2. Layout ---------- */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { font-size: 17px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, "Segoe UI", Roboto, Verdana, Arial, sans-serif; line-height: 1.55; text-align: left; transition: background-color .3s, color .3s; }
+h1 { font-size: 1.7rem; line-height: 1.2; margin: .2em 0 .3em; } h2 { font-size: 1.15rem; margin: 0 0 .6em; } h3 { font-size: 1rem; margin: 0 0 .2em; }
+p { margin: .5em 0; }
+code { background: var(--bg); padding: 1px 6px; border-radius: 6px; font-size: .9em; }
+.muted { color: var(--muted); } .small-p { font-size: .88rem; } .center { text-align: center; } .lead { font-size: 1.05rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+mark { background: color-mix(in srgb, var(--brand) 26%, transparent); color: inherit; padding: 0 .25em; border-radius: 5px; font-weight: 700; }
+a { color: var(--brand-dark); }
+:root[data-theme="dark"] a { color: var(--brand); }
+
+#top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 8px 14px; padding-top: calc(8px + env(safe-area-inset-top)); background: var(--card); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clock { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; }
+.tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.tools select { width: auto; margin: 0; padding: 4px 6px; font-size: .8rem; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); }
+.size button { font: inherit; font-size: .8rem; padding: 3px 8px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.size button:first-child { border-radius: 8px 0 0 8px; } .size button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+.iconbtn { border: 0; background: none; font-size: 1.3rem; color: var(--muted); cursor: pointer; padding: 4px 8px; }
+.linkbtn { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: .85rem; padding: 6px; }
+#progress { position: sticky; top: calc(53px + env(safe-area-inset-top)); z-index: 19; height: 6px; background: var(--line); }
+#progress i { display: block; height: 100%; width: 0; background: var(--brand); border-radius: 0 3px 3px 0; transition: width .45s ease-out; }
+@media (max-width: 560px) { #top { flex-wrap: wrap; row-gap: 4px; } .brand { flex-basis: 40%; } .tools { flex: 1 1 100%; justify-content: space-between; } #progress { top: 86px; } }
+
+main { max-width: 680px; margin: 0 auto; padding: 14px 14px 150px; }
+.screen { animation: fade .25s ease-out both; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin: 12px 0; box-shadow: var(--shadow); }
+.kicker { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.bigicon { font-size: 2.6rem; line-height: 1.1; margin: 6px 0; }
+.ticks { list-style: none; padding: 0; margin: 0 0 14px; } .ticks li { padding-left: 1.7em; position: relative; margin: .5em 0; } .ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--good); font-weight: 800; }
+label { display: block; font-weight: 600; margin: 12px 0 0; }
+input, textarea, select { font: inherit; color: var(--ink); }
+.typed, label input { width: 100%; padding: 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); margin-top: 6px; font-size: 1.05rem; }
+.typed:focus, label input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
+.typed.area { resize: vertical; line-height: 1.5; } .typed.big { min-height: 220px; }
+.welcome-hero { text-align: center; padding: 14px 0 4px; }
+.schoolline { text-align: center; color: var(--muted); font-size: .85rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+.btn { font: inherit; padding: 11px 16px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; box-shadow: 0 3px 0 var(--line); transition: transform .12s, box-shadow .12s, border-color .15s; }
+.btn:hover:not(:disabled) { border-color: var(--brand); } .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); box-shadow: 0 3px 0 var(--brand-dark); font-weight: 700; }
+.btn.danger { color: var(--bad); } .btn.small { padding: 5px 10px; font-size: .82rem; box-shadow: none; border-width: 1.5px; } .btn:disabled { opacity: .45; cursor: not-allowed; }
+.cta { font: inherit; font-weight: 800; font-size: 1.05rem; letter-spacing: .03em; text-transform: uppercase; width: 100%; max-width: 680px; padding: 15px; border: 0; border-radius: 16px; background: var(--brand); color: var(--brand-ink); box-shadow: 0 4px 0 var(--brand-dark); cursor: pointer; display: block; margin: 0 auto; transition: transform .1s, box-shadow .1s; }
+.cta:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--brand-dark); }
+.cta:disabled { background: var(--line); color: var(--muted); box-shadow: 0 4px 0 color-mix(in srgb, var(--line) 70%, #000); cursor: not-allowed; }
+.cta.wide { margin-top: 16px; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 24%); }
+.skipbar { text-align: center; margin-bottom: 4px; } .skipbar .linkbtn.on { color: var(--brand-dark); font-weight: 700; }
+.media { position: sticky; top: 59px; z-index: 18; background: var(--card); border-bottom: 1px solid var(--line); padding: 8px 14px; max-width: 100%; }
+.media audio { width: 100%; } .mtitle { font-size: .85rem; color: var(--muted); margin-bottom: 6px; } .mcredit { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+.video { position: relative; width: 100%; max-width: 560px; margin: 0 auto; aspect-ratio: 16/9; } .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 12px; }
+
+/* ---------- 3. Exercises ---------- */
+.test .prompt, .prompt { font-size: 1.3rem; font-weight: 700; line-height: 1.3; margin: 8px 0 14px; }
+.blank { display: inline-block; min-width: 3.2em; border-bottom: 3px solid var(--ink); margin: 0 2px; transform: translateY(2px); }
+.passage { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--brand); border-radius: 12px; padding: 12px 16px; margin: 0 0 14px; }
+.passage p { margin: 0; font-size: 1.02rem; } .ptitle { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+.task { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--brand); border-radius: 12px; padding: 10px 14px; }
+.opts { display: grid; gap: 10px; } .opts.two { grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
+.opt { display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; padding: 13px 14px; min-height: 58px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--line); transition: transform .12s, border-color .15s, background-color .15s, box-shadow .12s; }
+.opt:hover { border-color: var(--brand); } .opt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.opt.sel { border-color: var(--brand); background: var(--sel); box-shadow: 0 3px 0 var(--brand); }
+.letter { flex: none; width: 30px; height: 30px; border-radius: 9px; border: 2px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: .85rem; transition: background-color .15s, color .15s; }
+.opt.sel .letter { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .chips span { background: var(--sel); border-radius: 999px; padding: 3px 11px; font-size: .85rem; }
+.counter { display: flex; justify-content: space-between; font-size: .9rem; margin-top: 4px; } .counter .ok { color: var(--good); font-weight: 700; }
+.cues { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; } .cues span { background: var(--sel); border-radius: 10px; padding: 4px 12px; font-weight: 700; }
+.wline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 72px; padding: 10px; margin: 10px 0; border-bottom: 3px solid var(--line); background: repeating-linear-gradient(transparent 0, transparent 53px, var(--line) 53px, var(--line) 54px); }
+.wline .ph { color: var(--muted); font-size: .9rem; } .final { font-weight: 800; font-size: 1.2rem; }
+.bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; min-height: 56px; }
+.tile { font: inherit; padding: 9px 14px; min-height: 46px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--line); animation: pop .2s ease-out; transition: transform .12s, border-color .15s; }
+.tile:hover { border-color: var(--brand); } .tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); } .tile.on { background: var(--sel); border-color: var(--brand); box-shadow: 0 3px 0 var(--brand); }
+.ghost { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; padding: 8px 0; }
+.tokens { display: flex; flex-wrap: wrap; gap: 8px; line-height: 1.2; }
+.tok { font: inherit; font-size: 1.1rem; padding: 10px 14px; min-height: 46px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--line); transition: transform .12s, background-color .15s; }
+.tok:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); } .tok.on { background: color-mix(in srgb, var(--bad) 18%, var(--card)); border-color: var(--bad); box-shadow: 0 3px 0 var(--bad); }
+.lines { display: grid; gap: 10px; margin: 8px 0; }
+.line { display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; padding: 12px 14px; min-height: 56px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--line); }
+.line.on { background: var(--sel); border-color: var(--brand); box-shadow: 0 3px 0 var(--brand); } .line .num { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px dashed var(--line); display: grid; place-items: center; font-weight: 800; } .line.on .num { background: var(--brand); color: var(--brand-ink); border: 2px solid var(--brand); }
+.pairs { display: grid; grid-template-columns: 1fr 1.5fr; gap: 14px; margin: 8px 0; } .pcol { display: grid; gap: 10px; align-content: start; }
+.pw, .pm { font: inherit; text-align: left; padding: 11px 12px; min-height: 52px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--line); font-size: .95rem; }
+.pw { font-weight: 700; } .pw.pick { border-color: var(--brand); background: var(--sel); box-shadow: 0 3px 0 var(--brand); }
+.m0 { border-color: var(--c0) !important; box-shadow: 0 3px 0 var(--c0) !important; } .m1 { border-color: var(--c1) !important; box-shadow: 0 3px 0 var(--c1) !important; } .m2 { border-color: var(--c2) !important; box-shadow: 0 3px 0 var(--c2) !important; } .m3 { border-color: var(--c3) !important; box-shadow: 0 3px 0 var(--c3) !important; }
+.words { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.word { font: inherit; font-size: 1.1rem; font-weight: 600; padding: 16px 12px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--line); display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform .12s, background-color .15s; }
+.word .tick { opacity: 0; font-weight: 900; color: var(--brand-ink); background: var(--brand); width: 22px; height: 22px; border-radius: 50%; font-size: .75rem; display: grid; place-items: center; }
+.word.on { background: var(--sel); border-color: var(--brand); box-shadow: 0 3px 0 var(--brand); } .word.on .tick { opacity: 1; } .word:active { transform: translateY(2px); }
+.breathe { width: 76px; height: 76px; border-radius: 50%; margin: 18px auto 4px; background: radial-gradient(circle, var(--brand) 0%, var(--sel) 70%); animation: breathe 6s ease-in-out 3; }
+
+/* ---------- 4. Results ---------- */
+.result .hero { border-radius: 20px; padding: 20px; margin: 4px 0 12px; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); }
+.hero .label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; } .hero .big { font-size: 4rem; font-weight: 900; line-height: 1.05; color: var(--brand); animation: fade .6s ease-out .1s both; }
+.ladder { margin: 14px 0 6px; } .ladder .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; font-size: .7rem; text-align: center; color: var(--muted); } .ladder .st.here { color: var(--ink); font-weight: 800; } .ladder .st.done { color: var(--brand-dark); }
+.ladder .track { position: relative; height: 10px; background: var(--line); border-radius: 6px; margin-top: 6px; } .ladder .track i { display: block; height: 100%; background: var(--brand); border-radius: 6px; transform-origin: left; animation: grow .8s ease-out both; } .ladder .track b { position: absolute; top: -5px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 4px solid var(--brand); transform: translateX(-50%); }
+.skill { display: grid; grid-template-columns: 1fr 90px 64px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); } .skill:last-child { border: 0; }
+.sname { font-weight: 600; font-size: .92rem; } .sicon { margin-right: 6px; } .sband { font-weight: 800; text-align: right; }
+.bar { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--brand); border-radius: 6px; transform-origin: left; animation: grow .7s ease-out both; animation-delay: .15s; }
+.fcard { display: flex; gap: 14px; padding: 14px; border: 2px solid var(--line); border-left: 6px solid var(--brand); border-radius: 14px; margin: 10px 0; animation: rise .4s ease-out both; }
+.fcard.good { border-left-color: var(--good); } .fnum { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-weight: 800; } .fcard.good .fnum { background: var(--good); }
+.why { font-size: .85rem; color: var(--bad); margin: 0 0 4px; } .try { background: var(--sel); border-radius: 10px; padding: 8px 12px; font-size: .92rem; }
+.tag { display: inline-block; font-size: .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; margin: 2px 4px 2px 0; } .tag.good { color: var(--good); border-color: var(--good); }
+.warn { background: var(--warn-bg); color: var(--warn); padding: 8px 12px; border-radius: 10px; }
+.crit .crow { display: grid; grid-template-columns: 1fr 90px 52px; gap: 10px; align-items: center; padding: 4px 0; } .crow select { padding: 4px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); }
+ul.tips { padding-left: 1.2em; } ul.tips li { margin: 4px 0; }
+.mytext { margin: 10px 0; padding: 10px 14px; border-left: 4px solid var(--line); background: var(--bg); border-radius: 0 10px 10px 0; font-style: italic; }
+details summary { cursor: pointer; font-weight: 700; color: var(--brand-dark); } .miss { padding: 10px 0; border-bottom: 1px solid var(--line); } .mq { font-weight: 600; } .ma { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .9rem; margin: 3px 0; } .bad { color: var(--bad); } .ma .good { color: var(--good); } .mw { font-size: .88rem; color: var(--muted); }
+.selfrow { margin: 4px 0; }
+.codebox { width: 100%; font: .72rem/1.3 ui-monospace, Menlo, Consolas, monospace; padding: 8px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); resize: vertical; margin-top: 10px; }
+.b0 { --band: var(--b0); } .b1 { --band: var(--b1); } .b2 { --band: var(--b2); } .b3 { --band: var(--b3); } .b4 { --band: var(--b4); }
+
+/* ---------- 5. Teacher ---------- */
+.ttop { display: flex; justify-content: space-between; align-items: center; } .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 6px 0 4px; }
+.tab { font: inherit; padding: 8px 16px; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; } .tab.on { background: var(--sel); border-color: var(--brand); font-weight: 700; }
+.rowbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .rowbar select { padding: 6px 8px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); }
+.scroll { overflow-x: auto; margin: 8px -4px; }
+table.heat { width: 100%; border-collapse: collapse; font-size: .85rem; } table.heat th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 6px 8px; border-bottom: 2px solid var(--line); } table.heat td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td.h { text-align: center; background: var(--band); font-weight: 600; min-width: 54px; } td.h.none { background: none; color: var(--muted); } tr.flag td { background: var(--warn-bg); }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; } .stats div { background: var(--band, var(--bg)); border-radius: 10px; padding: 8px 4px; text-align: center; } .stats b { display: block; font-size: 1.3rem; } .stats span { font-size: .72rem; }
+.filebtn { cursor: pointer; } .pill.warn { background: var(--warn-bg); color: var(--warn); padding: 1px 8px; border-radius: 999px; font-size: .78rem; }
+
+/* ---------- 6. Motion: short, subtle, no flashing ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes breathe { 0%, 100% { transform: scale(.7); opacity: .55; } 50% { transform: scale(1); opacity: 1; } }
+.test > * { animation: rise .28s ease-out both; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
+
+/* ---------- 7. Print: professional A4 documents ---------- */
+#print { display: none; }
+@media print {
+  @page { size: A4; margin: 11mm 15mm 15mm;
+    @bottom-left { content: var(--school) " · English Diagnostic"; font: 7.5pt Inter, "Segoe UI", Arial, sans-serif; color: #5b6876; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt Inter, "Segoe UI", Arial, sans-serif; color: #5b6876; } }
+  html { font-size: 10pt; }
+  body { background: #fff; color: #14212e; font-family: Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif; line-height: 1.3; }
+  *, *::before, *::after { animation: none !important; transition: none !important; box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #top, #progress, #media, #bar, main, .no-print { display: none !important; }
+  #print { display: block; }
+  .doc { display: none; }
+  body.print-student .doc-report, body.print-student .doc-record, body.print-class .doc-class { display: block; }
+  .doc-record { break-before: page; }
+  .doc { --navy: #1f3a5f; --rule: #b9c4d1; --tint: #eef2f7; font-size: 9pt; }
+  .dhead { display: flex; justify-content: space-between; gap: 6mm; border-top: 3px solid var(--navy); border-bottom: .8px solid var(--rule); padding: 3mm 0; align-items: flex-start; }
+  .dschool { font-weight: 800; font-size: 11pt; letter-spacing: .05em; text-transform: uppercase; color: var(--navy); } .dkick { font-size: 7.5pt; letter-spacing: .07em; text-transform: uppercase; color: #4a5a6a; }
+  .doc h1 { font-size: 20pt; margin: 1mm 0 0; color: var(--navy); letter-spacing: -.01em; }
+  .doc h2 { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .08em; color: var(--navy); margin: 4mm 0 1.6mm; padding-bottom: .8mm; border-bottom: .8px solid var(--rule); break-after: avoid; }
+  .dmeta th { text-align: left; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .05em; color: #4a5a6a; padding-right: 3mm; font-weight: 500; } .dmeta td { font-weight: 700; }
+  .dlevel { display: flex; gap: 5mm; margin-top: 3.5mm; padding: 3mm 4mm; background: var(--tint); border-left: 1.8mm solid var(--navy); align-items: center; }
+  .dl-big { text-align: center; min-width: 26mm; } .dl-big span { display: block; font-size: 6.5pt; text-transform: uppercase; letter-spacing: .08em; color: #4a5a6a; } .dl-big b { font-size: 26pt; color: var(--navy); line-height: 1.1; }
+  .doc p { margin: .8mm 0; } .doc .muted { color: #4a5a6a; font-size: 8pt; }
+  .doc .ladder { margin: 2mm 0 1mm; } .doc .ladder .steps { font-size: 6.5pt; } .doc .ladder .track { height: 2mm; background: #dfe5ec; } .doc .ladder .track i { background: var(--navy); animation: none; } .doc .ladder .track b { width: 3.6mm; height: 3.6mm; top: -.9mm; border-width: .9mm; border-color: var(--navy); }
+  .doc .skill { grid-template-columns: 52mm 1fr 22mm; padding: .5mm 0; gap: 3mm; border: 0; } .doc .sname { font-size: 8.5pt; } .doc .sband { font-size: 8.5pt; } .doc .bar { height: 2mm; background: #dfe5ec; } .doc .bar i { background: var(--navy); animation: none; }
+  .doc .fcard { padding: 2mm 3.2mm; margin: 1.4mm 0; gap: 3mm; border: .8px solid var(--rule); border-left: 1.8mm solid var(--navy); border-radius: 0; animation: none; }
+  .doc .fcard.good { border-left-color: #146c5c; } .doc .fnum { width: 6.4mm; height: 6.4mm; font-size: 9pt; background: var(--navy); } .doc .fcard.good .fnum { background: #146c5c; }
+  .doc .fcard h3 { font-size: 9.5pt; } .doc .fcard p { font-size: 8.5pt; margin: .3mm 0; } .doc .why { font-size: 7.5pt; }
+  .doc .tag { font-size: 7pt; padding: 0 2mm; border-color: #146c5c; color: #146c5c; }
+  .doc .crit .crow { grid-template-columns: 1fr 26mm 12mm; padding: .3mm 0; gap: 3mm; }
+  .doc ul.tips { font-size: 8.5pt; } .tip-x { display: none; }
+  .sign { display: grid; grid-template-columns: 2fr 1fr; gap: 6mm; } .sign .line { border-bottom: .8px solid #14212e; height: 7mm; }
+  .foot { font-size: 7.5pt; color: #4a5a6a; }
+  .rcols { column-count: 2; column-gap: 6mm; }
+  .rr { display: grid; grid-template-columns: 4.5mm 6mm 1fr 20mm 20mm 3.5mm; gap: 1mm; font-size: 7pt; padding: .45mm 0; border-bottom: .5px solid #d3dae3; line-height: 1.25; break-inside: avoid; align-items: baseline; }
+  .rr span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rr .n, .rr .lv { color: #4a5a6a; } .rr.no { background: #f6ede0; } .rr.no .st { font-weight: 700; } .rr .mk { font-weight: 800; text-align: right; }
+  .rr.rh { display: block; font-weight: 800; color: var(--navy); border-bottom: .8px solid var(--navy); text-transform: uppercase; letter-spacing: .06em; margin-top: 1.6mm; break-after: avoid; font-size: 6.8pt; }
+  .rr.rhead { display: grid; font-weight: 700; color: #4a5a6a; border-bottom: .8px solid #14212e; margin-bottom: 1mm; text-transform: uppercase; font-size: 6.5pt; }
+  .pbox { border: .8px solid var(--rule); padding: 1.5mm 2.5mm; font-size: 8.5pt; }
+  .doc .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2mm; margin: 3mm 0; } .doc .stats div { background: var(--tint); } .doc .stats b { font-size: 12pt; }
+  .doc table.heat { font-size: 7.5pt; } .doc table.heat th { color: var(--navy); } .doc table.heat td, .doc table.heat th { padding: .8mm 1.4mm; border-color: var(--rule); } .doc td.h { background: var(--tint); }
+}
+
+</style>
+</head>
+<body>
+
+<header id="top" class="no-print">
+  <button id="exit" class="iconbtn" hidden aria-label="Leave the test">✕</button>
+  <div id="brand" class="brand">English Diagnostic</div>
+  <span id="clock" class="clock" hidden>00:00</span>
+  <div class="tools">
+    <label class="sr" for="theme">Colours</label>
+    <select id="theme" aria-label="Colours"><option value="soft">Soft</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <span class="size" role="group" aria-label="Text size"><button id="fDown" type="button" aria-label="Smaller text">A−</button><button id="fUp" type="button" aria-label="Larger text">A+</button></span>
+    <button id="tBtn" class="linkbtn" type="button">Teacher</button>
+  </div>
+</header>
+<div id="progress" class="no-print" hidden><i id="pbar"></i></div>
+<div id="media" class="media no-print" hidden></div>
+
+<main id="view"></main>
+
+<div id="print" aria-hidden="true"></div>
+
+<footer id="bar" class="no-print" hidden>
+  <div id="skipbar" class="skipbar" hidden><button id="skip" class="linkbtn" type="button">I don’t know</button></div>
+  <button id="next" class="cta" type="button">Continue</button>
+</footer>
+
+<script>
+/* ==========================================================================
+   CONTENT PACK · 2BAC English Diagnostic
+   Everything a teacher may want to change lives in this file: texts, items, audio, focus tips.
+
+   Levels (author-assigned CEFR targets, NOT calibrated on student data):
+     1 = A2   2 = A2+   3 = B1   4 = B1+
+   Grammar items test Common Core / 1st Bac content. Items marked bridge:true look ahead to 2nd Bac.
+
+   CONTENT STATUS
+     - Reading passages and listening scripts below are ORIGINAL texts written for this test.
+       Replace them with authentic pre-2020 material (national exams, VOA Learning English, etc.).
+     - Listening plays real recordings only. Put files in /audio (see audio/README.txt).
+   ========================================================================== */
+
+const CONFIG = {
+  school: "Tizi Ousli High School",
+  teacher: "Mohamed Br.",
+  title: "English Diagnostic",
+  stream: "2nd Year Baccalaureate",
+  paragraphWords: [60, 90]
+};
+
+/* ---------- reading passages ---------- */
+const TEXTS = {
+  T0: { title: "Hamza's Saturday", authentic: false, source: "Original text written for this test",
+    body: "Hamza lives in a small village near Azrou. Every Saturday he takes the bus to the city with his father. They sell honey and olives at the market, and Hamza uses the money to buy books." },
+  TF1: { title: "A morning at the souk", authentic: false, source: "Original text written for this test",
+    body: "Every Sunday my mother and I go to the souk in our town. It is big and noisy, and it is always full of people. We buy vegetables, fruit and fish. My mother talks to the sellers and asks for a good price. After shopping, we drink mint tea in a small café." },
+  TF2: { title: "Karim's football club", authentic: false, source: "Original text written for this test",
+    body: "Karim joined the school football club in September. At first he was shy, but he soon made new friends. The team practises on Tuesdays and Thursdays, and they play a match every second Saturday. Last month Karim scored his first goal, and his coach said he was the best new player." },
+  TC: { title: "A garden at school", authentic: false, source: "Original text written for this test (school name is fictional)",
+    body: "At Lycée Al Wifaq, students have turned an empty corner of the yard into a vegetable garden. Every Tuesday afternoon, members of the Green Club plant tomatoes, carrots and herbs, and they water them with rainwater collected from the roof. Last spring, the garden produced more than 80 kilos of vegetables, which the school canteen used in its lunches. “At first, many students thought the idea was silly,” says Salma, the club’s president. “Now they ask us when they can join.” The headteacher hopes other schools in the region will copy the project, because it teaches students about nature and reduces the cost of food." },
+  TX: { title: "Phones in the classroom", authentic: false, source: "Original text written for this test",
+    body: "Many teachers complain that students can no longer concentrate. Phones, they say, are to blame: a single notification can pull attention away from a lesson, and it may take several minutes to return to the task. However, banning phones completely is not always the answer. A study in several European schools found that results improved only slightly after a ban, mainly among weaker students. Other researchers argue that the real problem is not the device but the habit: students who learn to switch off notifications, or to use their phones for research and translation, can benefit from them. Some schools have therefore chosen a middle path. Phones stay in bags during explanations, but they may be used for specific tasks when the teacher agrees. Whether this approach works depends largely on trust. When students feel that rules are fair, they are more likely to follow them, even when nobody is watching." }
+};
+
+/* ---------- item constructors ---------- */
+const TF3 = ["True", "False", "Not in the text"];
+const mc = (id, skill, tag, level, q, o, ex, extra) => Object.assign({ id, type: "mc", skill, tag, level, q, o, ex }, extra || {});
+const tf = (id, skill, tag, level, q, answer, ex, extra) => {   // answer: "True" | "False" | "Not in the text"
+  const rest = TF3.filter((x) => x !== answer);
+  return mc(id, skill, tag, level, q, [answer].concat(rest), ex, extra);
+};
+const cloze = (id, skill, tag, level, q, ok, ex, extra) => Object.assign({ id, type: "cloze", skill, tag, level, q, ok, ex }, extra || {});
+const bank = (id, skill, tag, level, sentence, alt, ex) => ({
+  id, type: "wordbank", skill, tag, level, q: "Put the words in order.", tokens: sentence.replace(/[.?!]$/, "").split(" "),
+  final: sentence.slice(-1), ok: [sentence].concat(alt || []), ex });
+const tap = (id, skill, tag, level, q, tokens, targets, ex) => ({ id, type: "tap", skill, tag, level, q, tokens, targets, ex });
+const order = (id, skill, tag, level, q, lines, ex) => ({ id, type: "order", skill, tag, level, q, lines, ex });
+const pairs = (id, skill, tag, level, q, p, ex) => ({ id, type: "pairs", skill, tag, level, q, pairs: p, ex });
+const typed = (id, skill, tag, level, q, cues, ex, extra) => Object.assign({ id, type: "typed", skill, tag, level, q, cues, ex }, extra || {});
+const yesno = (id, level, words) => ({ id, type: "yesno", skill: "vocab", tag: "v-word", level, q: "Tap the words you know. Be honest: some words are not real English.", words, ex: "Learning words in families and in sentences helps you remember them." });
+
+/* ---------- THE ITEM BANK ---------- */
+const ITEMS = [
+  /* ===== STAGE 1 · routing core (everyone) ===== */
+  yesno("YN1", 1, [
+    { w: "holiday", level: 1 }, { w: "neighbour", level: 1 }, { w: "flonder", fake: true }, { w: "improve", level: 2 },
+    { w: "pollution", level: 2 }, { w: "mestrial", fake: true }, { w: "campaign", level: 3 }]),
+  yesno("YN2", 2, [
+    { w: "volunteer", level: 2 }, { w: "prestiment", fake: true }, { w: "reliable", level: 3 }, { w: "encourage", level: 3 },
+    { w: "obtrisk", fake: true }, { w: "tolerance", level: 4 }, { w: "sustainable", level: 4 }]),
+
+  mc("S1-U1", "language", "u-present", 1, "My sister ___ to school by bus every day.", ["goes", "go", "is going"],
+    "With he/she/it we add -s or -es in the present simple: she goes."),
+  mc("S1-U2", "language", "u-pcont", 1, "Look! The children ___ football in the yard.", ["are playing", "play", "is playing"],
+    "“Look!” shows the action is happening now: use the present continuous. “The children” is plural, so we use are."),
+  mc("S1-U3", "language", "u-past", 2, "I ___ my homework yesterday because I was ill.", ["didn't do", "don't do", "didn't did"],
+    "Yesterday = past. The past negative is didn't + base verb."),
+  mc("S1-U4", "language", "u-past", 3, "When I called him, he ___ TV.", ["was watching", "watched", "has watched"],
+    "The action was in progress when another action happened: use the past continuous."),
+  mc("S1-U5", "language", "u-quant", 3, "I have very ___ free time this month, so I can't join the club.", ["little", "few", "many"],
+    "“Time” is uncountable, so we use little (not many) or few (countable)."),
+
+  mc("S1-R1", "reading", "r-detail", 1, "How does Hamza go to the city?", ["By bus", "By car", "On foot"],
+    "The text says: “he takes the bus”.", { text: "T0" }),
+  mc("S1-R2", "reading", "r-infer", 2, "Why does Hamza go to the market?", ["To help his father sell things", "To study with a teacher", "To visit his friends"],
+    "The text says they sell honey and olives, and Hamza uses the money to buy books.", { text: "T0" }),
+
+  tap("S1-W1", "writing", "w-cap", 1, "Tap the 3 words that need a capital letter.",
+    ["my", "friend", "ali", "lives", "in", "rabat."], [0, 2, 5], "Start a sentence with a capital letter, and write names of people and places with a capital letter."),
+  mc("S1-W2", "writing", "w-frag", 2, "Which one is a complete sentence?", ["We stayed at home.", "Because it was raining.", "The students in the library."],
+    "A complete sentence has a subject and a verb and gives a full idea. “Because it was raining” is only half an idea."),
+
+  mc("S1-V1", "vocab", "v-context", 2, "What does “concentrate” mean here?", ["give all your attention", "talk quietly", "feel nervous"],
+    "To concentrate is to give all your attention to something.", { ctx: "Students must concentrate during the exam.", word: "concentrate" }),
+
+  /* ===== STAGE 2 · FOUNDATION route (levels 1–2) ===== */
+  mc("F-R1", "reading", "r-detail", 1, "What do they buy at the souk?", ["Vegetables, fruit and fish", "Clothes and shoes", "Books and pens"],
+    "Scan for the verb “buy”: “We buy vegetables, fruit and fish.”", { text: "TF1" }),
+  tf("F-R2", "reading", "r-tf", 1, "They go to the souk on Saturdays.", "False", "The text says “Every Sunday”.", { text: "TF1" }),
+  mc("F-R3", "reading", "r-infer", 2, "Why does the mother talk to the sellers?", ["She wants a good price.", "She wants to learn English.", "She is angry with them."],
+    "The text says she “asks for a good price”.", { text: "TF1" }),
+  mc("F-R4", "reading", "r-detail", 1, "When does the team practise?", ["On Tuesdays and Thursdays", "Every Saturday", "On Sundays"],
+    "“The team practises on Tuesdays and Thursdays.” The Saturday match is every second week.", { text: "TF2" }),
+  mc("F-R5", "reading", "r-main", 2, "What is the text mainly about?", ["Karim's first months in a football club", "How to score a goal", "A new school in September"],
+    "The main idea covers the whole text: Karim joins a club, makes friends and scores a goal.", { text: "TF2" }),
+  mc("F-R6", "reading", "r-ref", 2, "In “his coach said he was the best new player”, who is “he”?", ["Karim", "The coach", "The team"],
+    "Look at the sentence before: Karim scored his first goal, so “he” is Karim.", { text: "TF2" }),
+
+  mc("F-U1", "language", "u-be", 1, "There ___ two books on the table.", ["are", "is", "be"],
+    "With a plural noun (two books) we use there are."),
+  mc("F-U2", "language", "u-present", 1, "She ___ like coffee. She prefers tea.", ["doesn't", "don't", "isn't"],
+    "Negative of the present simple with he/she/it: doesn't + base verb."),
+  cloze("F-U3", "language", "u-pcont", 1, "We are ___ a film at the moment. (watch)", ["watching"],
+    "Present continuous: am/is/are + verb-ing.", { hint: "watch" }),
+  mc("F-U4", "language", "u-compare", 1, "My bag is ___ than yours.", ["heavier", "more heavy", "heaviest"],
+    "Short adjectives take -er before than: heavier than (y → ier)."),
+  mc("F-U5", "language", "u-prep", 2, "We went to the market ___ Saturday morning.", ["on", "in", "at"],
+    "on + days of the week: on Saturday morning."),
+  mc("F-U6", "language", "u-quant", 2, "There isn't ___ sugar in my tea.", ["any", "some", "many"],
+    "In negative sentences we use any. “Sugar” is uncountable, so not many."),
+  mc("F-U7", "language", "u-past", 2, "Yesterday I ___ my friends in town.", ["met", "meeted", "meet"],
+    "Meet is an irregular verb: meet – met – met."),
+
+  mc("F-V1", "vocab", "v-context", 1, "What does “crowded” mean here?", ["full of people", "empty", "very clean"],
+    "“Crowded” means full of people.", { ctx: "The streets were crowded on Friday.", word: "crowded" }),
+  pairs("F-V2", "vocab", "v-pairs", 1, "Match each word with its meaning.",
+    [["borrow", "use for a short time, then give back"], ["generous", "happy to give a lot to others"], ["popular", "liked by many people"], ["trip", "a short journey"]],
+    "Learn each new word with a short meaning and one example sentence."),
+  mc("F-V3", "vocab", "v-context", 2, "What does “embarrassed” mean here?", ["ashamed and uncomfortable", "proud and happy", "very angry"],
+    "“Embarrassed” means ashamed and uncomfortable in front of other people.", { ctx: "She felt embarrassed when she forgot her lines.", word: "embarrassed" }),
+  cloze("F-V4", "vocab", "v-form", 2, "Ali is very kind. He is always ___ to his neighbours. (help)", ["helpful"],
+    "Help (verb) → helpful (adjective).", { hint: "help" }),
+
+  tap("F-W1", "writing", "w-cap", 1, "Tap the 4 words that need a capital letter.",
+    ["last", "sunday", "i", "visited", "my", "aunt", "in", "fes."], [0, 1, 2, 7], "Capitals: the first word, the pronoun I, days of the week and names of places."),
+  tap("F-W2", "writing", "w-spell", 1, "Tap the word that is spelled wrong.",
+    ["My", "freind", "lives", "near", "the", "school."], [1], "Remember: i before e, except after c … but friend is spelled f-r-i-e-n-d."),
+  mc("F-W3", "writing", "w-frag", 2, "Which one is NOT a complete sentence?", ["Waiting for the bus at the corner.", "The bus was late.", "We waited for ten minutes."],
+    "“Waiting for the bus at the corner” has no subject and no main verb."),
+  mc("F-W4", "writing", "w-punct", 2, "Which sentence is written correctly?", ["Where do you live?", "Where do you live.", "where do you live?"],
+    "A question starts with a capital letter and ends with a question mark."),
+  bank("F-W5", "writing", "w-sentence", 1, "I like to read books in the evening.", [],
+    "Basic order: subject + verb + object + place/time."),
+  typed("F-W6", "writing", "w-typed", 2, "Write one sentence about yesterday. Use the three words.", ["yesterday", "play", "friends"],
+    "Start with a capital letter, use a past verb (played) and end with a full stop.", { emoji: "⚽", min: 6 }),
+
+  bank("F-S1", "writing", "w-sentence", 1, "Where did you go last summer?", [],
+    "Questions: question word + did + subject + base verb. Time expressions go at the end."),
+  bank("F-S2", "writing", "w-sentence", 2, "Chefchaouen is smaller than Casablanca.", [],
+    "Comparison: be + adjective-er + than + the second thing."),
+
+  /* ===== STAGE 2 · CORE route (levels 2–3) ===== */
+  mc("C-R1", "reading", "r-main", 2, "What is the best title for the text?", ["A school garden that helps students and the canteen", "A new canteen for the region", "How to collect rainwater"],
+    "A good title covers the whole text: the garden, the students and the canteen.", { text: "TC" }),
+  mc("C-R2", "reading", "r-detail", 2, "How much food did the garden produce last spring?", ["More than 80 kilos", "About 8 kilos", "Exactly 80 kilos"],
+    "The text says “more than 80 kilos of vegetables”.", { text: "TC" }),
+  tf("C-R3", "reading", "r-tf", 2, "The garden is watered with tap water.", "False", "The text says they use “rainwater collected from the roof”.", { text: "TC" }),
+  mc("C-R4", "reading", "r-ref", 3, "In “Now they ask us when they can join”, “they” refers to …", ["students", "tomatoes", "the Green Club members"],
+    "“Many students thought the idea was silly … Now they ask us”: they = the students.", { text: "TC" }),
+  mc("C-R5", "reading", "r-vocab", 3, "In the text, “silly” means …", ["not sensible", "very expensive", "dangerous"],
+    "Students first doubted the idea, then wanted to join. Silly = not sensible.", { text: "TC" }),
+  mc("C-R6", "reading", "r-infer", 3, "What can we understand about the students’ attitude?", ["It changed from doubt to interest.", "They never liked the project.", "They prefer canteen food."],
+    "“At first … silly” and “Now they ask us when they can join” show a change.", { text: "TC" }),
+
+  mc("C-U1", "language", "u-prep", 2, "My school is ___ the post office and the bank.", ["between", "among", "behind of"],
+    "Between is used for two things; among for a group of more than two."),
+  mc("C-U2", "language", "u-quant", 2, "How ___ students are there in your class?", ["many", "much", "little"],
+    "“Students” is countable: how many."),
+  cloze("C-U3", "language", "u-past", 2, "Last night I ___ a long email to my cousin. (write)", ["wrote"],
+    "Write – wrote – written (irregular).", { hint: "write" }),
+  cloze("C-U4", "language", "u-past", 3, "While I ___ home, it started to rain. (walk)", ["was walking"],
+    "Use the past continuous for the longer action in progress: was walking.", { hint: "walk" }),
+  mc("C-U5", "language", "u-past", 3, "When I was a child, I ___ play football in the street until dark.", ["used to", "use to", "was used to"],
+    "Used to + base verb talks about past habits.", {}),
+  mc("C-U6", "language", "u-compare", 3, "This book is as interesting ___ the one I read last month.", ["as", "than", "like"],
+    "as + adjective + as is used to say two things are equal."),
+  mc("C-U7", "language", "u-cond", 3, "If it rains tomorrow, we ___ the trip.", ["will cancel", "would cancel", "cancelled"],
+    "First conditional: if + present simple, will + base verb."),
+
+  mc("C-V1", "vocab", "v-context", 2, "What does “tradition” mean here?", ["a custom passed down over many years", "a new idea", "a kind of shop"],
+    "A tradition is a custom passed down over many years.", { ctx: "Eating couscous on Friday is a family tradition.", word: "tradition" }),
+  pairs("C-V2", "vocab", "v-pairs", 2, "Match each word with its meaning.",
+    [["reduce", "make something smaller or less"], ["increase", "make something bigger or more"], ["prevent", "stop something from happening"], ["protect", "keep safe from harm"]],
+    "Opposites and word families help you remember words together."),
+  mc("C-V3", "vocab", "v-collo", 3, "Teenagers should ___ attention to their health.", ["pay", "make", "do"],
+    "Learn words in chunks: pay attention, make a decision, do homework."),
+  cloze("C-V4", "vocab", "v-form", 3, "We must find a ___ to this problem. (solve)", ["solution"],
+    "Solve (verb) → solution (noun). After “a” we need a noun.", { hint: "solve" }),
+
+  mc("C-W1", "writing", "w-runon", 3, "Which sentence is correct?", ["I was tired, so I went to bed early.", "I was tired, I went to bed early.", "I was tired so, I went to bed early."],
+    "Two full sentences cannot be joined by a comma alone. Use a linking word (so, and, but) or a full stop."),
+  mc("C-W2", "writing", "w-punct", 2, "Which sentence is written correctly?", ["I can't find my friend's book.", "I cant find my friends book.", "I can't find my friends' book's."],
+    "Use an apostrophe in contractions (can't) and for possession (friend's book)."),
+  mc("C-W3", "writing", "w-topic", 3, "Choose the best first sentence (topic sentence) for this paragraph.",
+    ["Exercise is very good for teenagers.", "I went to the gym yesterday.", "Some people like football."],
+    "A topic sentence states the main idea of the whole paragraph.",
+    { ctx: "… It keeps the heart healthy. It gives you more energy at school. It also helps you sleep better." }),
+  order("C-W4", "writing", "w-order", 3, "Tap the sentences in the best order to make a paragraph.",
+    ["Making a Moroccan salad is easy.", "First, wash the vegetables.", "Next, cut them into small pieces.", "Finally, add olive oil and serve."],
+    "A paragraph starts with the main idea, then steps in order (first, next, finally)."),
+  mc("C-W5", "writing", "w-link", 3, "I was very tired. ___, I finished my homework.", ["However", "Because", "For example"],
+    "However shows contrast: tired, but I finished anyway."),
+  typed("C-W6", "writing", "w-typed", 3, "Write one sentence that gives a reason. Use the three words.", ["because", "phone", "useful"],
+    "A reason sentence needs because + a full idea: “A phone is useful because …”.", { emoji: "📱", min: 7 }),
+
+  bank("C-S1", "writing", "w-sentence", 2, "There isn't any milk in the fridge.", [], "Negative with any: There isn't (aren't) + any + noun, then the place."),
+  bank("C-S2", "writing", "w-sentence", 3, "While I was walking home, it started to rain.", ["It started to rain while I was walking home."],
+    "Past continuous for the longer action, past simple for the short action."),
+
+  /* ===== STAGE 2 · EXTENSION route (levels 3–4) ===== */
+  mc("X-R1", "reading", "r-main", 3, "The writer’s main point is that …", ["the effect of phones depends on how they are managed", "phones should always be banned", "phones help every student learn"],
+    "The writer rejects a complete ban, praises a middle path and says it depends on trust and habits.", { text: "TX" }),
+  tf("X-R2", "reading", "r-tf", 3, "A study found that banning phones greatly improved the results of all students.", "False", "The text says results improved only slightly, mainly among weaker students.", { text: "TX" }),
+  tf("X-R3", "reading", "r-tf", 3, "Some schools let students use phones for particular tasks.", "True", "“They may be used for specific tasks when the teacher agrees.”", { text: "TX" }),
+  mc("X-R4", "reading", "r-ref", 4, "In “Whether this approach works …”, “this approach” refers to …", ["keeping phones in bags except for agreed tasks", "banning phones completely", "teaching students to translate"],
+    "The sentence before describes the middle path: phones in bags, used for tasks when the teacher agrees.", { text: "TX" }),
+  mc("X-R5", "reading", "r-vocab", 4, "A “middle path” is …", ["a compromise between two extremes", "a shorter way to school", "a rule for weaker students"],
+    "The schools choose something between a total ban and total freedom.", { text: "TX" }),
+  mc("X-R6", "reading", "r-infer", 4, "The writer would probably agree that …", ["rules work best when students think they are fair", "teachers should check phones every minute", "nobody follows rules at school"],
+    "The last sentence says students follow fair rules even when nobody is watching.", { text: "TX" }),
+
+  mc("X-U1", "language", "u-rel", 3, "The girl ___ won the competition is my cousin.", ["who", "which", "whose"],
+    "Who is used for people, which for things, whose for possession."),
+  mc("X-U2", "language", "u-compare", 3, "Of all my friends, Yassine is ___ student.", ["the most hard-working", "more hard-working", "most hard-working"],
+    "Long adjectives: the most + adjective for the top of a group."),
+  mc("X-U3", "language", "u-quant", 3, "There are ___ people at the café today; it's almost empty.", ["few", "a few", "much"],
+    "Few = almost none (negative). A few = some (positive)."),
+  cloze("X-U4", "language", "u-perfect", 4, "I ___ English for six years, and I still enjoy it. (study)", ["have studied", "have been studying"],
+    "For + a period up to now → present perfect. (Bridge to 2nd Bac.)", { hint: "study", bridge: true }),
+  mc("X-U5", "language", "u-passive", 4, "Mint tea ___ at weddings and other celebrations in Morocco.", ["is served", "serves", "is serving"],
+    "The tea receives the action: passive = be + past participle. (Bridge to 2nd Bac.)", { bridge: true }),
+  mc("X-U6", "language", "u-cond2", 4, "If I had more free time, I ___ volunteer at the shelter.", ["would", "will", "would have"],
+    "Imaginary present: if + past simple, would + base verb. (Bridge to 2nd Bac.)", { bridge: true }),
+  mc("X-U7", "language", "u-reported", 4, "“I am tired,” said Samir. → Samir said that he ___ tired.", ["was", "is", "has been"],
+    "Reported speech moves the tense one step back: am → was. (Bridge to 2nd Bac.)", { bridge: true }),
+
+  mc("X-V1", "vocab", "v-context", 3, "What does “obstacle” mean here?", ["something that makes progress difficult", "a kind of help", "a final result"],
+    "An obstacle blocks or slows your progress.", { ctx: "Poverty is a major obstacle to education.", word: "obstacle" }),
+  pairs("X-V2", "vocab", "v-pairs", 4, "Match each word with its meaning.",
+    [["preserve", "protect and keep in good condition"], ["fundamental", "basic and very important"], ["highlight", "draw attention to"], ["addicted", "unable to stop doing something"]],
+    "Academic words appear again and again in reading texts: learn them with an example."),
+  mc("X-V3", "vocab", "v-collo", 4, "Many young people have ___ up smoking after learning about the risks.", ["given", "put", "taken"],
+    "Phrasal verb: give up = stop doing something. (take up = start; put up = fix to a wall.)"),
+  cloze("X-V4", "vocab", "v-form", 4, "Everyone has the right to be treated ___, without discrimination. (equal)", ["equally"],
+    "To describe how someone is treated we need an adverb: equal → equally.", { hint: "equal" }),
+
+  tap("X-W1", "writing", "w-edit", 4, "Tap the 3 mistakes in this text.",
+    ["my", "brother", "dont", "like", "vegetables,", "but", "he", "eats", "alot", "of", "fruit."], [0, 2, 8],
+    "Check capital letters (My), apostrophes (don't) and spelling (a lot is two words)."),
+  mc("X-W2", "writing", "w-combine", 4, "Which sentence combines these ideas best? “The film was long. We enjoyed it.”",
+    ["Although the film was long, we enjoyed it.", "The film was long, we enjoyed it.", "Although the film was long we enjoyed it, but."],
+    "Although + clause, + main clause joins a contrast correctly."),
+  order("X-W3", "writing", "w-order", 4, "Tap the sentences in the best order to make a paragraph.",
+    ["Social media has changed the way teenagers communicate.", "On the one hand, it helps them stay in touch with friends.", "On the other hand, it can waste time and reduce sleep.", "In conclusion, teenagers should use it carefully."],
+    "Main idea → two sides (on the one hand / on the other hand) → conclusion."),
+  mc("X-W4", "writing", "w-topic", 4, "Choose the best concluding sentence.", ["In conclusion, recycling is simple and everyone can help.", "Plastic bottles are in the bin.", "My teacher likes recycling."],
+    "A concluding sentence repeats the main idea in a new way.",
+    { ctx: "Recycling saves energy. It reduces waste in our streets. It also creates jobs in our cities. …" }),
+  typed("X-W5", "writing", "w-typed", 4, "Write one sentence with “although”.", ["although"],
+    "Although + clause, + main clause. Remember the comma after the first part.", { emoji: "✍️", min: 8, comma: true }),
+  bank("X-S1", "writing", "w-sentence", 4, "The girl who won the competition is my cousin.", [],
+    "Put who right after the noun it describes. (Bridge to 2nd Bac.)"),
+  bank("X-S2", "writing", "w-sentence", 3, "We are going to visit our grandparents in Fez next week.", ["Next week we are going to visit our grandparents in Fez."],
+    "Plans: am/is/are + going to + base verb; the time expression goes at the end or the start."),
+  /* ===== LISTENING · one short TED talk (see LISTEN_MEDIA) ===== */
+  mc("L1", "listening", "l-detail", 1, "In one of his challenges, what did Matt Cutts do every day for a month?", ["He took a picture.", "He learned a song.", "He cooked a new meal."],
+    "Listen for what he did every day in one of the 30-day challenges.", { listen: true }),
+  mc("L2", "listening", "l-gist", 2, "What is the talk mainly about?", ["Trying something new for 30 days", "How to build a computer", "How to climb mountains"],
+    "Gist = the main topic of the whole talk.", { listen: true }),
+  mc("L3", "listening", "l-detail", 3, "What kind of book did he write in one month?", ["A novel", "A cookbook", "A guide for computer scientists"],
+    "Listen for the specific information about the book.", { listen: true }),
+  mc("L4", "listening", "l-infer", 4, "What does the speaker suggest about doing something new every day?", ["It makes time feel more memorable.", "It makes time pass faster.", "It is too difficult for most people."],
+    "Inference: the speaker explains how the days felt when he did something new.", { listen: true })
+];
+
+/* Routing tables: which items each route receives, in order */
+const STAGE1 = ["YN1", "S1-U1", "S1-U2", "S1-R1", "S1-R2", "S1-W1", "YN2", "S1-U3", "S1-U4", "S1-W2", "S1-V1", "S1-U5"];
+const ROUTES = {
+  F: { name: "Foundation", items: ["F-R1", "F-R2", "F-R3", "F-R4", "F-R5", "F-R6", "F-U1", "F-U2", "F-U3", "F-U4", "F-U5", "F-U6", "F-U7", "F-V1", "F-V2", "F-V3", "F-V4", "F-W1", "F-W2", "F-W3", "F-W4", "F-W5", "F-W6", "F-S1", "F-S2"] },
+  C: { name: "Core", items: ["C-R1", "C-R2", "C-R3", "C-R4", "C-R5", "C-R6", "C-U1", "C-U2", "C-U3", "C-U4", "C-U5", "C-U6", "C-U7", "C-V1", "C-V2", "C-V3", "C-V4", "C-W1", "C-W2", "C-W3", "C-W4", "C-W5", "C-W6", "C-S1", "C-S2"] },
+  X: { name: "Extension", items: ["X-R1", "X-R2", "X-R3", "X-R4", "X-R5", "X-R6", "X-U1", "X-U2", "X-U3", "X-U4", "X-U5", "X-U6", "X-U7", "X-V1", "X-V2", "X-V3", "X-V4", "C-W1", "X-W1", "C-W3", "X-W2", "X-W3", "X-W4", "X-W5", "X-S1", "X-S2"] }
+};
+const LISTENING = ["L1", "L2", "L3", "L4"];
+
+/* Listening source. Priority: your own audio file (audio/ted.mp3 or .m4a/.ogg/.wav) > TED's official player (needs internet).
+   Talk: Matt Cutts, "Try something new for 30 days" (TED2011, 3 min 10 s). TED talks are shared under CC BY-NC-ND 4.0:
+   we embed the unchanged talk and credit it. Questions were written from published summaries: please watch the talk once and confirm them. */
+const LISTEN_MEDIA = {
+  audio: "ted",
+  embed: "https://embed.ted.com/talks/matt_cutts_try_something_new_for_30_days",
+  page: "https://www.ted.com/talks/matt_cutts_try_something_new_for_30_days",
+  title: "Matt Cutts: Try something new for 30 days",
+  credit: "TED2011 · CC BY-NC-ND 4.0 · ted.com",
+  length: "3 min 10 s"
+};
+
+/* ---------- self-assessment ---------- */
+const SELF = [
+  { skill: "reading", icon: "📖", q: "I can read a short article and understand the main idea." },
+  { skill: "listening", icon: "🎧", q: "I can follow a short talk or conversation in English." },
+  { skill: "language", icon: "🔤", q: "I can use English grammar correctly when I write." },
+  { skill: "vocab", icon: "💬", q: "I know enough words to talk about school, health, media and the environment." },
+  { skill: "writing", icon: "✍️", q: "I can write a clear paragraph with an opinion and reasons." }
+];
+const SELF_LEVELS = ["Not yet", "With help", "Mostly", "Easily"];
+
+/* ---------- skills ---------- */
+const SKILLS = {
+  reading: { name: "Reading", icon: "📖", weight: 0.375 },
+  language: { name: "Grammar and use of English", icon: "🔤", weight: 0.22 },
+  vocab: { name: "Vocabulary", icon: "💬", weight: 0.155 },
+  writing: { name: "Writing skills (sentences)", icon: "✏️", weight: 0.10 },
+  paragraph: { name: "Paragraph writing", icon: "✍️", weight: 0.15 },
+  listening: { name: "Listening", icon: "🎧", weight: 0.10 }
+};
+
+/* ---------- focus areas: what to work on, and one concrete thing to try ---------- */
+const FOCUS = {
+  "r-detail": { title: "Finding specific details", tip: "Underline the key words in the question (names, dates, numbers), scan the text for them, then read the whole sentence around them.", try: "Take any short article. Write three questions about details and answer them with the exact line number." },
+  "r-main": { title: "Finding the main idea", tip: "The main idea covers the WHOLE text. Ask: what are all the sentences about? Reject answers that are too small or too big.", try: "After you read a text, write a title of 4–6 words. Compare with a friend." },
+  "r-infer": { title: "Reading between the lines", tip: "The answer is not written directly. Use clues like “still”, “yet”, “however”, and choose what the text supports, never new information.", try: "For each paragraph, finish this sentence: “The writer thinks … because the text says …”." },
+  "r-ref": { title: "Pronoun reference", tip: "Look at the noun BEFORE the pronoun (he, they, it, this). Put your answer in place of the pronoun and check that the sentence still makes sense.", try: "Circle ten pronouns in a text and draw an arrow to the noun each one replaces." },
+  "r-vocab": { title: "Guessing meaning from context", tip: "Read the words around the new word. Decide if it is a noun, a verb or an adjective. Then test your guess in the sentence.", try: "Choose three new words from a text. Guess the meaning first, then check in a dictionary." },
+  "r-tf": { title: "True / False / Not in the text", tip: "False means the text says the opposite. Not in the text means the text does not say it at all. Find the exact line before you answer.", try: "Write two True, two False and two Not-in-text statements about a text, and swap with a friend." },
+  "u-present": { title: "Present simple", tip: "Add -s/-es with he/she/it. Use do/does for questions and don't/doesn't for negatives, followed by the base verb.", try: "Write 6 sentences about your family’s daily routine (3 positive, 3 negative)." },
+  "u-pcont": { title: "Present continuous", tip: "am/is/are + verb-ing for actions happening now (look!, now, at the moment).", try: "Look around you and write 5 sentences: “My friend is … , the teacher is …”." },
+  "u-be": { title: "There is / there are", tip: "There is + singular or uncountable. There are + plural.", try: "Describe your classroom with 6 sentences using there is/there are." },
+  "u-past": { title: "Past tenses", tip: "Finished time (yesterday, last year) → past simple (did/didn’t + base verb). An action in progress when something happened → past continuous. Past habits → used to.", try: "Write a short story of 6 sentences: “Last weekend, I … While I was …, it …”." },
+  "u-compare": { title: "Comparatives and superlatives", tip: "Short adjectives: faster than, the fastest. Long adjectives: more interesting than, the most interesting. Equality: as … as.", try: "Compare three cities or three phones in 6 sentences." },
+  "u-prep": { title: "Prepositions of time and place", tip: "on + days/dates, in + months/years, at + clock times. Learn fixed phrases as chunks.", try: "Make a mini-table: on / in / at with 4 examples each from your timetable." },
+  "u-rel": { title: "Relative pronouns", tip: "who = people, which = things, whose = possession, where = places.", try: "Join 5 pairs of sentences with who or which." },
+  "u-quant": { title: "Quantifiers", tip: "Countable: many, a few, few. Uncountable: much, a little, little. Questions and negatives: any. Positive: some, a lot of.", try: "Write what is in your fridge using some, any, a lot of, a few, a little." },
+  "u-cond": { title: "First conditional", tip: "If + present simple, will + base verb, for real future situations.", try: "Write 5 sentences starting “If it rains tomorrow, I will …”." },
+  "u-perfect": { title: "Present perfect (bridge to 2BAC)", tip: "have/has + past participle with for, since, already, yet, ever.", try: "Write 5 sentences about things you have done this year." },
+  "u-passive": { title: "Passive voice (bridge to 2BAC)", tip: "be + past participle: tea is served; the museum was built.", try: "Rewrite 5 active sentences in the passive." },
+  "u-cond2": { title: "Second conditional (bridge to 2BAC)", tip: "If + past simple, would + base verb for imaginary situations.", try: "Finish: “If I were the headteacher, I would …” five times." },
+  "u-reported": { title: "Reported speech (bridge to 2BAC)", tip: "Move the tense one step back: am → was, will → would.", try: "Report five things a friend told you today." },
+  "v-word": { title: "Word knowledge (range)", tip: "Learn words in families and by topic. Test yourself with word lists you copy from texts.", try: "Keep a vocabulary notebook: 5 new words a week, each with an example sentence." },
+  "v-context": { title: "Vocabulary meaning in context", tip: "Use the sentence around the word to decide the meaning before you choose.", try: "Read a text and underline 5 words you don’t know; guess, then check." },
+  "v-pairs": { title: "Matching words and meanings", tip: "Learn a word together with a short definition and an example.", try: "Make 8 flashcards with the word on one side and a meaning on the other." },
+  "v-form": { title: "Word formation", tip: "Decide the part of speech needed (noun, adjective, adverb), then add the right ending: -tion, -al, -ful, -ly.", try: "Choose 6 verbs and write the noun, adjective and adverb for each." },
+  "v-collo": { title: "Collocations and phrasal verbs", tip: "Learn words in chunks: pay attention, give up, take part.", try: "Collect 6 collocations from a text and write a sentence with each." },
+  "w-cap": { title: "Capital letters", tip: "Capital letter for: the first word, I, names of people and places, days and months.", try: "Copy a paragraph in lower case and ask a friend to add the capitals." },
+  "w-spell": { title: "Spelling", tip: "Keep a list of your own spelling mistakes. Say the word in syllables: fri-end.", try: "Write the 10 words you spell wrong most, and test yourself every day." },
+  "w-frag": { title: "Complete sentences (fragments)", tip: "A sentence needs a subject and a verb and a full idea. “Because it was late.” is a fragment.", try: "Find 5 fragments in a text and turn them into complete sentences." },
+  "w-runon": { title: "Run-on sentences and commas", tip: "Do not join two sentences with only a comma. Use a full stop or a linking word (and, but, so).", try: "Write 6 long sentences using and / but / so, with correct commas." },
+  "w-punct": { title: "Punctuation and apostrophes", tip: "Questions end with ?, contractions use an apostrophe (can't), possession too (Sara's book).", try: "Rewrite 5 sentences adding apostrophes and question marks." },
+  "w-sentence": { title: "Sentence structure (word order)", tip: "Subject + verb + object + place + time. Say the sentence quietly before you build it.", try: "Write 6 sentences following the order: who + what + where + when." },
+  "w-typed": { title: "Writing your own sentences", tip: "Check: capital letter, a verb, a full idea, a full stop. Then re-read once.", try: "Write one sentence each day using three new words." },
+  "w-topic": { title: "Topic sentences", tip: "The first sentence of a paragraph states the main idea of the whole paragraph; the last one can conclude.", try: "Write a topic sentence and three supporting sentences about your school." },
+  "w-order": { title: "Organising a paragraph", tip: "Main idea first, then details in a logical order (first, next, finally), then a conclusion.", try: "Cut a paragraph into sentences, mix them, and put them back in order." },
+  "w-link": { title: "Linking words", tip: "However / but = contrast. Because = reason. So / therefore = result. For example = example.", try: "Write 3 pairs of sentences joined with however, because and so." },
+  "w-edit": { title: "Editing your own writing", tip: "Check capitals, apostrophes, spelling and verbs, one type of mistake at a time.", try: "Reread an old paragraph and correct one type of mistake each time." },
+  "w-combine": { title: "Combining sentences", tip: "Use although, because, while, who, which to join ideas into one clear sentence.", try: "Join 5 pairs of short sentences using although, because or who." },
+  "p-task": { title: "Paragraph: answering the task", tip: "State your opinion in the first sentence, then give two reasons with examples. Write 60–90 words.", try: "Plan with: Opinion – Reason 1 + example – Reason 2 + example – Conclusion." },
+  "p-org": { title: "Paragraph: organising ideas", tip: "Use linking words (First, Second, For example, However, In conclusion) and end with a concluding sentence.", try: "Highlight the linking words in a model paragraph, then use five of them yourself." },
+  "p-mech": { title: "Paragraph: capitals and punctuation", tip: "Start each sentence with a capital letter, end with a full stop, write I with a capital and add apostrophes.", try: "Proofread your paragraph once only for capitals and full stops." },
+  "p-gram": { title: "Paragraph: grammar accuracy", tip: "Re-read: he/she/it + -s, plural nouns (people, children), modal + base verb.", try: "Correct one type of mistake at a time in your last paragraph." },
+  "p-vocab": { title: "Paragraph: vocabulary range", tip: "Replace repeated words like good, bad and thing with precise words (useful, harmful, distract, improve).", try: "Rewrite your paragraph replacing 5 simple words with more precise ones." },
+  "l-detail": { title: "Listening for details", tip: "Before you listen, read the question and predict what kind of information you need (number, time, place).", try: "Listen to a one-minute clip and write down every number and name you hear." },
+  "l-gist": { title: "Listening for the main topic", tip: "Do not try to understand every word. Listen for the topic and the speakers’ purpose.", try: "Listen once and write one sentence: “They are talking about …”." },
+  "l-infer": { title: "Listening for opinions", tip: "Listen to the speaker’s tone and examples; the opinion is often not said directly.", try: "After a short talk, write what the speaker thinks and one reason." }
+};
+
+/* ---------- CEFR-style bands (assumed boundaries, see Engine) ---------- */
+const BANDS = [
+  { name: "Below A2", desc: "Basic structures and words are not yet secure. Needs structured revision of Common Core and 1st Bac content." },
+  { name: "A2", desc: "Understands short, simple texts and uses basic grammar. Needs regular support to reach the 2nd Bac level." },
+  { name: "A2+", desc: "Handles familiar topics but makes many errors with the structures needed in 2nd Bac. Needs steady practice." },
+  { name: "B1", desc: "Follows the main points of familiar texts and writes simple connected texts. Close to the level expected in 2nd Bac." },
+  { name: "B1+", desc: "Comfortable with 1st Bac content and starting to cope with 2nd Bac texts. Ready for exam-style practice." }
+];
+const WRITING_PROMPT = "Some people think that students should be allowed to use their phones in class. What is your opinion? Write a paragraph of 60–90 words. Give your opinion and at least two reasons.";
+
+/* The teacher rubric for the paragraph (each criterion 0–4) */
+const RUBRIC = [
+  ["task", "Task and ideas", "p-task"],
+  ["org", "Organisation and linking words", "p-org"],
+  ["mech", "Capitals and punctuation", "p-mech"],
+  ["gram", "Grammar accuracy", "p-gram"],
+  ["vocab", "Vocabulary range", "p-vocab"]
+];
+
+/* ==========================================================================
+   ENGINE · scoring, routing, level estimate, focus areas, item analysis, share codes.
+   Level estimate = maximum-likelihood ability (θ) on one scale, from item difficulties that the
+   authors assigned from CEFR targets (levels 1–4). These are NOT calibrated on student data:
+   the report always says "estimated" and shows how sure the estimate is.
+   ========================================================================== */
+const Engine = (function () {
+  "use strict";
+
+  const B = { 1: -1.1, 2: -0.3, 3: 0.5, 4: 1.4 };        // item difficulty by level
+  const CUTS = [-1.0, -0.15, 0.65, 1.55];              // θ needed for A2, A2+, B1, B1+
+  const SLOPE = 1.2;
+  const BY_ID = {}; ITEMS.forEach((it) => { BY_ID[it.id] = it; });
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+  const norm = (s) => String(s == null ? "" : s).toLowerCase().replace(/[.,?!;:“”"’']/g, "").replace(/\s+/g, " ").trim();
+  const isSkip = (a) => a === undefined || a === null || a === -1;
+
+  /* ---------- scoring one answer: returns a fraction 0..1 ---------- */
+  function typedScore(it, text) {
+    const t = String(text || "").trim();
+    if (!t) return 0;
+    const words = (t.match(/[A-Za-z’']+/g) || []).length;
+    let s = 0;
+    if (/^[A-Z“"]/.test(t)) s += 0.2;
+    if (/[.!?]["”]?$/.test(t)) s += 0.2;
+    if (words >= (it.min || 5)) s += 0.2;
+    const lower = t.toLowerCase();
+    const used = it.cues.filter((c) => new RegExp("\\b" + c.slice(0, Math.max(3, c.length - 1)) + "\\w*", "i").test(lower)).length;
+    s += 0.3 * (used / it.cues.length);
+    let bonus = 0.1;
+    if (it.comma) { if (/^although[^,]{3,},/i.test(t) || /,\s*although/i.test(t) || /\w\s+although\s/i.test(t)) bonus = 0.1; else bonus = 0; }
+    GRAMMAR_PATTERNS.forEach(([re]) => { re.lastIndex = 0; if (re.test(t)) bonus = 0; });
+    return clamp(s + bonus, 0, 1);
+  }
+
+  function scoreAnswer(it, a) {
+    if (isSkip(a)) return 0;
+    switch (it.type) {
+      case "mc": return a === 0 ? 1 : 0;
+      case "cloze": return it.ok.some((o) => norm(o) === norm(a)) ? 1 : 0;
+      case "wordbank": return typeof a === "string" && it.ok.some((o) => norm(o) === norm(a)) ? 1 : 0;
+      case "tap": {
+        const S = new Set(a), T = new Set(it.targets);
+        let hits = 0, fa = 0; S.forEach((x) => { if (T.has(x)) hits++; else fa++; });
+        return clamp((hits - 0.5 * fa) / T.size, 0, 1);
+      }
+      case "order": {
+        if (!Array.isArray(a) || a.length !== it.lines.length) return 0;
+        let ok = 0; for (let i = 0; i < a.length - 1; i++) if (a[i + 1] === a[i] + 1) ok++;
+        return a.every((v, i) => v === i) ? 1 : ok / (a.length - 1) * 0.6;
+      }
+      case "pairs": return Array.isArray(a) ? a.filter((v, i) => v === i).length / it.pairs.length : 0;
+      case "typed": return typedScore(it, a);
+      default: return 0;
+    }
+  }
+  const guessOf = (it) => ({ mc: 1 / (it.o ? it.o.length : 3), wordbank: 0.03, cloze: 0.02, tap: 0.04, order: 0.05, pairs: 0.1, typed: 0 })[it.type] || 0;
+
+  /* ---------- flatten answers into responses (yes/no pages give one response per word) ---------- */
+  function responses(session, only) {
+    const out = [];
+    let fake = 0, fakeYes = 0;
+    (only || session.seq).forEach((id) => {
+      const it = BY_ID[id]; if (!it || it.type !== "yesno") return;
+      const a = session.answers[id]; if (!Array.isArray(a)) return;
+      it.words.forEach((w, i) => { if (w.fake) { fake++; if (a[i]) fakeYes++; } });
+    });
+    const f = fake ? fakeYes / fake : 0;
+    const credit = clamp(1 - 1.3 * f, 0, 1);
+    (only || session.seq).forEach((id) => {
+      const it = BY_ID[id]; if (!it) return;
+      const a = session.answers[id];
+      if (it.type === "yesno") {
+        if (!Array.isArray(a)) return;
+        it.words.forEach((w, i) => { if (!w.fake) out.push({ id: id + ":" + w.w, item: it, tag: "v-word", skill: "vocab", level: w.level, score: a[i] ? credit : 0, c: 0, skipped: false, word: w.w, known: !!a[i] }); });
+        return;
+      }
+      const skipped = isSkip(a);
+      if (a === undefined) return;                    // never reached
+      out.push({ id, item: it, tag: it.tag, skill: it.skill, level: it.level, score: scoreAnswer(it, a), c: skipped ? 0 : guessOf(it), skipped, bridge: !!it.bridge });
+    });
+    return out;
+  }
+
+  /* ---------- ability estimate ---------- */
+  function estimate(rs) {
+    if (!rs.length) return { theta: 0, se: 9, n: 0 };
+    let best = -9, bt = 0;
+    for (let t = -3.5; t <= 3.5001; t += 0.05) {
+      let ll = -0.5 * (t / 1.5) * (t / 1.5);           // weak prior N(0, 1.5)
+      rs.forEach((r) => {
+        const p = r.c + (1 - r.c) / (1 + Math.exp(-SLOPE * (t - B[r.level])));
+        const pp = clamp(p, 1e-4, 1 - 1e-4);
+        ll += r.score * Math.log(pp) + (1 - r.score) * Math.log(1 - pp);
+      });
+      if (ll > best) { best = ll; bt = t; }
+    }
+    let info = 1 / (1.5 * 1.5);
+    rs.forEach((r) => {
+      const l = 1 / (1 + Math.exp(-SLOPE * (bt - B[r.level])));
+      const p = r.c + (1 - r.c) * l, dp = (1 - r.c) * SLOPE * l * (1 - l);
+      info += dp * dp / Math.max(1e-4, p * (1 - p));
+    });
+    return { theta: bt, se: 1 / Math.sqrt(info), n: rs.length };
+  }
+  const bandIndex = (theta) => CUTS.filter((c) => theta >= c).length;       // 0 = Below A2 … 4 = B1+
+  const bandName = (theta) => BANDS[bandIndex(theta)].name;
+  const sureness = (se) => (se < 0.42 ? "solid" : se < 0.62 ? "fair" : "rough");
+
+  /* ---------- routing after Stage 1 ---------- */
+  function route(session) {
+    const e = estimate(responses(session, STAGE1));
+    const r = e.theta < -0.45 ? "F" : e.theta > 0.55 ? "X" : "C";
+    return { route: r, theta: e.theta };
+  }
+
+  /* ---------- paragraph (writing) ---------- */
+  const GRAMMAR_PATTERNS = [
+    [/\b(he|she|it) (don't|dont)\b/gi, "After he/she/it use “doesn't”."],
+    [/\b(he|she|it|everyone|everybody|nobody) (have|do|are|go|like|think|use|need|want|make|help|affect|waste)\b/gi, "With he/she/it the verb takes -s (has, does, goes, likes …)."],
+    [/\b(peoples|childrens|mens|womens|informations|advices|furnitures|homeworks)\b/gi, "Irregular or uncountable noun: people, children, information, advice … (no extra -s)."],
+    [/\bmore (better|easier|faster|cheaper|bigger|worse|happier)\b/gi, "Do not use “more” before a short comparative: better, easier …"],
+    [/\b(am|is|are) agree\b/gi, "Say “I agree” (no “am”)."],
+    [/\b(can|must|should|will|may|might|could|would) to \w+/gi, "After a modal use the base verb without “to”."],
+    [/\bmuch (students|people|phones|friends|books|teachers)\b|\bmany (information|homework|advice|money)\b/gi, "Use “many” with plural nouns and “much” with uncountable nouns."],
+    [/\b(people|students|children|teachers|phones|friends) (is|was|has|does)\b/gi, "Plural subject: use are/were/have/do."],
+    [/\b(don't|doesn't|didn't) (likes|goes|uses|has|helps|wants)\b/gi, "After don't/doesn't/didn't use the base verb."],
+    [/\bin my opinion,? i (think|believe)\b/gi, "Use only one: “In my opinion, …” or “I think …”."]
+  ];
+  const CONNECTORS = ["first", "firstly", "second", "secondly", "third", "moreover", "in addition", "furthermore", "besides", "also", "however", "on the other hand", "for example", "for instance", "because", "since", "as a result", "therefore", "so", "but", "although", "while", "finally"];
+  const CONCLUSION = /\b(in conclusion|to conclude|to sum up|all in all|overall|in short)\b/i;
+  const OPINION = /\b(in my opinion|i think|i believe|i agree|i disagree|i don'?t think|i do not think|as far as i am concerned|from my point of view|i feel)\b/i;
+  const REASON = /\b(because|first(ly)?|second(ly)?|for example|for instance|one reason|another reason|since|as a result|also|moreover)\b/gi;
+  const TOPIC = /\b(phone|phones|mobile|class|classroom|school|student|students|learn|learning|teacher|teachers|lesson|lessons|study|education|homework)\b/i;
+  const countWords = (t) => { const m = (t || "").trim().match(/[A-Za-z’']+/g); return m ? m.length : 0; };
+
+  function analyseParagraph(text) {
+    const words = countWords(text), lower = (text || "").toLowerCase(), issues = [];
+    const res = { words, scores: { task: 0, org: 0, mech: 0, gram: 0, vocab: 0 }, issues, connectors: [], hasConclusion: false, hasOpinion: false };
+    if (words < 10) { res.tooShort = true; return res; }
+    const lenPts = words >= 60 ? 2 : words >= 35 ? 1 : 0;
+    res.hasOpinion = OPINION.test(text);
+    const reasons = new Set((lower.match(REASON) || []).map((s) => s.trim())).size;
+    let task = lenPts + (res.hasOpinion ? 1 : 0) + (reasons >= 2 ? 1 : 0);
+    if (!TOPIC.test(text)) task = Math.min(task, 1);
+    res.scores.task = clamp(task, 0, 4);
+    const found = CONNECTORS.filter((c) => new RegExp("\\b" + c + "\\b", "i").test(text));
+    res.connectors = found; res.hasConclusion = CONCLUSION.test(text);
+    res.scores.org = clamp(Math.min(found.length, 3) + (res.hasConclusion ? 1 : 0), 0, 4);
+    const sentences = text.trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+    let mech = 4;
+    const noCap = sentences.filter((s) => /^[a-z]/.test(s.trim())).length;
+    if (noCap) { mech -= Math.min(2, noCap); issues.push({ cat: "mech", msg: noCap + " sentence" + (noCap > 1 ? "s do" : " does") + " not start with a capital letter." }); }
+    if (!/[.!?]["”)]?\s*$/.test(text.trim())) { mech -= 1; issues.push({ cat: "mech", msg: "The paragraph does not end with a full stop." }); }
+    if (/(^|[^A-Za-z’'])i([^A-Za-z’']|$)/.test(text)) { mech -= 1; issues.push({ cat: "mech", msg: "Write “I” with a capital letter." }); }
+    const apos = text.match(/\b(dont|doesnt|cant|wont|isnt|arent|didnt|im|ive)\b/gi) || [];
+    if (apos.length) { mech -= 1; issues.push({ cat: "mech", msg: "Apostrophe missing: " + Array.from(new Set(apos.map((a) => a.toLowerCase()))).join(", ") + "." }); }
+    res.scores.mech = clamp(mech, 0, 4);
+    let errs = 0;
+    GRAMMAR_PATTERNS.forEach(([re, msg]) => { const m = text.match(re); if (m) { errs += m.length; issues.push({ cat: "gram", msg, ex: m[0] }); } });
+    let gram = errs === 0 ? 4 : errs === 1 ? 3 : errs === 2 ? 2 : errs <= 4 ? 1 : 0;
+    if (words < 25) gram = Math.min(gram, 2); else if (words < 40) gram = Math.min(gram, 3);
+    res.scores.gram = gram; res.errs = errs;
+    const uniq = new Set(lower.match(/[a-z]+/g) || []);
+    const longW = Array.from(uniq).filter((w) => w.length >= 7).length;
+    let vocab = longW >= 8 ? 4 : longW >= 5 ? 3 : longW >= 3 ? 2 : longW >= 1 ? 1 : 0;
+    if (words < 25) vocab = Math.min(vocab, 2);
+    res.scores.vocab = vocab; res.longWords = longW;
+    return res;
+  }
+  const paragraphTheta = (total) => -2.2 + (total / 20) * 3.9;
+
+  /* ---------- the full analysis of one finished session ---------- */
+  function analyse(session) {
+    const rs = responses(session);
+    const out = { responses: rs, skills: {}, route: session.route };
+    ["reading", "language", "vocab", "writing", "listening"].forEach((sk) => {
+      const part = rs.filter((r) => r.skill === sk);
+      if (!part.length || (sk === "listening" && part.every((r) => r.skipped && false))) return;
+      const e = estimate(part);
+      out.skills[sk] = { theta: e.theta, se: e.se, n: e.n, band: bandName(e.theta), bandIdx: bandIndex(e.theta),
+        correct: part.reduce((s, r) => s + r.score, 0), total: part.length };
+    });
+    const para = analyseParagraph((session.para && session.para.text) || "");
+    const sc = Object.assign({}, para.scores, session.wOverride || {});
+    const total = RUBRIC.reduce((s, c) => s + (sc[c[0]] || 0), 0);
+    const pt = paragraphTheta(total);
+    out.paragraph = { analysis: para, scores: sc, total, theta: pt, se: 0.6, band: bandName(pt), bandIdx: bandIndex(pt), overridden: !!session.wOverride };
+    out.skills.paragraph = { theta: pt, se: 0.6, n: 1, band: out.paragraph.band, bandIdx: out.paragraph.bandIdx, correct: total, total: 20 };
+
+    let num = 0, den = 0, v = 0;
+    Object.keys(out.skills).forEach((k) => { const w = SKILLS[k].weight; num += w * out.skills[k].theta; den += w; v += w * w * out.skills[k].se * out.skills[k].se; });
+    out.theta = num / den; out.se = Math.sqrt(v) / den;
+    out.bandIdx = bandIndex(out.theta); out.band = BANDS[out.bandIdx]; out.sureness = sureness(out.se);
+    out.range = [BANDS[bandIndex(out.theta - out.se)].name, BANDS[bandIndex(out.theta + out.se)].name];
+
+    /* focus areas: items you could reasonably do, that you missed (easier misses count more) */
+    const theta = out.theta, tagLoss = {}, tagN = {}, tagMiss = {};
+    rs.forEach((r) => {
+      if (r.tag === "v-word") return;
+      tagN[r.tag] = (tagN[r.tag] || 0) + 1;
+      const miss = 1 - r.score;
+      if (miss <= 0.05) return;
+      if (B[r.level] > theta + 0.9) return;                              // too hard to count
+      tagLoss[r.tag] = (tagLoss[r.tag] || 0) + miss * (1 + Math.max(0, theta - B[r.level]));
+      tagMiss[r.tag] = (tagMiss[r.tag] || 0) + miss;
+    });
+    RUBRIC.forEach(([k, , tag]) => { if (sc[k] <= 2 && !para.tooShort) { tagLoss[tag] = (4 - sc[k]) * 0.9; tagMiss[tag] = 4 - sc[k]; tagN[tag] = 4; } });
+    if (para.tooShort) { tagLoss["p-task"] = 3; tagMiss["p-task"] = 3; tagN["p-task"] = 4; }
+    const ranked = Object.keys(tagLoss).filter((t) => tagMiss[t] >= 0.5).sort((a, b) => tagLoss[b] - tagLoss[a]);
+    out.focus = ranked.slice(0, 3).map((t) => ({ tag: t, miss: tagMiss[t], n: tagN[t], para: /^p-/.test(t) }));
+    out.strengths = Object.keys(tagN).filter((t) => tagN[t] >= 2 && !tagMiss[t] && !/^p-/.test(t));
+
+    const bridge = rs.filter((r) => r.bridge);
+    out.bridge = { n: bridge.length, ok: bridge.filter((r) => r.score >= 0.9).length };
+
+    out.wrong = rs.filter((r) => r.item.type !== "yesno" && r.score < 0.99 && r.tag !== "v-word").map((r) => ({ item: r.item, answer: session.answers[r.item.id], skipped: r.skipped, score: r.score }));
+    out.minutes = session.minutes;
+    out.self = SELF.map((s) => {
+      const val = session.self && session.self[s.skill]; if (!val) return null;
+      const selfTheta = [-1.2, -0.3, 0.6, 1.5][val - 1];
+      const real = s.skill === "writing" ? (out.skills.writing.theta + out.skills.paragraph.theta) / 2 : out.skills[s.skill] ? out.skills[s.skill].theta : null;
+      if (real == null) return null;
+      const diff = selfTheta - real;
+      return { skill: s.skill, said: SELF_LEVELS[val - 1], diff, note: diff > 1.0 ? "higher than the test shows" : diff < -1.0 ? "lower than the test shows" : "close to the test" };
+    }).filter(Boolean);
+    return out;
+  }
+
+  /* ---------- class item analysis ---------- */
+  function itemStats(sessions) {
+    const rows = {};
+    const per = sessions.map((s) => { const rs = responses(s).filter((r) => r.tag !== "v-word"); const tot = rs.reduce((a, r) => a + r.score, 0); return { s, rs, tot, n: rs.length }; });
+    per.forEach(({ s, rs, tot, n }) => rs.forEach((r) => {
+      const row = rows[r.id] || (rows[r.id] = { id: r.id, item: r.item, xs: [], ys: [], choice: {} });
+      row.xs.push(r.score); row.ys.push(n > 1 ? (tot - r.score) / (n - 1) : 0);
+      if (r.item.type === "mc") { const a = s.answers[r.id]; const k = isSkip(a) ? "skip" : String(a); row.choice[k] = (row.choice[k] || 0) + 1; }
+    }));
+    return Object.values(rows).map((r) => {
+      const n = r.xs.length, p = r.xs.reduce((a, b) => a + b, 0) / n;
+      let rpb = null;
+      if (n >= 8) {
+        const my = r.ys.reduce((a, b) => a + b, 0) / n;
+        let sxy = 0, sxx = 0, syy = 0;
+        r.xs.forEach((x, i) => { sxy += (x - p) * (r.ys[i] - my); sxx += (x - p) * (x - p); syy += (r.ys[i] - my) * (r.ys[i] - my); });
+        rpb = sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : null;
+      }
+      let flag = "";
+      if (n >= 8) { if (p < 0.2) flag = "very hard"; else if (p > 0.95) flag = "very easy"; else if (rpb !== null && rpb < 0.1) flag = "review: weak students do as well as strong ones"; }
+      return { id: r.id, level: r.item.level, tag: r.item.tag, n, p, rpb, flag, choice: r.choice, q: r.item.q };
+    }).sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0) || a.id.localeCompare(b.id));
+  }
+
+  /* ---------- share codes (copy / WhatsApp / file) ---------- */
+  const b64u = (bytes) => { let s = ""; bytes.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+  const unb64u = (t) => { t = t.replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; const s = atob(t); const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+  async function pipe(bytes, stream) {
+    const out = new Response(new Blob([bytes]).stream().pipeThrough(stream));
+    return new Uint8Array(await out.arrayBuffer());
+  }
+  async function encode(result) {
+    const keep = { id: result.id, v: 3, n: result.name, c: result.cls, s: result.school, t: result.start, e: result.end, m: result.minutes, f: result.self, r: result.route, q: result.seq, a: result.answers, o: result.order, p: result.para, w: result.wOverride };
+    const bytes = new TextEncoder().encode(JSON.stringify(keep));
+    if (typeof CompressionStream !== "undefined") { try { return "D3z." + b64u(await pipe(bytes, new CompressionStream("gzip"))); } catch (e) { /* fall through */ } }
+    return "D3u." + b64u(bytes);
+  }
+  async function decode(code) {
+    const tag = code.slice(0, 4); const body = code.slice(4);
+    let bytes = unb64u(body);
+    if (tag === "D3z.") bytes = await pipe(bytes, new DecompressionStream("gzip"));
+    const k = JSON.parse(new TextDecoder().decode(bytes));
+    return { id: k.id, v: 3, name: k.n, cls: k.c, school: k.s, start: k.t, end: k.e, minutes: k.m, self: k.f, route: k.r, seq: k.q, answers: k.a, order: k.o, para: k.p, wOverride: k.w || null, imported: true };
+  }
+  async function decodeAll(text) {
+    const found = (text.match(/D3[zu]\.[A-Za-z0-9_-]+/g) || []);
+    const out = [], bad = [];
+    for (const c of found) { try { out.push(await decode(c)); } catch (e) { bad.push(c.slice(0, 12)); } }
+    return { ok: out, bad };
+  }
+
+  return { BY_ID, B, CUTS, norm, isSkip, scoreAnswer, responses, estimate, bandIndex, bandName, sureness, route, analyse, analyseParagraph, countWords, itemStats, encode, decodeAll, GRAMMAR_PATTERNS };
+})();
+
+/* Local storage helpers. Everything stays on the device unless the student shares a result code. */
+const Store = (function () {
+  "use strict";
+  const K = { results: "diag3_results", session: "diag3_session" };
+  const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  return {
+    results: () => read(K.results, []),
+    saveResults: (list) => write(K.results, list),
+    addResult(r) { const list = read(K.results, []); const i = list.findIndex((x) => x.id === r.id); if (i >= 0) list[i] = r; else list.push(r); return write(K.results, list); },
+    removeResult(id) { write(K.results, read(K.results, []).filter((x) => x.id !== id)); },
+    session: () => read(K.session, null),
+    saveSession: (s) => write(K.session, s),
+    clearSession() { try { localStorage.removeItem(K.session); } catch (e) { /* ignore */ } },
+    get: (k, d) => read("diag3_" + k, d),
+    set: (k, v) => write("diag3_" + k, v)
+  };
+})();
+
+/* ==========================================================================
+   TEST · the student flow: one exercise per screen, Duolingo-style cards,
+   no right/wrong feedback while testing, routing after Stage 1.
+   ========================================================================== */
+const Test = (function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const BY_ID = Engine.BY_ID;
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const blank = (s) => esc(s).replace(/___/g, '<span class="blank"></span>');
+
+  let S = null, steps = [], pos = 0, timer = null;
+  let mediaState = { mounted: false, shown: false };
+
+  /* ---------- starting and resuming ---------- */
+  function newSession(info) {
+    return { id: "r" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), v: 3, name: info.name, cls: info.cls, school: info.school,
+      start: Date.now(), end: null, minutes: 0, self: {}, route: null, seq: [], answers: {}, order: {}, para: { plan: { side: "", r1: "", r2: "" }, text: "" }, wOverride: null, listen: null, pos: 0 };
+  }
+
+  function probeAudio() {
+    return new Promise((resolve) => {
+      let done = false; const a = new Audio(); a.preload = "metadata";
+      const exts = ["mp3", "m4a", "ogg", "wav"]; let i = 0;
+      const finish = (ok, src) => { if (!done) { done = true; resolve(ok ? src : null); } };
+      const tryNext = () => { if (i >= exts.length) return finish(false); a.src = "audio/" + LISTEN_MEDIA.audio + "." + exts[i++]; a.load(); };
+      a.addEventListener("loadedmetadata", () => finish(true, a.src));
+      a.addEventListener("error", tryNext);
+      setTimeout(() => finish(false), 3000);
+      tryNext();
+    });
+  }
+  async function pickListening() {
+    const src = await probeAudio();
+    if (src) return { mode: "audio", src };
+    if (navigator.onLine) return { mode: "embed" };
+    return null;
+  }
+
+  let listenReady = Promise.resolve();
+  function probeInBackground() { listenReady = pickListening().then((m) => { S.listen = m; }).catch(() => { S.listen = null; }); }
+  function start(info) {
+    S = newSession(info); probeInBackground();            // checks for audio while the student answers the first questions
+    pos = 0; buildSteps(); Store.saveSession(S);
+    $("clock").hidden = false; runClock(); go(0);
+  }
+  function resume(saved) {
+    S = saved; pos = S.pos || 0; if (S.listen === null && !S.route) probeInBackground();
+    buildSteps(); $("clock").hidden = false; runClock(); go(pos);
+  }
+  function runClock() {
+    clearInterval(timer);
+    const t = () => { const s = Math.floor((Date.now() - S.start) / 1000); $("clock").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+    t(); timer = setInterval(t, 1000);
+  }
+
+  function buildSteps() {
+    steps = [];
+    SELF.forEach((s, i) => steps.push({ k: "self", i }));
+    steps.push({ k: "brk", id: "s1" });
+    STAGE1.forEach((id) => steps.push({ k: "item", id }));
+    if (S.route) {
+      steps.push({ k: "brk", id: "route" });
+      ROUTES[S.route].items.forEach((id) => steps.push({ k: "item", id }));
+      if (S.listen) { steps.push({ k: "brk", id: "listen" }); LISTENING.forEach((id) => steps.push({ k: "item", id })); }
+      steps.push({ k: "brk", id: "write" }, { k: "plan" }, { k: "para" });
+    } else steps.push({ k: "route" });
+    S.seq = steps.filter((s) => s.k === "item").map((s) => s.id);
+  }
+
+  /* ---------- screen helpers ---------- */
+  function totalItems() { const n = steps.filter((s) => s.k !== "brk" && s.k !== "route").length; return S.route ? n : n + 26; }
+  function doneItems() { return steps.slice(0, pos).filter((s) => s.k !== "brk" && s.k !== "route").length; }
+  function setBar() { $("pbar").style.width = Math.round((doneItems() / totalItems()) * 100) + "%"; }
+
+  function frame(inner, opts) {
+    opts = opts || {};
+    $("view").innerHTML = '<div class="screen test">' + inner + "</div>";
+    const next = $("next"); next.hidden = false; next.disabled = !!opts.disabled; next.textContent = opts.label || "Continue";
+    $("skipbar").hidden = !opts.skip;
+    $("bar").hidden = false; $("progress").hidden = false; setBar();
+    window.scrollTo(0, 0);
+  }
+  function save() { S.pos = pos; Store.saveSession(S); }
+
+  function go(i) {
+    pos = clamp(i, 0, steps.length - 1);
+    const st = steps[pos];
+    showMedia(st.k === "item" && BY_ID[st.id].listen);
+    if (st.k === "self") return renderSelf(st.i);
+    if (st.k === "brk") return renderBreak(st.id);
+    if (st.k === "item") return renderItem(BY_ID[st.id]);
+    if (st.k === "plan") return renderPlan();
+    if (st.k === "para") return renderPara();
+  }
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+  async function next() {
+    const st = steps[pos];
+    if (st.k === "para") return finish();
+    if (!S.route && steps[pos + 1] && steps[pos + 1].k === "route") {   // Stage 1 finished: choose the route
+      await listenReady;
+      const r = Engine.route(S); S.route = r.route; S.routeTheta = r.theta; buildSteps();
+    }
+    pos++; save(); go(pos);
+  }
+  function setAnswer(it, val) { S.answers[it.id] = val; $("next").disabled = false; save(); }
+  function clearAnswer(it) { delete S.answers[it.id]; $("next").disabled = true; }
+
+  /* ---------- self-assessment ---------- */
+  function renderSelf(i) {
+    const s = SELF[i];
+    frame('<div class="kicker">About you · ' + (i + 1) + " of " + SELF.length + '</div><div class="bigicon">' + s.icon + '</div><h2 class="prompt">' + esc(s.q) + '</h2><p class="muted">There is no right answer. This is not marked.</p>' +
+      '<div class="opts">' + SELF_LEVELS.map((l, k) => '<button class="opt' + (S.self[s.skill] === k + 1 ? " sel" : "") + '" data-v="' + (k + 1) + '"><span class="letter">' + (k + 1) + "</span>" + l + "</button>").join("") + "</div>",
+      { disabled: !S.self[s.skill] });
+    document.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => {
+      S.self[s.skill] = +b.dataset.v; document.querySelectorAll(".opt").forEach((x) => x.classList.toggle("sel", x === b)); $("next").disabled = false; save();
+    }));
+  }
+
+  /* ---------- breaks ---------- */
+  const BREAKS = {
+    s1: { icon: "🚀", t: "Let’s start", p: "First, a few short questions. The test then chooses the next questions for you. If you do not know an answer, press “I don’t know”. Please do not guess." },
+    route: { icon: "🧭", t: "Good! Next part", p: () => "The questions now match your level (" + ROUTES[S.route].name + "). Take your time." },
+    listen: { icon: "🎧", t: "Listening", p: "You will watch or listen to one short talk (about 3 minutes). You can pause and replay it. Then answer 4 questions." },
+    write: { icon: "✍️", t: "Last part: writing", p: "First you make a very short plan. Then you write one paragraph. There is no right or wrong opinion." }
+  };
+  function renderBreak(id) {
+    const b = BREAKS[id]; const p = typeof b.p === "function" ? b.p() : b.p;
+    frame('<div class="center"><div class="bigicon">' + b.icon + "</div><h2 class=\"prompt\">" + esc(b.t) + '</h2><p class="lead">' + esc(p) + "</p>" + (id === "route" ? '<div class="breathe" aria-hidden="true"></div>' : "") + "</div>", { label: "I’m ready" });
+  }
+
+  /* ---------- exercises ---------- */
+  function renderItem(it) {
+    const draw = ({ mc, cloze, wordbank, tap, order, pairs, typed, yesno })[it.type];
+    draw(it);
+  }
+  const skipBtn = (it, after) => {
+    $("skipbar").hidden = false;
+    $("skip").onclick = () => { setAnswer(it, -1); if (after) after(); setTimeout(next, 120); };
+  };
+  const prompt = (it) => '<div class="kicker">' + (SKILLS[it.skill] ? SKILLS[it.skill].icon + " " + SKILLS[it.skill].name : "") + "</div>";
+
+  function passage(it) {
+    let h = "";
+    if (it.text) h += '<div class="passage"><div class="ptitle">' + esc(TEXTS[it.text].title) + "</div><p>" + esc(TEXTS[it.text].body) + "</p></div>";
+    if (it.ctx) {
+      const w = it.word, i = w ? it.ctx.toLowerCase().indexOf(w.toLowerCase()) : -1;
+      h += '<div class="passage">' + (i >= 0 ? "<p>" + esc(it.ctx.slice(0, i)) + "<mark>" + esc(it.ctx.slice(i, i + w.length)) + "</mark>" + esc(it.ctx.slice(i + w.length)) + "</p>" : '<p class="small-p">' + esc(it.ctx) + "</p>") + "</div>";
+    }
+    return h;
+  }
+
+  function mc(it) {
+    if (!S.order[it.id]) S.order[it.id] = shuffle(it.o.map((_, i) => i));
+    const ord = S.order[it.id], cur = S.answers[it.id];
+    frame(prompt(it) + passage(it) + '<h2 class="prompt">' + blank(it.q) + '</h2><div class="opts">' +
+      ord.map((oi, k) => '<button class="opt' + (cur === oi ? " sel" : "") + '" data-i="' + oi + '"><span class="letter">' + "ABCD"[k] + "</span>" + esc(it.o[oi]) + "</button>").join("") + "</div>",
+      { disabled: cur === undefined, skip: true });
+    document.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll(".opt").forEach((x) => x.classList.toggle("sel", x === b)); setAnswer(it, +b.dataset.i);
+    }));
+    skipBtn(it);
+    if (cur === -1) markSkipped();
+  }
+  const markSkipped = () => { $("skip").classList.add("on"); };
+
+  function cloze(it) {
+    const cur = S.answers[it.id];
+    frame(prompt(it) + '<h2 class="prompt">' + blank(it.q) + '</h2><input id="typed" class="typed" type="text" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Type the missing word(s)" maxlength="40" value="' + (typeof cur === "string" ? esc(cur) : "") + '">',
+      { disabled: !(typeof cur === "string" && cur.trim()), skip: true });
+    const inp = $("typed"); inp.addEventListener("input", () => { const v = inp.value.trim(); if (v) setAnswer(it, v); else clearAnswer(it); });
+    skipBtn(it);
+  }
+
+  function wordbank(it) {
+    if (!S.order[it.id]) { let p; do { p = shuffle(it.tokens.map((_, i) => i)); } while (p.every((v, i) => v === i)); S.order[it.id] = p; }
+    const bankOrd = S.order[it.id]; let placed = Array.isArray(S._wb && S._wb[it.id]) ? S._wb[it.id] : [];
+    S._wb = S._wb || {}; S._wb[it.id] = placed;
+    const sync = () => { if (placed.length === it.tokens.length) setAnswer(it, placed.map((i) => it.tokens[i]).join(" ") + it.final); else clearAnswer(it); };
+    const draw = () => {
+      const left = bankOrd.filter((i) => placed.indexOf(i) < 0);
+      $("view").querySelector(".screen").innerHTML = prompt(it) + '<h2 class="prompt">' + esc(it.q) + '</h2><p class="muted small-p">Tap the words in order. Tap a word in your sentence to take it back.</p>' +
+        '<div class="wline" aria-live="polite">' + (placed.length ? placed.map((i) => '<button class="tile on" data-un="' + i + '">' + esc(it.tokens[i]) + "</button>").join("") + (placed.length === it.tokens.length ? '<span class="final">' + esc(it.final) + "</span>" : "") : '<span class="ph">Your sentence</span>') +
+        '</div><div class="bank">' + left.map((i) => '<button class="tile" data-w="' + i + '">' + esc(it.tokens[i]) + "</button>").join("") + '</div><button class="ghost" id="again">Start again</button>';
+      document.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => { placed.push(+b.dataset.w); sync(); draw(); }));
+      document.querySelectorAll("[data-un]").forEach((b) => b.addEventListener("click", () => { placed.splice(placed.indexOf(+b.dataset.un), 1); sync(); draw(); }));
+      $("again").addEventListener("click", () => { placed.length = 0; sync(); draw(); });
+    };
+    frame("", { disabled: S.answers[it.id] === undefined || S.answers[it.id] === -1, skip: true });
+    draw(); skipBtn(it, () => { placed.length = 0; });
+  }
+
+  function tap(it) {
+    const sel = new Set(Array.isArray(S.answers[it.id]) ? S.answers[it.id] : []);
+    frame(prompt(it) + '<h2 class="prompt">' + esc(it.q) + '</h2><div class="tokens">' + it.tokens.map((t, i) => '<button class="tok' + (sel.has(i) ? " on" : "") + '" data-i="' + i + '">' + esc(t) + "</button>").join("") + "</div>",
+      { disabled: !sel.size, skip: true });
+    document.querySelectorAll(".tok").forEach((b) => b.addEventListener("click", () => {
+      const i = +b.dataset.i; if (sel.has(i)) sel.delete(i); else sel.add(i); b.classList.toggle("on", sel.has(i));
+      if (sel.size) setAnswer(it, Array.from(sel).sort((a, b) => a - b)); else clearAnswer(it);
+    }));
+    skipBtn(it);
+  }
+
+  function order(it) {
+    if (!S.order[it.id]) { let p; do { p = shuffle(it.lines.map((_, i) => i)); } while (p.every((v, i) => v === i)); S.order[it.id] = p; }
+    const disp = S.order[it.id]; S._ord = S._ord || {}; const chosen = (S._ord[it.id] = Array.isArray(S._ord[it.id]) ? S._ord[it.id] : []);
+    const draw = () => {
+      $("view").querySelector(".screen").innerHTML = prompt(it) + '<h2 class="prompt">' + esc(it.q) + '</h2><p class="muted small-p">Tap the sentences in the order you want. Tap again to remove.</p><div class="lines">' +
+        disp.map((li) => { const n = chosen.indexOf(li); return '<button class="line' + (n >= 0 ? " on" : "") + '" data-i="' + li + '"><span class="num">' + (n >= 0 ? n + 1 : "") + "</span>" + esc(it.lines[li]) + "</button>"; }).join("") + '</div><button class="ghost" id="again">Start again</button>';
+      document.querySelectorAll(".line").forEach((b) => b.addEventListener("click", () => {
+        const i = +b.dataset.i, n = chosen.indexOf(i); if (n >= 0) chosen.splice(n, 1); else chosen.push(i);
+        if (chosen.length === it.lines.length) setAnswer(it, chosen.slice()); else clearAnswer(it); draw();
+      }));
+      $("again").addEventListener("click", () => { chosen.length = 0; clearAnswer(it); draw(); });
+    };
+    frame("", { disabled: !(Array.isArray(S.answers[it.id])), skip: true }); draw(); skipBtn(it, () => { chosen.length = 0; });
+  }
+
+  function pairs(it) {
+    if (!S.order[it.id]) S.order[it.id] = shuffle(it.pairs.map((_, i) => i));
+    const right = S.order[it.id]; const m = Array.isArray(S.answers[it.id]) ? S.answers[it.id].slice() : it.pairs.map(() => null); let pick = null;
+    const draw = () => {
+      $("view").querySelector(".screen").innerHTML = prompt(it) + '<h2 class="prompt">' + esc(it.q) + '</h2><p class="muted small-p">Tap a word, then tap its meaning.</p><div class="pairs"><div class="pcol">' +
+        it.pairs.map((p, i) => '<button class="pw' + (pick === i ? " pick" : "") + (m[i] !== null ? " m" + i : "") + '" data-l="' + i + '">' + esc(p[0]) + "</button>").join("") + '</div><div class="pcol">' +
+        right.map((ri) => { const li = m.indexOf(ri); return '<button class="pm' + (li >= 0 ? " m" + li : "") + '" data-r="' + ri + '">' + esc(it.pairs[ri][1]) + "</button>"; }).join("") + '</div></div><button class="ghost" id="again">Start again</button>';
+      document.querySelectorAll(".pw").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.l; if (m[i] !== null) { m[i] = null; pick = null; } else pick = i; update(); }));
+      document.querySelectorAll(".pm").forEach((b) => b.addEventListener("click", () => {
+        const ri = +b.dataset.r; const li = m.indexOf(ri);
+        if (li >= 0) { m[li] = null; } else if (pick !== null) { m[pick] = ri; pick = null; }
+        update();
+      }));
+      $("again").addEventListener("click", () => { m.fill(null); pick = null; update(); });
+    };
+    const update = () => { if (m.every((v) => v !== null)) setAnswer(it, m.slice()); else clearAnswer(it); draw(); };
+    frame("", { disabled: !Array.isArray(S.answers[it.id]), skip: true }); draw(); skipBtn(it);
+  }
+
+  function typed(it) {
+    const cur = S.answers[it.id];
+    frame(prompt(it) + (it.emoji ? '<div class="bigicon">' + it.emoji + "</div>" : "") + '<h2 class="prompt">' + esc(it.q) + '</h2><div class="cues">' + it.cues.map((c) => "<span>" + esc(c) + "</span>").join("") + '</div>' +
+      '<textarea id="typed" class="typed area" rows="3" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200" placeholder="Write your sentence here">' + (typeof cur === "string" ? esc(cur) : "") + "</textarea>",
+      { disabled: !(typeof cur === "string" && cur.trim().length > 2), skip: true });
+    const inp = $("typed"); inp.addEventListener("input", () => { const v = inp.value.trim(); if (v.length > 2) setAnswer(it, inp.value); else clearAnswer(it); });
+    skipBtn(it);
+  }
+
+  function yesno(it) {
+    const cur = Array.isArray(S.answers[it.id]) ? S.answers[it.id] : it.words.map(() => false);
+    S.answers[it.id] = cur;
+    frame(prompt(it) + '<h2 class="prompt">Which words do you know?</h2><p class="muted small-p">' + esc(it.q) + '</p><div class="words">' + it.words.map((w, i) => '<button class="word' + (cur[i] ? " on" : "") + '" data-i="' + i + '"><span class="tick">✓</span>' + esc(w.w) + "</button>").join("") + "</div>",
+      { disabled: false, skip: false });
+    document.querySelectorAll(".word").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.i; cur[i] = !cur[i]; b.classList.toggle("on", cur[i]); S.answers[it.id] = cur; save(); }));
+  }
+
+  /* ---------- listening media (stays mounted while questions change) ---------- */
+  function showMedia(on) {
+    const box = $("media");
+    if (!on) {
+      if (mediaState.shown) { const a = box.querySelector("audio"); if (a) a.pause(); const f = box.querySelector("iframe"); if (f) f.src = "about:blank"; }
+      box.hidden = true; mediaState.shown = false; return;
+    }
+    box.hidden = false;
+    if (S.listen && S.listen.mode === "audio") {
+      if (!box.querySelector("audio")) box.innerHTML = '<div class="mtitle">🎧 Listen to the talk, then answer. You can play it again.</div><audio controls preload="auto" src="' + esc(S.listen.src) + '"></audio><div class="mcredit">' + esc(LISTEN_MEDIA.credit) + "</div>";
+    } else if (!box.querySelector("iframe") || box.querySelector("iframe").src === "about:blank" || box.querySelector("iframe").src === "") {
+      box.innerHTML = '<div class="mtitle">▶ Watch the talk (' + esc(LISTEN_MEDIA.length) + "), then answer. You can pause and replay it.</div>" +
+        '<div class="video"><iframe src="' + esc(LISTEN_MEDIA.embed) + '" title="' + esc(LISTEN_MEDIA.title) + '" allow="autoplay; fullscreen; encrypted-media" allowfullscreen loading="lazy"></iframe></div>' +
+        '<div class="mcredit">' + esc(LISTEN_MEDIA.title) + " · " + esc(LISTEN_MEDIA.credit) + ' · <a href="' + esc(LISTEN_MEDIA.page) + '" target="_blank" rel="noopener">open on TED</a></div>';
+    }
+    mediaState.shown = true;
+  }
+
+  /* ---------- writing ---------- */
+  function renderPlan() {
+    const p = S.para.plan;
+    frame('<div class="kicker">✍️ Writing</div><h2 class="prompt">Make a quick plan</h2><p class="task">' + esc(WRITING_PROMPT.split(" Write")[0]) + '</p><p><strong>1.</strong> What is your opinion?</p><div class="opts two">' +
+      '<button class="opt' + (p.side === "agree" ? " sel" : "") + '" data-s="agree">I agree</button><button class="opt' + (p.side === "disagree" ? " sel" : "") + '" data-s="disagree">I disagree</button></div>' +
+      '<p><strong>2.</strong> Two reasons, in a few words. <span class="muted">(Not marked.)</span></p><input id="r1" class="typed" placeholder="Reason 1" maxlength="80" value="' + esc(p.r1) + '"><input id="r2" class="typed" placeholder="Reason 2" maxlength="80" value="' + esc(p.r2) + '">', { disabled: !p.side });
+    document.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => { p.side = b.dataset.s; document.querySelectorAll("[data-s]").forEach((x) => x.classList.toggle("sel", x === b)); $("next").disabled = false; save(); }));
+    $("r1").addEventListener("input", (e) => { p.r1 = e.target.value; save(); }); $("r2").addEventListener("input", (e) => { p.r2 = e.target.value; save(); });
+  }
+  function renderPara() {
+    const p = S.para.plan, [lo, hi] = CONFIG.paragraphWords;
+    const opener = p.side === "disagree" ? "In my opinion, students should not use their phones in class because …" : "In my opinion, students should be allowed to use their phones in class because …";
+    frame('<div class="kicker">✍️ Writing</div><h2 class="prompt">Write your paragraph</h2><p class="task">' + esc(WRITING_PROMPT) + '</p><div class="chips"><span>' + esc(opener) + "</span><span>First, …</span><span>Second, …</span><span>For example, …</span><span>In conclusion, …</span></div>" +
+      '<textarea id="para" class="typed area big" rows="9" maxlength="900" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Write here…">' + esc(S.para.text) + '</textarea><div class="counter"><span id="wc">0 words</span><span class="muted">Target: ' + lo + "–" + hi + " words</span></div>", { label: "Finish" });
+    const ta = $("para"), wc = $("wc");
+    const upd = () => { S.para.text = ta.value; const n = Engine.countWords(ta.value); wc.textContent = n + " word" + (n === 1 ? "" : "s"); wc.className = n >= lo && n <= hi ? "ok" : ""; save(); };
+    ta.addEventListener("input", upd); upd();
+  }
+
+  /* ---------- finishing ---------- */
+  function finish() {
+    if (Engine.countWords(S.para.text) < 15 && !confirm("Your paragraph is very short. Finish anyway?")) return;
+    clearInterval(timer); showMedia(false); $("clock").hidden = true;
+    S.end = Date.now(); S.minutes = Math.max(1, Math.round((S.end - S.start) / 60000));
+    const result = JSON.parse(JSON.stringify(S)); delete result._wb; delete result._ord; delete result.pos;
+    Store.addResult(result); Store.clearSession();
+    $("bar").hidden = true; $("progress").hidden = true;
+    Report.showStudent(result, { fresh: true });
+  }
+
+  function leave() {
+    if (!confirm("Leave the test? Your answers are saved, and you can continue later on this device.")) return false;
+    clearInterval(timer); showMedia(false); $("clock").hidden = true; $("bar").hidden = true; $("progress").hidden = true; return true;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => { $("next").addEventListener("click", next); });
+  return { start, resume, leave, current: () => S, peek: () => steps[pos] };
+})();
+
+/* ==========================================================================
+   REPORT · student result screen, printable documents, teacher area.
+   ========================================================================== */
+const Report = (function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const BY_ID = Engine.BY_ID;
+  const fmtDate = (t) => new Date(t).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
+  const academicYear = (t) => { const d = new Date(t), y = d.getFullYear(); return d.getMonth() >= 7 ? y + "/" + (y + 1) : (y - 1) + "/" + y; };
+  const BAND_NAMES = BANDS.map((b) => b.name);
+  const SKILL_ORDER = ["reading", "language", "vocab", "writing", "paragraph", "listening"];
+  const confLabel = { solid: "high", fair: "medium", rough: "low" };
+
+  /* ---------- helpers: show answers and keys ---------- */
+  function ansText(it, a) {
+    if (Engine.isSkip(a)) return "No answer";
+    switch (it.type) {
+      case "mc": return it.o[a];
+      case "cloze": case "typed": case "wordbank": return String(a);
+      case "tap": return a.map((i) => it.tokens[i]).join(", ");
+      case "order": return a.map((i) => it.lines[i]).join(" → ");
+      case "pairs": return it.pairs.map((p, i) => p[0] + " = " + (a[i] != null ? it.pairs[a[i]][1] : "?")).join("; ");
+      default: return "";
+    }
+  }
+  function keyText(it) {
+    switch (it.type) {
+      case "mc": return it.o[0];
+      case "cloze": case "wordbank": return it.ok[0];
+      case "tap": return it.targets.map((i) => it.tokens[i]).join(", ");
+      case "order": return it.lines.join(" → ");
+      case "pairs": return it.pairs.map((p) => p[0] + " = " + p[1]).join("; ");
+      case "typed": return "A complete sentence with: " + it.cues.join(", ");
+      default: return "";
+    }
+  }
+  const qText = (it) => (it.ctx ? it.ctx + " — " : "") + String(it.q || "").replace(/___/g, "____");
+
+  /* ---------- the level ladder (5 steps with a marker) ---------- */
+  function ladder(theta, idx) {
+    const pos = Math.max(2, Math.min(98, ((theta + 2) / 4.4) * 100));
+    return '<div class="ladder" role="img" aria-label="Estimated level ' + esc(BAND_NAMES[idx]) + '">' +
+      '<div class="steps">' + BAND_NAMES.map((n, i) => '<span class="st' + (i === idx ? " here" : "") + (i < idx ? " done" : "") + '">' + esc(n) + "</span>").join("") + '</div><div class="track"><i style="width:' + pos.toFixed(1) + '%"></i><b style="left:' + pos.toFixed(1) + '%"></b></div></div>';
+  }
+  const bar = (v, max) => '<div class="bar"><i style="width:' + Math.round(Math.max(0, Math.min(1, v / max)) * 100) + '%"></i></div>';
+  const skillRow = (k, s) => '<div class="skill b' + s.bandIdx + '"><div class="sname"><span class="sicon">' + SKILLS[k].icon + "</span>" + esc(SKILLS[k].name) + "</div>" + bar(s.bandIdx + 0.5, 5) + '<div class="sband">' + esc(s.band) + "</div></div>";
+
+  function focusCards(A, forPrint) {
+    const f = A.focus.slice();
+    let h = "";
+    f.forEach((x, i) => {
+      const F = FOCUS[x.tag];
+      const why = x.para ? "Your paragraph needs work here." : "You missed " + Math.round(x.miss * 10) / 10 + " of " + x.n + " task" + (x.n > 1 ? "s" : "") + " you could do.";
+      h += '<div class="fcard"><div class="fnum">' + (i + 1) + "</div><div><h3>" + esc(F.title) + '</h3><p class="why">' + esc(why) + "</p><p>" + esc(F.tip) + "</p>" + (forPrint ? "" : '<p class="try"><b>Try this:</b> ' + esc(F.try) + "</p>") + "</div></div>";
+    });
+    for (let i = f.length; i < 3; i++) h += '<div class="fcard good"><div class="fnum">' + (i + 1) + "</div><div><h3>Keep growing</h3><p>" + esc(FALLBACK[i]) + "</p></div></div>";
+    return h;
+  }
+  const FALLBACK = [
+    "Read one short English article every day and write its main idea in one sentence.",
+    "Write one paragraph a week on a social topic, then check it with the writing checklist.",
+    "Learn five new words each week with their word families (noun, verb, adjective, adverb)."
+  ];
+
+  /* ---------- the paragraph feedback block ---------- */
+  function paragraphBlock(A, opts) {
+    const P = A.paragraph, a = P.analysis;
+    if (a.tooShort) return '<p class="warn">Not enough text to judge (' + a.words + " words). The paragraph was scored 0.</p>";
+    let h = '<div class="crit">' + RUBRIC.map(([k, label]) => {
+      const v = P.scores[k];
+      const edit = opts && opts.teacher ? '<select class="wo" data-k="' + k + '">' + [0, 1, 2, 3, 4].map((n) => "<option" + (n === v ? " selected" : "") + ">" + n + "</option>").join("") + "</select>" : "<b>" + v + " / 4</b>";
+      return '<div class="crow"><span>' + label + "</span>" + bar(v, 4) + edit + "</div>";
+    }).join("") + "</div>";
+    h += '<p class="muted">' + a.words + " words · linking words used: " + (a.connectors.length ? esc(a.connectors.join(", ")) : "none") + "</p>";
+    const tips = [];
+    if (a.words < 60) tips.push("Your paragraph has " + a.words + " words. Write at least 60 words and give two reasons with examples.");
+    if (!a.hasOpinion) tips.push("State your opinion clearly: “In my opinion, …” or “I believe that …”.");
+    if (a.connectors.length < 3) tips.push("Use more linking words: First, Second, For example, However, Moreover.");
+    if (!a.hasConclusion) tips.push("Finish with a conclusion: “In conclusion, …”.");
+    a.issues.forEach((x) => tips.push(x.msg + (x.ex ? " (you wrote: “" + x.ex + "”)" : "")));
+    if (a.longWords != null && a.longWords < 3) tips.push("Try more precise words (harmful, distract, improve, important, concentrate).");
+    h += tips.length ? '<ul class="tips">' + tips.map((t, i) => '<li class="' + (i >= 3 ? "tip-x" : "") + '">' + esc(t) + "</li>").join("") + "</ul>" : "<p>Well done! No common errors were found by the automatic check.</p>";
+    return h;
+  }
+
+  /* ---------- STUDENT SCREEN ---------- */
+  function studentHtml(res, opts) {
+    opts = opts || {};
+    const A = Engine.analyse(res);
+    const msg = A.band.desc;
+    let h = '<div class="screen result"><div class="hero b' + A.bandIdx + '"><div class="kicker">' + esc(res.name) + " · " + esc(res.cls) + '</div><div class="label">Estimated English level</div><div class="big">' + esc(A.band.name) + "</div>" +
+      '<p class="lead">' + esc(msg) + "</p>" + ladder(A.theta, A.bandIdx) +
+      '<p class="muted small-p">Confidence: <b>' + confLabel[A.sureness] + "</b> · likely range " + (A.range[0] === A.range[1] ? esc(A.range[0]) : esc(A.range[0]) + " to " + esc(A.range[1])) + '. This is an estimate, not a mark.</p></div>';
+
+    h += '<section class="card"><h2>Your skills</h2>' + SKILL_ORDER.filter((k) => A.skills[k]).map((k) => skillRow(k, A.skills[k])).join("") + "</section>";
+    h += '<section class="card"><h2>3 things to focus on</h2>' + focusCards(A) + "</section>";
+    if (A.strengths.length) h += '<section class="card"><h2>Your strengths</h2><p>' + A.strengths.slice(0, 8).map((t) => '<span class="tag good">' + esc(FOCUS[t].title) + "</span>").join(" ") + "</p></section>";
+    if (A.bridge.n) h += '<section class="card"><h2>A look ahead to 2nd Bac grammar</h2><p>You answered <b>' + A.bridge.ok + " of " + A.bridge.n + "</b> preview questions correctly (present perfect, passive, conditionals, reported speech). These are new topics in 2nd Bac, so it is normal to find them difficult.</p></section>";
+    if (A.self.length) h += '<section class="card"><h2>What you said, and what the test shows</h2>' + A.self.map((x) => '<p class="selfrow"><b>' + esc(SKILLS[x.skill] ? SKILLS[x.skill].name : x.skill) + ":</b> you said “" + esc(x.said) + "” — " + esc(x.note) + ".</p>").join("") + "</section>";
+    h += '<section class="card"><h2>Your paragraph</h2>' + paragraphBlock(A, opts) + '<blockquote class="mytext">' + esc((res.para && res.para.text) || "").replace(/\n/g, "<br>") + "</blockquote>" +
+      (opts.teacher ? '<button class="btn" id="saveRubric">Save paragraph scores</button>' : '<p class="muted small-p">The paragraph score comes from an automatic check. Your teacher can confirm or change it.</p>') + "</section>";
+
+    h += '<section class="card"><h2>Your answers</h2><details><summary>Show the questions I missed (' + A.wrong.length + ')</summary>' +
+      (A.wrong.length ? A.wrong.map((w) => '<div class="miss"><div class="mq">' + esc(qText(w.item)) + '</div><div class="ma"><span class="bad">' + (w.skipped ? "No answer" : "Your answer: " + esc(ansText(w.item, w.answer))) + '</span><span class="good">Correct: ' + esc(keyText(w.item)) + '</span></div><div class="mw">' + esc(w.item.ex) + ' <span class="tag">' + esc(FOCUS[w.item.tag].title) + "</span></div></div>").join("") : "<p>No mistakes. Excellent!</p>") +
+      "</details></section>";
+
+    h += '<section class="card sharebox" id="sharebox"><h2>' + (opts.teacher ? "Share and print" : "Send your result to your teacher") + '</h2>' + (opts.teacher ? "" : '<p>Press <b>Send</b>. Your teacher receives your answers and gets this report on their phone or computer.</p>') +
+      '<div class="actions"><button class="btn primary" id="shareBtn" disabled>Send to teacher</button><button class="btn" id="copyBtn" disabled>Copy my code</button><a class="btn" id="waBtn" target="_blank" rel="noopener" hidden>WhatsApp</a><button class="btn" id="fileBtn" disabled>Save as file</button></div>' +
+      '<textarea id="codeBox" class="codebox" readonly rows="2" placeholder="Preparing your code…"></textarea>' +
+      '<div class="actions"><button class="btn" id="printBtn">Print or save as PDF</button>' + (opts.teacher ? '<button class="btn" id="backBtn">← Back to class</button><button class="btn danger" id="delBtn">Delete this result</button>' : '<button class="btn" id="newBtn">New student</button>') + "</div></section></div>";
+    return { html: h, A };
+  }
+
+  function showStudent(res, opts) {
+    opts = opts || {};
+    const { html } = studentHtml(res, opts);
+    $("view").innerHTML = html; $("bar").hidden = true; $("progress").hidden = true; window.scrollTo(0, 0);
+    Engine.encode(res).then((code) => {
+      $("codeBox").value = code;
+      ["shareBtn", "copyBtn", "fileBtn"].forEach((id) => { $(id).disabled = false; });
+      const text = "English diagnostic · " + res.name + " (" + res.cls + ")\n" + code;
+      const wa = $("waBtn"); wa.hidden = false; wa.href = "https://wa.me/?text=" + encodeURIComponent(text);
+      $("shareBtn").onclick = async () => {
+        if (navigator.share) { try { await navigator.share({ title: "English diagnostic", text }); return; } catch (e) { return; } }
+        await copy(code); alert("Your code is copied. Paste it in a message to your teacher.");
+      };
+      $("copyBtn").onclick = async () => { await copy(code); $("copyBtn").textContent = "Copied ✓"; setTimeout(() => { $("copyBtn").textContent = "Copy my code"; }, 1800); };
+      $("fileBtn").onclick = () => download("result-" + res.name.replace(/\W+/g, "_") + ".txt", text, "text/plain");
+    });
+    $("printBtn").onclick = () => printStudent(res);
+    if (opts.teacher) {
+      $("backBtn").onclick = () => Teacher.show();
+      $("delBtn").onclick = () => { if (confirm("Delete this result?")) { Store.removeResult(res.id); Teacher.show(); } };
+      $("saveRubric").onclick = () => {
+        const o = {}; document.querySelectorAll(".wo").forEach((s) => { o[s.dataset.k] = +s.value; });
+        res.wOverride = o; Store.addResult(res); showStudent(res, opts);
+      };
+    } else $("newBtn").onclick = () => Main.home();
+  }
+  async function copy(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const ta = $("codeBox"); ta.select(); document.execCommand("copy"); } }
+  function download(name, content, type) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([content], { type: type + ";charset=utf-8" })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- PRINTED DOCUMENTS ---------- */
+  function docHead(title, res) {
+    return '<div class="dhead"><div class="dleft"><div class="dschool">' + esc(CONFIG.school) + '</div><div class="dkick">' + esc(CONFIG.title) + " · " + esc(CONFIG.stream) + " · " + academicYear(res ? res.start : Date.now()) + "</div><h1>" + esc(title) + "</h1></div>" +
+      (res ? '<table class="dmeta"><tr><th>Student name</th><td>' + esc(res.name) + "</td></tr><tr><th>Class</th><td>" + esc(res.cls) + "</td></tr><tr><th>Teacher</th><td>" + esc(CONFIG.teacher) + "</td></tr><tr><th>Date</th><td>" + fmtDate(res.end || res.start) + "</td></tr></table>" : '<table class="dmeta"><tr><th>Teacher</th><td>' + esc(CONFIG.teacher) + "</td></tr><tr><th>Printed</th><td>" + fmtDate(Date.now()) + "</td></tr></table>") + "</div>";
+  }
+
+  function printStudent(res) {
+    const A = Engine.analyse(res), P = A.paragraph;
+    let rep = '<section class="doc doc-report">' + docHead("Diagnostic Report", res);
+    rep += '<div class="dlevel b' + A.bandIdx + '"><div class="dl-big"><span>Estimated level</span><b>' + esc(A.band.name) + '</b></div><div><p>' + esc(A.band.desc) + "</p>" + ladder(A.theta, A.bandIdx) +
+      '<p class="muted">Confidence: ' + confLabel[A.sureness] + " · likely range " + (A.range[0] === A.range[1] ? esc(A.range[0]) : esc(A.range[0]) + " to " + esc(A.range[1])) + ". An estimate for planning, not a school mark.</p></div></div>";
+    rep += "<h2>Skills</h2>" + SKILL_ORDER.filter((k) => A.skills[k]).map((k) => skillRow(k, A.skills[k])).join("");
+    rep += "<h2>3 things to focus on</h2>" + focusCards(A, true);
+    if (A.strengths.length) rep += "<h2>Strengths</h2><p>" + A.strengths.slice(0, 6).map((t) => '<span class="tag good">' + esc(FOCUS[t].title) + "</span>").join(" ") + "</p>";
+    rep += "<h2>Paragraph</h2>" + (P.analysis.tooShort ? "<p>Not enough text to judge.</p>" : '<div class="crit">' + RUBRIC.map(([k, label]) => '<div class="crow"><span>' + label + "</span>" + bar(P.scores[k], 4) + "<b>" + P.scores[k] + "/4</b></div>").join("") + "</div>");
+    rep += '<h2>For the administration</h2><div class="sign"><div>Teacher comment<div class="line"></div></div><div>Signature / date<div class="line"></div></div></div>';
+    rep += '<p class="foot">Levels are estimates on a CEFR-style scale (A2 to B1+), built from author-assigned item difficulties. Grammar items test 1st Bac content. Use with classroom observation.</p></section>';
+
+    let rows = "", last = "", k = 0;
+    const skillRank = ["reading", "language", "vocab", "writing", "listening"];
+    A.responses.filter((r) => r.item.type !== "yesno").sort((a, b) => skillRank.indexOf(a.item.skill) - skillRank.indexOf(b.item.skill)).forEach((r) => {
+      if (r.item.skill !== last) { last = r.item.skill; rows += '<div class="rr rh"><span>' + esc(SKILLS[last] ? SKILLS[last].name : last) + "</span></div>"; }
+      const ok = r.score >= 0.99, a = res.answers[r.item.id];
+      const stu = Engine.isSkip(a) ? "–" : ansText(r.item, a);
+      rows += '<div class="rr ' + (ok ? "ok" : "no") + '"><span class="n">' + (++k) + '</span><span class="lv">L' + r.item.level + '</span><span class="q">' + esc(qText(r.item)) + '</span><span class="st">' + esc(stu) + '</span><span class="ky">' + (ok ? "" : esc(keyText(r.item))) + '</span><span class="mk">' + (ok ? "✓" : r.score > 0 ? "~" : "✗") + "</span></div>";
+    });
+    const yn = A.responses.filter((r) => r.item.type === "yesno");
+    const rec = '<section class="doc doc-record">' + docHead("Answer Record", res) + '<div class="rr rhead"><span class="n">No.</span><span class="lv">Lvl</span><span class="q">Question</span><span class="st">Student</span><span class="ky">Key</span><span class="mk"></span></div><div class="rcols">' + rows + "</div>" +
+      (yn.length ? '<p class="foot">Word check: ' + yn.filter((r) => r.known).length + " of " + yn.length + " real words claimed as known.</p>" : "") +
+      '<h2>Paragraph · ' + P.total + " / 20</h2><div class=\"pbox\">" + (res.para && res.para.text ? esc(res.para.text).replace(/\n/g, "<br>") : "<em>No paragraph written.</em>") + '</div><p class="foot">✓ correct · ~ partly correct · ✗ incorrect or no answer. L1–L4 = item level (A2 to B1+).</p></section>';
+    $("print").innerHTML = rep + rec; printMode("student");
+  }
+
+  function printClass(list) {
+    const rows = list.map((r) => ({ r, A: Engine.analyse(r) })).sort((a, b) => a.r.cls.localeCompare(b.r.cls) || a.r.name.localeCompare(b.r.name));
+    const dist = BAND_NAMES.map((n, i) => rows.filter((x) => x.A.bandIdx === i).length);
+    const tagCount = {}; rows.forEach((x) => x.A.focus.forEach((f) => { tagCount[f.tag] = (tagCount[f.tag] || 0) + 1; }));
+    const common = Object.keys(tagCount).sort((a, b) => tagCount[b] - tagCount[a]).slice(0, 6);
+    const stats = Engine.itemStats(list).filter((s) => s.flag);
+    let h = '<section class="doc doc-class">' + docHead("Class Diagnostic Report", null);
+    h += '<div class="stats">' + BAND_NAMES.map((n, i) => '<div class="b' + i + '"><b>' + dist[i] + "</b><span>" + esc(n) + "</span></div>").join("") + "<div><b>" + rows.length + "</b><span>Students</span></div></div>";
+    h += "<h2>Results by student</h2>" + heatTable(rows, true);
+    h += "<h2>Most common areas to work on</h2><ol>" + common.map((t) => "<li><b>" + esc(FOCUS[t].title) + "</b> · " + tagCount[t] + " of " + rows.length + " students</li>").join("") + "</ol>";
+    if (stats.length) h += "<h2>Items to review</h2><ul>" + stats.slice(0, 8).map((s) => "<li>" + esc(s.id) + " (L" + s.level + ", " + s.n + " students, " + Math.round(s.p * 100) + "% correct): " + esc(s.flag) + "</li>").join("") + "</ul>";
+    h += '<h2>For the administration</h2><div class="sign"><div>Remediation plan / comments<div class="line"></div><div class="line"></div></div><div>Signature / date<div class="line"></div></div></div></section>';
+    $("print").innerHTML = h; printMode("class");
+  }
+  function printMode(mode) {
+    document.body.classList.add("print-" + mode);
+    const done = () => { document.body.classList.remove("print-" + mode); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done); window.print();
+  }
+
+  /* ---------- heat table (teacher + class print) ---------- */
+  function heatTable(rows, forPrint) {
+    const cell = (s) => s ? '<td class="h b' + s.bandIdx + '">' + esc(s.band) + "</td>" : '<td class="h none">–</td>';
+    return '<table class="heat"><thead><tr><th>Name</th><th>Class</th><th>Level</th><th>Read.</th><th>Lang.</th><th>Vocab.</th><th>Writing</th><th>Para.</th><th>List.</th>' + (forPrint ? "" : "<th></th>") + "</tr></thead><tbody>" +
+      rows.map(({ r, A }) => "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.cls) + '</td><td class="h b' + A.bandIdx + '"><b>' + esc(A.band.name) + "</b></td>" + cell(A.skills.reading) + cell(A.skills.language) + cell(A.skills.vocab) + cell(A.skills.writing) + cell(A.skills.paragraph) + cell(A.skills.listening) +
+        (forPrint ? "" : '<td><button class="btn small" data-open="' + esc(r.id) + '">Open</button></td>') + "</tr>").join("") + "</tbody></table>";
+  }
+
+  return { showStudent, studentHtml, printStudent, printClass, heatTable, download, ansText, keyText, qText, esc, BAND_NAMES };
+})();
+
+/* ==========================================================================
+   TEACHER · class table, import from phones, item analysis, content status, backup
+   ========================================================================== */
+const Teacher = (function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = Report.esc;
+  let tab = "class", filter = "";
+
+  function show(which) {
+    if (which) tab = which;
+    $("bar").hidden = true; $("progress").hidden = true; $("clock").hidden = true;
+    const tabs = [["class", "Class"], ["items", "Items"], ["content", "Content"], ["backup", "Backup"]];
+    $("view").innerHTML = '<div class="screen teacher"><div class="ttop"><h1>Teacher</h1><button class="btn small" id="tHome">← Student home</button></div><div class="tabs">' +
+      tabs.map(([k, l]) => '<button class="tab' + (k === tab ? " on" : "") + '" data-t="' + k + '">' + l + "</button>").join("") + '</div><div id="tbody"></div></div>';
+    document.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => show(b.dataset.t)));
+    $("tHome").addEventListener("click", () => Main.home());
+    ({ class: classTab, items: itemsTab, content: contentTab, backup: backupTab })[tab]();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---- class tab ---- */
+  function classTab() {
+    const all = Store.results(), classes = Array.from(new Set(all.map((r) => r.cls))).sort();
+    const list = all.filter((r) => !filter || r.cls === filter);
+    const rows = list.map((r) => ({ r, A: Engine.analyse(r) })).sort((a, b) => a.r.cls.localeCompare(b.r.cls) || a.r.name.localeCompare(b.r.name));
+    let h = '<div class="card"><h2>Add results from students’ phones</h2><p class="muted">Students press “Send to teacher”. Paste all the messages here (one or many), or choose the files they sent.</p>' +
+      '<textarea id="paste" class="codebox" rows="3" placeholder="Paste result codes here (they start with D3z. or D3u.)"></textarea><div class="actions"><button class="btn primary" id="importBtn">Add results</button><label class="btn filebtn">Choose files<input type="file" id="importFile" accept=".txt,.json" multiple hidden></label></div><p id="importMsg" class="muted"></p></div>';
+    h += '<div class="card"><div class="rowbar"><h2>Results · ' + list.length + " student" + (list.length === 1 ? "" : "s") + '</h2><select id="clsSel"><option value="">All classes</option>' + classes.map((c) => "<option" + (c === filter ? " selected" : "") + ">" + esc(c) + "</option>").join("") + "</select></div>";
+    if (!rows.length) h += "<p>No results saved on this device yet.</p>";
+    else {
+      const dist = Report.BAND_NAMES.map((n, i) => rows.filter((x) => x.A.bandIdx === i).length);
+      h += '<div class="stats">' + Report.BAND_NAMES.map((n, i) => '<div class="b' + i + '"><b>' + dist[i] + "</b><span>" + esc(n) + "</span></div>").join("") + "</div>";
+      h += '<div class="scroll">' + Report.heatTable(rows, false) + "</div>";
+      const tagCount = {}; rows.forEach((x) => x.A.focus.forEach((f) => { tagCount[f.tag] = (tagCount[f.tag] || 0) + 1; }));
+      const common = Object.keys(tagCount).sort((a, b) => tagCount[b] - tagCount[a]).slice(0, 5);
+      h += "<h3>Most common areas to work on</h3><ol>" + common.map((t) => "<li><b>" + esc(FOCUS[t].title) + "</b> · " + tagCount[t] + " of " + rows.length + "</li>").join("") + "</ol>";
+      h += '<div class="actions"><button class="btn primary" id="prClass">Print class report</button><button class="btn" id="csvBtn">Export CSV</button></div>';
+    }
+    h += "</div>";
+    $("tbody").innerHTML = h;
+    $("clsSel").addEventListener("change", (e) => { filter = e.target.value; show("class"); });
+    $("importBtn").addEventListener("click", async () => importText($("paste").value));
+    $("importFile").addEventListener("change", async (e) => { let t = ""; for (const f of e.target.files) t += "\n" + await f.text(); importText(t); });
+    document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => Report.showStudent(Store.results().find((x) => x.id === b.dataset.open), { teacher: true })));
+    if (rows.length) { $("prClass").addEventListener("click", () => Report.printClass(list)); $("csvBtn").addEventListener("click", () => exportCsv(list)); }
+  }
+  async function importText(text) {
+    const { ok, bad } = await Engine.decodeAll(text);
+    ok.forEach((r) => Store.addResult(r));
+    $("importMsg").textContent = ok.length ? "Added " + ok.length + " result" + (ok.length > 1 ? "s" : "") + (bad.length ? ", " + bad.length + " code(s) could not be read" : "") + "." : bad.length ? "No code could be read. Copy the whole message." : "No codes found.";
+    if (ok.length) setTimeout(() => show("class"), 700);
+  }
+  function exportCsv(list) {
+    const head = ["Name", "Class", "Date", "Route", "Level", "Confidence", "Reading", "Grammar", "Vocabulary", "Writing skills", "Paragraph", "Listening", "Paragraph /20", "Focus 1", "Focus 2", "Focus 3"];
+    const rows = list.map((r) => { const A = Engine.analyse(r), s = (k) => (A.skills[k] ? A.skills[k].band : "");
+      return [r.name, r.cls, new Date(r.end || r.start).toISOString().slice(0, 10), r.route || "", A.band.name, A.sureness, s("reading"), s("language"), s("vocab"), s("writing"), s("paragraph"), s("listening"), A.paragraph.total].concat([0, 1, 2].map((i) => (A.focus[i] ? FOCUS[A.focus[i].tag].title : ""))); });
+    const csv = "﻿" + [head].concat(rows).map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    Report.download("diagnostic-results.csv", csv, "text/csv");
+  }
+
+  /* ---- items tab ---- */
+  function itemsTab() {
+    const list = Store.results(), st = Engine.itemStats(list);
+    let h = '<div class="card"><h2>Item analysis</h2><p class="muted">For each question: how many students saw it, the share who got it right, and whether strong students did better than weak ones. Flags appear once 8 or more students have answered. Use them to improve the test.</p>';
+    if (!st.length) h += "<p>No results yet.</p>";
+    else h += '<div class="scroll"><table class="heat items"><thead><tr><th>Item</th><th>Level</th><th>Skill area</th><th>Seen by</th><th>% correct</th><th>Discrimination</th><th>Flag</th></tr></thead><tbody>' +
+      st.map((s) => "<tr" + (s.flag ? ' class="flag"' : "") + "><td>" + esc(s.id) + "</td><td>L" + s.level + "</td><td>" + esc(FOCUS[s.tag] ? FOCUS[s.tag].title : s.tag) + "</td><td>" + s.n + "</td><td>" + Math.round(s.p * 100) + "%</td><td>" + (s.rpb == null ? "–" : s.rpb.toFixed(2)) + "</td><td>" + esc(s.flag) + "</td></tr>").join("") + "</tbody></table></div>";
+    $("tbody").innerHTML = h + "</div>";
+  }
+
+  /* ---- content tab ---- */
+  function contentTab() {
+    const rd = Object.keys(TEXTS).map((k) => "<tr><td>" + k + "</td><td>" + esc(TEXTS[k].title) + "</td><td>" + (TEXTS[k].authentic ? "Authentic" : '<span class="pill warn">Original placeholder</span>') + "</td><td>" + esc(TEXTS[k].source) + "</td></tr>").join("");
+    $("tbody").innerHTML = '<div class="card"><h2>Reading passages</h2><p class="muted">The passages below were written for this test. Replace them with authentic pre-2020 material (national exam texts, VOA Learning English, etc.) by editing <code>js/bank.js</code>, or send the files to the developer.</p><div class="scroll"><table class="heat"><thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Source</th></tr></thead><tbody>' + rd + "</tbody></table></div></div>" +
+      '<div class="card"><h2>Listening</h2><p><b>' + esc(LISTEN_MEDIA.title) + "</b> · " + esc(LISTEN_MEDIA.length) + " · " + esc(LISTEN_MEDIA.credit) + '</p><ol><li><b>Your own audio (best):</b> save the recording as <code>audio/' + esc(LISTEN_MEDIA.audio) + '.mp3</code> (or .m4a, .ogg, .wav) next to the app. It plays offline.</li><li><b>Otherwise</b> the app shows TED’s official player (needs internet).</li><li>Please watch the talk once and confirm the 4 questions. <a href="' + esc(LISTEN_MEDIA.page) + '" target="_blank" rel="noopener">Open the talk on TED</a>.</li></ol></div>' +
+      '<div class="card"><h2>How levels are estimated</h2><p>Every question has an author-assigned CEFR-style difficulty (level 1 to 4 = A2 to B1+). After Stage 1 (12 questions) the test sends the student to a Foundation, Core or Extension set. The level comes from the pattern of right and wrong answers on one scale, with a confidence range. The difficulties are <b>not yet calibrated on student data</b>. The Items tab shows which questions need review as results arrive.</p></div>';
+  }
+
+  /* ---- backup tab ---- */
+  function backupTab() {
+    $("tbody").innerHTML = '<div class="card"><h2>Backup</h2><p class="muted">Results live in this browser only. Save a backup file regularly, and restore it on another device.</p><div class="actions"><button class="btn primary" id="bkSave">Save backup file</button><label class="btn filebtn">Restore from file<input type="file" id="bkFile" accept=".json" hidden></label></div><p id="bkMsg" class="muted"></p></div>' +
+      '<div class="card"><h2>Delete</h2><p class="muted">This removes every saved result on this device.</p><button class="btn danger" id="bkDel">Delete all results</button></div>';
+    $("bkSave").addEventListener("click", () => Report.download("diagnostic-backup-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify({ app: "diag3", results: Store.results() }), "application/json"));
+    $("bkFile").addEventListener("change", async (e) => {
+      try { const d = JSON.parse(await e.target.files[0].text()); (d.results || []).forEach((r) => Store.addResult(r)); $("bkMsg").textContent = "Restored " + (d.results || []).length + " results."; } catch (err) { $("bkMsg").textContent = "That file could not be read."; }
+    });
+    $("bkDel").addEventListener("click", () => { if (confirm("Delete ALL results on this device?")) { Store.saveResults([]); show("backup"); } });
+  }
+  return { show };
+})();
+
+/* Boot: home screen, resume, theme and text size, top bar, service worker. */
+const Main = (function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+  function home() {
+    $("bar").hidden = true; $("progress").hidden = true; $("clock").hidden = true; $("media").hidden = true; $("exit").hidden = true;
+    const saved = Store.session();
+    $("view").innerHTML = '<div class="screen welcome"><div class="welcome-hero"><div class="bigicon">🗣️</div><h1>Find your English level</h1><p class="lead">About 40 minutes. One short exercise at a time.</p></div>' +
+      (saved ? '<div class="card resume"><h2>Welcome back, ' + esc(saved.name) + '</h2><p>You stopped at question ' + (saved.seq ? Math.min(saved.seq.length, Math.max(1, (saved.pos || 0))) : 1) + '. Do you want to continue?</p><div class="actions"><button class="btn primary" id="resumeBtn">Continue</button><button class="btn" id="dropBtn">Start again</button></div></div>' : "") +
+      '<div class="card"><ul class="ticks"><li>Read, tap, listen and write: short exercises.</li><li>There is <b>no mark</b>. You get your level and 3 things to work on.</li><li>If you do not know an answer, press <b>I don’t know</b>. Please do not guess.</li><li>Work alone. For the listening part, headphones help.</li></ul>' +
+      '<form id="startForm" autocomplete="off"><label>Your full name<input id="fName" required maxlength="60" placeholder="First name and family name" autocomplete="name"></label><label>Your class<input id="fClass" required maxlength="20" placeholder="Example: 2BAC SVT 3"></label><button class="cta wide" type="submit">Start</button></form></div>' +
+      '<p class="schoolline">' + esc(CONFIG.school) + " · " + esc(CONFIG.teacher) + "</p></div>";
+    $("startForm").addEventListener("submit", (e) => {
+      e.preventDefault(); Store.clearSession();
+      enterTest(); Test.start({ name: $("fName").value.trim(), cls: $("fClass").value.trim(), school: CONFIG.school });
+    });
+    if (saved) {
+      $("resumeBtn").addEventListener("click", () => { enterTest(); Test.resume(saved); });
+      $("dropBtn").addEventListener("click", () => { Store.clearSession(); home(); });
+    }
+    window.scrollTo(0, 0);
+  }
+  function enterTest() { $("exit").hidden = false; }
+
+  function theme(t) { document.documentElement.dataset.theme = t; $("theme").value = t; Store.set("theme", t); }
+  function size(px) { px = clamp(px, 15, 23); document.documentElement.style.fontSize = px + "px"; Store.set("size", px); return px; }
+
+  function boot() {
+    $("brand").textContent = CONFIG.school;
+    document.documentElement.style.setProperty("--school", JSON.stringify(CONFIG.school));
+    let px = size(Store.get("size", 17));
+    theme(Store.get("theme", window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "soft"));
+    $("theme").addEventListener("change", (e) => theme(e.target.value));
+    $("fUp").addEventListener("click", () => { px = size(px + 2); });
+    $("fDown").addEventListener("click", () => { px = size(px - 2); });
+    $("tBtn").addEventListener("click", () => { if (!$("exit").hidden && !Test.leave()) return; $("exit").hidden = true; Teacher.show(); });
+    $("exit").addEventListener("click", () => { if (Test.leave()) home(); });
+    window.addEventListener("beforeunload", (e) => { if (Test.current() && !$("bar").hidden) { e.preventDefault(); e.returnValue = ""; } });
+    home();
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  document.addEventListener("DOMContentLoaded", boot);
+  return { home };
+})();
+
+</script>
+</body>
+</html>
