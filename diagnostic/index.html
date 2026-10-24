@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2BAC English Diagnostic Test</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar no-print">
+  <div class="brand">2BAC English · Diagnostic Test</div>
+  <div class="topbar-right">
+    <span id="timer" class="timer" hidden>00:00</span>
+    <button class="link" id="teacherLink" type="button">Teacher / Administration</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- WELCOME -->
+  <section id="screen-welcome" class="screen">
+    <div class="card narrow">
+      <h1>Find your English level</h1>
+      <p class="lead">This test shows what you know now. It is <strong>not</strong> for a school mark.</p>
+      <ul class="plain">
+        <li><strong>Part 1 – Reading:</strong> 5 short texts, 11 questions.</li>
+        <li><strong>Part 2 – Language:</strong> grammar, vocabulary and functions, 26 questions.</li>
+        <li><strong>Part 3 – Writing:</strong> one short paragraph.</li>
+      </ul>
+      <p>Time: about 40 minutes. One question at a time, easy ones first. Work alone. Do not use a dictionary or a phone.</p>
+      <p>If you really do not know an answer, press “I don't know”. That is fine. At the end you will get your level, your mistakes explained, and <strong>3 things to work on</strong>.</p>
+      <form id="startForm" autocomplete="off">
+        <label>Full name
+          <input id="f-name" required maxlength="60" placeholder="Your first and last name">
+        </label>
+        <div class="row">
+          <label>Class
+            <input id="f-class" required maxlength="20" placeholder="e.g. 2BAC SVT 3">
+          </label>
+          <label>School <span class="opt">(optional)</span>
+            <input id="f-school" maxlength="60" placeholder="School name">
+          </label>
+        </div>
+        <button class="btn primary big" type="submit">Start the test</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- TEST -->
+  <section id="screen-test" class="screen" hidden>
+    <div class="progress no-print" aria-hidden="true"><div id="progressBar"></div></div>
+    <div class="steps no-print" id="steps"></div>
+    <div id="testBody"></div>
+    <div class="nav no-print">
+      <span></span>
+      <span id="answeredInfo" class="muted"></span>
+      <button class="btn primary" id="nextBtn" type="button">Next →</button>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section id="screen-report" class="screen" hidden>
+    <div class="toolbar no-print">
+      <button class="btn primary" id="printReport" type="button">Print this report</button>
+      <button class="btn" id="reportBack" type="button" hidden>← Back to teacher view</button>
+      <button class="btn" id="newStudent" type="button">New student</button>
+    </div>
+    <div id="reportBody"></div>
+  </section>
+
+  <!-- TEACHER -->
+  <section id="screen-teacher" class="screen" hidden>
+    <div class="toolbar no-print">
+      <button class="btn primary" id="printClass" type="button">Print class summary</button>
+      <button class="btn" id="exportCsv" type="button">Export CSV</button>
+      <button class="btn danger" id="clearAll" type="button">Delete all results</button>
+      <button class="btn" id="teacherClose" type="button">← Back to test</button>
+    </div>
+    <div id="teacherBody"></div>
+  </section>
+
+</main>
+
+<script src="items.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
