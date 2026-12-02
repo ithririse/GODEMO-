@@ -93,9 +93,9 @@ input:focus,select:focus{border-color:var(--g)}
 .sp p{margin:6px 0;line-height:1.5}.sp .md{font-family:'Source Serif 4',serif;background:var(--pre);border-radius:12px;padding:10px 12px}
 .sp ul{margin:6px 0;padding-left:20px}.sp li{margin:3px 0}
 
-.btn.wait{position:relative;overflow:hidden;background:var(--ghost);color:var(--mut);pointer-events:none}
-.btn.wait::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(109,155,201,.35);animation:fill var(--wt,3s) linear forwards}
-@keyframes fill{to{width:100%}}
+.btn.wait{display:none}
+#nx{animation:none}
+#nx:not(.wait){animation:enter .4s ease-out both}
 .chk{margin-top:14px;border-radius:14px;padding:12px 14px;border:2px dashed var(--g);animation:enter .4s ease-out both}
 .chk p{margin:0 0 10px;font-weight:700}
 .chk .lt{display:flex;gap:8px}
