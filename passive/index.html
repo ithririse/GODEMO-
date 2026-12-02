@@ -103,6 +103,11 @@ input:focus,select:focus{border-color:var(--g)}
 .chk .lt button.o{background:var(--o)}.chk .lt button.b{background:var(--b);box-shadow:inset 0 0 0 2px #2E5E8E}.chk .lt button.e{background:#fff;box-shadow:inset 0 0 0 2px #2E5E8E}.chk .lt button.y{background:var(--y)}
 .chk .lt button.no{opacity:.35;animation:shake .35s}
 .chk .ok2{color:var(--ok2);font-weight:800;margin-top:8px}
+
+/* explanation focus */
+body.explain .top{opacity:.3;transition:opacity .4s}
+body.explain .foot{display:none}
+.card.explain .rubric,.card.explain .obey,.card.explain .inum,.card.explain .opts,.card.explain .tick,.card.explain .src{display:none}
 .hidden{display:none!important}
 </style></head><body>
 <div class="wrap">
@@ -138,6 +143,7 @@ function start(){
 }
 function header(i){const x=EX[i];return '<div class="rubric"><div class="p">'+x.pts+'<br>pts</div><div class="r">'+x.L+'. '+esc(x.rub)+'</div><div class="c">'+x.code+'</div></div>'+obeyStrip(x.step);}
 function show(k){
+ document.body.classList.remove('explain');
  const [i,j]=flat[k],x=EX[i],it=x.items[j];window.scrollTo(0,0);let tries=0;
  $('#barw').classList.remove('hidden');$('#count').textContent=(k+1)+' / '+flat.length;$('#bar').style.width=(k/flat.length*100)+'%';
  let h='<div class="card enter">'+header(i)+'<div class="inum">Question '+(j+1)+' of '+x.items.length+'</div>';
@@ -178,15 +184,12 @@ function feedback(k,score,given){
  v+='<div class="ln" id="lp">'+mk(it.pas)+'</div><svg id="sv"><defs><marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--arO)"/></marker><marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--arB)"/></marker></defs></svg></div>';
  const keys=[...new Set((it.tip.match(/(^|[^A-Za-z])([OBEY])(?= ?[:+])/g)||[]).map(m=>m.trim().slice(-1)))];
  v+='<div class="tip">'+chip(it.tip)+'</div><div class="src">Source: '+esc(it.src)+'</div>';
- if(score<1&&keys.length)v+='<div class="chk hidden" id="chk2"><p>Read the tip. Which OBEY letter does it talk about?</p><div class="lt">'+['o','b','e','y'].map(c=>'<button class="'+c+'" data-l="'+LET[c]+'">'+LET[c]+'</button>').join('')+'</div><div id="ck2"></div></div>';
- v+='<button class="btn wait" id="nx" style="--wt:'+(score===1?4.5:6)+'s">'+(k+1<flat.length?'Next':'See my results')+'</button></div>';
- $('#fbx').innerHTML=v;$('#skr').classList.add('hidden');$('#bar').style.width=((k+1)/flat.length*100)+'%';
+
+ v+='<button class="btn wait" id="nx">'+(k+1<flat.length?'Next':'See my results')+'</button></div>';
+ $('#fbx').innerHTML=v;$('#skr').classList.add('hidden');document.querySelector('.card').classList.add('explain');document.body.classList.add('explain');$('#bar').style.width=((k+1)/flat.length*100)+'%';
  animate();const nx=$('#nx');nx.onclick=()=>{if(!nx.classList.contains('wait'))next(k);};
  const unlock=()=>{nx.classList.remove('wait');};
- setTimeout(()=>{const c=$('#chk2');if(c){c.classList.remove('hidden');c.scrollIntoView({behavior:'smooth',block:'nearest'});
-   c.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(keys.includes(b.dataset.l)){c.querySelectorAll('button').forEach(z=>z.disabled=true);$('#ck2').innerHTML='<div class="ok2">Yes! Now you know what to check next time.</div>';unlock();setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'nearest'}),200);}
-     else{b.classList.add('no');b.disabled=true;}});}
-  else{unlock();nx.scrollIntoView({behavior:'smooth',block:'nearest'});}},score===1?4500:6000);
+ setTimeout(()=>{unlock();nx.scrollIntoView({behavior:'smooth',block:'nearest'});},3000);
 }
 function animate(){
  let d=250;['o','b','e','y'].forEach(k=>{document.querySelectorAll('#viz .hl.'+k).forEach(s=>setTimeout(()=>s.classList.add('on'),d));d+=420;});
@@ -204,7 +207,7 @@ function animate(){
  arrow(la.querySelector('.hl.o'),lp.querySelector('.hl.o'),cs.getPropertyValue('--arO'),'ma',300);
  arrow(la.querySelector('.hl.b'),lp.querySelector('.hl.b'),cs.getPropertyValue('--arB'),'mb',760);});
 }
-function next(k){k+1<flat.length?show(k+1):finish();}
+function next(k){document.body.classList.remove('explain');k+1<flat.length?show(k+1):finish();}
 function summary(){let pts=0,lines=[],wrong=[],skipped=0;
  EX.forEach((x,i)=>{let m='';x.items.forEach((it,j)=>{const r=st.res[i+'-'+j];if(!r||r.s===null){m+='–';skipped++;}else if(r.s===1){m+='✓';pts+=1;}else if(r.s===0.5){m+='↻';pts+=.5;wrong.push(x.L+(j+1)+' 2nd try');}else{m+='✗';wrong.push(x.L+(j+1)+' "'+r.given+'"');}});lines.push([x.L,m]);});
  return {pts,lines,wrong,skipped};}
