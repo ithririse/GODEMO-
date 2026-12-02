@@ -117,7 +117,7 @@ let st={name:'',cls:'',t0:0,res:{},dark:null};
 try{const s=JSON.parse(localStorage.getItem('u4pas2')||'null');if(s)st=s;}catch(e){}
 function save(){try{localStorage.setItem('u4pas2',JSON.stringify(st))}catch(e){}}
 const $=s=>document.querySelector(s);
-function applyMode(){const d=st.dark===null?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches):st.dark;document.documentElement.classList.toggle('dark',!!d);$('#mode').textContent=d?'☀':'☾';}
+function applyMode(){const d=st.dark===true;document.documentElement.classList.toggle('dark',!!d);$('#mode').textContent=d?'☀':'☾';}
 $('#mode').onclick=()=>{st.dark=!document.documentElement.classList.contains('dark');save();applyMode();};applyMode();
 const flat=[];EX.forEach((x,i)=>x.items.forEach((it,j)=>flat.push([i,j])));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -179,14 +179,14 @@ function feedback(k,score,given){
  const keys=[...new Set((it.tip.match(/(^|[^A-Za-z])([OBEY])(?= ?[:+])/g)||[]).map(m=>m.trim().slice(-1)))];
  v+='<div class="tip">'+chip(it.tip)+'</div><div class="src">Source: '+esc(it.src)+'</div>';
  if(score<1&&keys.length)v+='<div class="chk hidden" id="chk2"><p>Read the tip. Which OBEY letter does it talk about?</p><div class="lt">'+['o','b','e','y'].map(c=>'<button class="'+c+'" data-l="'+LET[c]+'">'+LET[c]+'</button>').join('')+'</div><div id="ck2"></div></div>';
- v+='<button class="btn wait" id="nx" style="--wt:'+(score===1?2.5:3.5)+'s">'+(k+1<flat.length?'Next':'See my results')+'</button></div>';
+ v+='<button class="btn wait" id="nx" style="--wt:'+(score===1?4.5:6)+'s">'+(k+1<flat.length?'Next':'See my results')+'</button></div>';
  $('#fbx').innerHTML=v;$('#skr').classList.add('hidden');$('#bar').style.width=((k+1)/flat.length*100)+'%';
  animate();const nx=$('#nx');nx.onclick=()=>{if(!nx.classList.contains('wait'))next(k);};
  const unlock=()=>{nx.classList.remove('wait');};
  setTimeout(()=>{const c=$('#chk2');if(c){c.classList.remove('hidden');c.scrollIntoView({behavior:'smooth',block:'nearest'});
    c.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(keys.includes(b.dataset.l)){c.querySelectorAll('button').forEach(z=>z.disabled=true);$('#ck2').innerHTML='<div class="ok2">Yes! Now you know what to check next time.</div>';unlock();setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'nearest'}),200);}
      else{b.classList.add('no');b.disabled=true;}});}
-  else{unlock();nx.scrollIntoView({behavior:'smooth',block:'nearest'});}},score===1?2500:3500);
+  else{unlock();nx.scrollIntoView({behavior:'smooth',block:'nearest'});}},score===1?4500:6000);
 }
 function animate(){
  let d=250;['o','b','e','y'].forEach(k=>{document.querySelectorAll('#viz .hl.'+k).forEach(s=>setTimeout(()=>s.classList.add('on'),d));d+=420;});
